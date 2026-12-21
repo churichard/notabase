@@ -5,9 +5,7 @@ import { useStore } from 'lib/store';
 export default function UpgradeBanner() {
   const billingDetails = useStore((state) => state.billingDetails);
   const numOfNotes = useStore((state) => Object.keys(state.notes).length);
-  const setIsUpgradeModalOpen = useStore(
-    (state) => state.setIsUpgradeModalOpen
-  );
+  const openUpgradeModal = useStore((state) => state.openUpgradeModal);
 
   const showUpgradeBanner = useMemo(
     () =>
@@ -19,7 +17,7 @@ export default function UpgradeBanner() {
   return showUpgradeBanner ? (
     <button
       className="block w-full bg-yellow-300 py-1 text-center font-semibold text-yellow-900"
-      onClick={() => setIsUpgradeModalOpen(true)}
+      onClick={() => openUpgradeModal('note-limit-banner')}
     >
       You have {numOfNotes < MAX_NUM_OF_BASIC_NOTES ? 'almost' : ''} reached
       your {MAX_NUM_OF_BASIC_NOTES} note limit. Upgrade now for unlimited notes.

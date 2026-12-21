@@ -141,6 +141,20 @@ export const getFrequencyByPriceId = (priceId: string): BillingFrequency => {
   return BillingFrequency.Monthly;
 };
 
+/** The plan and billing frequency a Stripe price id belongs to, if any */
+export const getPriceDetails = (
+  priceId: string
+): { planId: PlanId; frequency: BillingFrequency } | null => {
+  for (const plan of Object.values(PRICING_PLANS)) {
+    for (const price of Object.values(plan.prices) as Price[]) {
+      if (price.priceId === priceId) {
+        return { planId: plan.id, frequency: price.frequency };
+      }
+    }
+  }
+  return null;
+};
+
 export const isSubscription = (
   prices: PlanPrices
 ): prices is SubscriptionPrices => {

@@ -1,19 +1,15 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import { Database } from 'types/supabase';
-import { PlanId } from 'constants/pricing';
+import { BillingFrequency, getPriceDetails, PlanId } from 'constants/pricing';
 import { getSafeRedirectUrl } from 'utils/url';
 import getAuthenticatedUser from 'lib/server/getAuthenticatedUser';
+import { stripe } from 'lib/server/stripe';
 
 const supabase = createClient<Database>(
   process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
   process.env.SUPABASE_SERVICE_KEY ?? ''
 );
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? '', {
-  apiVersion: '2020-08-27',
-});
 
 export default async function handler(
   req: NextApiRequest,
@@ -33,11 +29,17 @@ export default async function handler(
     res.status(401).json({ message: authMessage });
     return;
   }
+  if (!user.email) {
+    res.status(400).json({ message: 'Your account has no email address' });
+    return;
+  }
 
-  const { priceId, isSubscription, redirectPath } = req.body;
-
-  if (!priceId) {
-    return res.status(400).json({ message: 'Invalid params' });
+  const { priceId, redirectPath } = req.body ?? {};
+  const priceDetails =
+    typeof priceId === 'string' ? getPriceDetails(priceId) : null;
+  if (!priceDetails || priceDetails.planId === PlanId.Basic) {
+    res.status(400).json({ message: 'Invalid price' });
+    return;
   }
 
   const { data } = await supabase
@@ -47,25 +49,28 @@ export default async function handler(
     .maybeSingle();
   const stripeCustomerId = data?.stripe_customer_id;
 
+  const isSubscription = priceDetails.frequency !== BillingFrequency.OneTime;
+
   try {
     const baseUrl = process.env.BASE_URL ?? 'https://notabase.io';
-    const planId = isSubscription ? PlanId.Pro : PlanId.Catalyst;
     const redirectUrl = getSafeRedirectUrl(baseUrl, redirectPath);
     const successUrl = new URL(redirectUrl);
     successUrl.hash = '';
-    successUrl.searchParams.set('planId', planId);
+    successUrl.searchParams.set('planId', priceDetails.planId);
     const session = await stripe.checkout.sessions.create({
       client_reference_id: user.id,
       ...(stripeCustomerId
         ? { customer: stripeCustomerId }
         : { customer_email: user.email }),
-      payment_method_types: ['card'],
-      line_items: [
-        {
-          price: priceId,
-          quantity: 1,
-        },
-      ],
+      // One-time payments only get a customer when asked for one, and the
+      // webhook needs it to record the purchase.
+      ...(!isSubscription && !stripeCustomerId
+        ? { customer_creation: 'always' as const }
+        : {}),
+      // Cards only, as before. Delayed methods such as bank debits would
+      // finish after checkout, which the webhook doesn't handle.
+      allowed_payment_method_types: ['card'],
+      line_items: [{ price: priceId, quantity: 1 }],
       mode: isSubscription ? 'subscription' : 'payment',
       // Appended by hand: searchParams would encode the braces, and Stripe
       // only fills in {CHECKOUT_SESSION_ID} when they're left as-is
@@ -73,7 +78,13 @@ export default async function handler(
       cancel_url: redirectUrl.toString(),
       allow_promotion_codes: true,
     });
-    res.json({ sessionId: session.id });
+
+    if (!session.url) {
+      res.status(500).json({ message: 'Stripe did not return a checkout URL' });
+      return;
+    }
+
+    res.json({ url: session.url });
   } catch (e) {
     const message =
       e instanceof Error

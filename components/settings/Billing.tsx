@@ -1,52 +1,64 @@
 import { useCallback } from 'react';
-import { loadStripe } from '@stripe/stripe-js/pure';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
-import { BillingFrequency, PlanId, PRICING_PLANS } from 'constants/pricing';
+import {
+  BillingFrequency,
+  getPriceDetails,
+  PlanId,
+  PRICING_PLANS,
+} from 'constants/pricing';
 import getAuthHeaders from 'lib/api/getAuthHeaders';
+import { capturePostHogEvent } from 'utils/posthog';
 import { BillingDetails, useStore } from 'lib/store';
 import PricingPlans from 'components/PricingPlans';
 import PricingFaq from 'components/PricingFaq';
+
+/**
+ * Calls a billing API route as the signed-in user. Returns null, after
+ * telling the user, when there is no session.
+ */
+const postWithSession = async (url: string, body: Record<string, unknown>) => {
+  const authHeaders = await getAuthHeaders();
+  if (!authHeaders) {
+    toast.error('You need to be signed in to manage billing.');
+    return null;
+  }
+
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
+    body: JSON.stringify(body),
+  });
+};
 
 export default function Billing() {
   const billingDetails = useStore((state) => state.billingDetails);
   const router = useRouter();
 
   const onSubscribe = useCallback(
-    async (priceId: string | undefined, isSubscription: boolean) => {
+    async (priceId: string | undefined) => {
       if (!priceId) {
         toast.error(`Price id ${priceId} is invalid.`);
         return;
       }
 
-      const authHeaders = await getAuthHeaders();
-      if (!authHeaders) {
-        toast.error('You need to be signed in to manage billing.');
+      const priceDetails = getPriceDetails(priceId);
+      capturePostHogEvent('Checkout Started', {
+        plan: priceDetails?.planId,
+        frequency: priceDetails?.frequency,
+      });
+
+      const res = await postWithSession('/api/create-checkout-session', {
+        priceId,
+        redirectPath: router.asPath,
+      });
+      if (!res) {
         return;
       }
 
-      // Create stripe checkout session
-      const res = await fetch('/api/create-checkout-session', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...authHeaders,
-        },
-        body: JSON.stringify({
-          redirectPath: router.asPath,
-          priceId,
-          isSubscription,
-        }),
-      });
-
       if (res.ok) {
-        const { sessionId } = await res.json();
-
-        // Redirect to stripe checkout page
-        const stripe = await loadStripe(
-          process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ''
-        );
-        await stripe?.redirectToCheckout({ sessionId });
+        const { url } = await res.json();
+        window.location.assign(url);
       } else {
         toast.error('Error creating checkout session');
       }
@@ -55,28 +67,16 @@ export default function Billing() {
   );
 
   const onChangePlan = useCallback(async () => {
-    const authHeaders = await getAuthHeaders();
-    if (!authHeaders) {
-      toast.error('You need to be signed in to manage billing.');
+    const res = await postWithSession('/api/create-billing-portal-session', {
+      redirectPath: router.asPath,
+    });
+    if (!res) {
       return;
     }
 
-    // Create stripe billing portal session
-    const res = await fetch('/api/create-billing-portal-session', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...authHeaders,
-      },
-      body: JSON.stringify({
-        redirectPath: router.asPath,
-      }),
-    });
-
     if (res.ok) {
-      // Redirect to stripe billing portal page
       const { sessionUrl } = await res.json();
-      window.location.href = sessionUrl;
+      window.location.assign(sessionUrl);
     } else {
       toast.error('Error creating billing portal session');
     }
@@ -100,8 +100,7 @@ export default function Billing() {
             onSubscribe(
               showAnnual
                 ? proPlanPrices.annual.priceId
-                : proPlanPrices.monthly.priceId,
-              true
+                : proPlanPrices.monthly.priceId
             )
           }
         >
@@ -114,10 +113,7 @@ export default function Billing() {
         <button
           className="btn block w-full px-4 py-2"
           onClick={() =>
-            onSubscribe(
-              catalystPlanPrices[BillingFrequency.OneTime].priceId,
-              false
-            )
+            onSubscribe(catalystPlanPrices[BillingFrequency.OneTime].priceId)
           }
         >
           Upgrade

@@ -74,7 +74,7 @@ export const uploadImage = async (file: File): Promise<string | null> => {
     toast.error(
       'Image uploads are only available on the Pro plan. Upgrade to upload images.'
     );
-    store.getState().setIsUpgradeModalOpen(true);
+    store.getState().openUpgradeModal('image-upload');
     return null;
   } else if (file.size > PRO_UPLOAD_LIMIT) {
     toast.error(

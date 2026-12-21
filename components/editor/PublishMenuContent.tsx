@@ -21,9 +21,7 @@ type Props = {
 export default function PublishMenuContent(props: Props) {
   const { hasPublishingFeature, noteId, isNotePrivate } = props;
   const { user } = useAuth();
-  const setIsUpgradeModalOpen = useStore(
-    (state) => state.setIsUpgradeModalOpen
-  );
+  const openUpgradeModal = useStore((state) => state.openUpgradeModal);
 
   const [isNestedNotesInputChecked, setIsNestedNotesInputChecked] =
     useState<boolean>(false);
@@ -41,12 +39,12 @@ export default function PublishMenuContent(props: Props) {
         await updateNote({ id: noteId, visibility: Visibility.Public });
       }
     } else {
-      setIsUpgradeModalOpen(true);
+      openUpgradeModal('publish');
     }
   }, [
     noteId,
     hasPublishingFeature,
-    setIsUpgradeModalOpen,
+    openUpgradeModal,
     isNestedNotesInputChecked,
   ]);
 
@@ -169,7 +167,7 @@ export default function PublishMenuContent(props: Props) {
             Please{' '}
             <button
               className="link"
-              onClick={() => setIsUpgradeModalOpen(true)}
+              onClick={() => openUpgradeModal('publish')}
             >
               renew your subscription
             </button>{' '}

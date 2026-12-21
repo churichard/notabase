@@ -113,9 +113,7 @@ export default function AddLinkPopover(props: Props) {
   }, [editor, addLinkPopoverState, setAddLinkPopoverState]);
 
   const canCreateNote = useFeature(Feature.NumOfNotes);
-  const setIsUpgradeModalOpen = useStore(
-    (state) => state.setIsUpgradeModalOpen
-  );
+  const openUpgradeModal = useStore((state) => state.openUpgradeModal);
 
   const onOptionClick = useCallback(
     async (option?: Option) => {
@@ -136,7 +134,7 @@ export default function AddLinkPopover(props: Props) {
         Transforms.move(editor, { distance: 1, unit: 'offset' }); // Focus after the note link
       } else if (option.type === OptionType.NEW_NOTE) {
         if (!canCreateNote) {
-          setIsUpgradeModalOpen(true);
+          openUpgradeModal('note-limit');
           return;
         }
         // Add a new note and insert a link to it with the note title as the link text
@@ -151,7 +149,7 @@ export default function AddLinkPopover(props: Props) {
         throw new Error(`Option type ${option.type} is not supported`);
       }
     },
-    [editor, user, hidePopover, linkText, canCreateNote, setIsUpgradeModalOpen]
+    [editor, user, hidePopover, linkText, canCreateNote, openUpgradeModal]
   );
 
   const onKeyDown = useCallback(

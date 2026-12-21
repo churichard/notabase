@@ -22,9 +22,7 @@ import useFeature from './useFeature';
 export default function useImport() {
   const { user } = useAuth();
   const canCreateNote = useFeature(Feature.NumOfNotes);
-  const setIsUpgradeModalOpen = useStore(
-    (state) => state.setIsUpgradeModalOpen
-  );
+  const openUpgradeModal = useStore((state) => state.openUpgradeModal);
 
   const getNoteId = useCallback(
     (
@@ -105,7 +103,7 @@ export default function useImport() {
 
   const onImport = useCallback(() => {
     if (!canCreateNote) {
-      setIsUpgradeModalOpen(true);
+      openUpgradeModal('import');
       return;
     }
 
@@ -236,7 +234,7 @@ export default function useImport() {
     };
 
     input.click();
-  }, [user, canCreateNote, setIsUpgradeModalOpen, fixNoteLinks]);
+  }, [user, canCreateNote, openUpgradeModal, fixNoteLinks]);
 
   return onImport;
 }

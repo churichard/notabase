@@ -1,18 +1,14 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import { Database } from 'types/supabase';
 import { getSafeRedirectUrl } from 'utils/url';
 import getAuthenticatedUser from 'lib/server/getAuthenticatedUser';
+import { stripe } from 'lib/server/stripe';
 
 const supabase = createClient<Database>(
   process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
   process.env.SUPABASE_SERVICE_KEY ?? ''
 );
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? '', {
-  apiVersion: '2020-08-27',
-});
 
 export default async function handler(
   req: NextApiRequest,
@@ -33,7 +29,7 @@ export default async function handler(
     return;
   }
 
-  const { redirectPath } = req.body;
+  const { redirectPath } = req.body ?? {};
 
   const { data } = await supabase
     .from('subscriptions')
@@ -43,9 +39,8 @@ export default async function handler(
   const stripeCustomerId = data?.stripe_customer_id;
 
   if (!stripeCustomerId) {
-    return res
-      .status(500)
-      .json({ message: `Customer id for user ${user.id} was not found` });
+    res.status(404).json({ message: 'No billing account was found' });
+    return;
   }
 
   try {

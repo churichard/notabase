@@ -1,0 +1,3 @@
+# Gitignored files that Claude Code copies into each new worktree
+.env.local
+.env.test
