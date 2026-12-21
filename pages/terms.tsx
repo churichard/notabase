@@ -536,18 +536,18 @@ export default function Terms() {
         </p>
 
         <p>
-          <b>Sentry</b>
+          <b>PostHog</b>
         </p>
 
         <p>
-          Sentry is open-source error tracking solution provided by Functional
-          Software Inc. More information is available here:{' '}
+          PostHog is a product analytics and error tracking service. More
+          information is available here:{' '}
           <a
-            href="https://sentry.io/privacy/"
+            href="https://posthog.com/privacy"
             target="_blank"
             rel="noopener noreferrer"
           >
-            https://sentry.io/privacy/
+            https://posthog.com/privacy
           </a>
         </p>
 

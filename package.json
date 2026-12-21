@@ -34,7 +34,6 @@
     "@headlessui/react": "^1.7.17",
     "@popperjs/core": "^2.11.6",
     "@react-spring/web": "^9.6.1",
-    "@sentry/nextjs": "^10.65.0",
     "@stripe/stripe-js": "^2.2.0",
     "@supabase/supabase-js": "^2.110.2",
     "@tabler/icons": "^1.119.0",
@@ -60,6 +59,7 @@
     "nprogress": "^0.2.0",
     "postcss": "^8.5.17",
     "posthog-js": "^1.399.2",
+    "posthog-node": "^6.13.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-highlight-words": "^0.20.0",
@@ -82,6 +82,7 @@
   },
   "devDependencies": {
     "@next/bundle-analyzer": "^15.5.20",
+    "@posthog/nextjs-config": "^2.0.1",
     "@testing-library/cypress": "^10.0.1",
     "@testing-library/dom": "^9.3.3",
     "@testing-library/jest-dom": "^5.16.5",

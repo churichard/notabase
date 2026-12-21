@@ -1,5 +1,5 @@
 import { Component, ReactNode } from 'react';
-import * as Sentry from '@sentry/nextjs';
+import { capturePostHogException } from 'utils/posthog';
 
 type Props = {
   children: ReactNode;
@@ -21,7 +21,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error) {
-    Sentry.captureException(error);
+    capturePostHogException(error);
   }
 
   render() {
