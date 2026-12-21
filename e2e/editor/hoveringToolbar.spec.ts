@@ -1,0 +1,60 @@
+import { expect, test, type Page } from '@playwright/test';
+import {
+  getEditor,
+  moveCursorToStart,
+  setSelection,
+  setup,
+  visitNote,
+} from '../support/helpers';
+
+const NOTE_ID = '2c1f8ccd-42ad-4f94-ab7d-c36abb1328ca';
+
+async function typeAndSelectText(page: Page) {
+  await visitNote(page, NOTE_ID);
+  const editor = getEditor(page);
+
+  await moveCursorToStart(editor);
+  await page.keyboard.type('This is a test');
+
+  await setSelection(editor, 'This is');
+  return editor;
+}
+
+test.describe('hovering toolbar', () => {
+  test.beforeEach(async ({ page }) => {
+    await setup(page);
+  });
+
+  test('toolbar appears when text is selected and disappears when text is deselected', async ({
+    page,
+  }) => {
+    const editor = await typeAndSelectText(page);
+
+    await expect(page.getByTestId('editor-popover')).toBeVisible();
+    await expect(page.getByLabel('Bold', { exact: true })).toBeVisible();
+
+    await setSelection(editor, '');
+
+    await expect(page.getByTestId('editor-popover')).toHaveCount(0);
+    await expect(page.getByLabel('Bold', { exact: true })).toHaveCount(0);
+  });
+
+  const formats = [
+    { name: 'bold', label: 'Bold', tag: 'b' },
+    { name: 'italics', label: 'Italic', tag: 'em' },
+    { name: 'underlined', label: 'Underline', tag: 'u' },
+    { name: 'strikethrough', label: 'Strikethrough', tag: 's' },
+    { name: 'code', label: 'Code', tag: 'code' },
+    { name: 'highlighted', label: 'Highlight', tag: 'mark' },
+  ];
+
+  for (const { name, label, tag } of formats) {
+    test(`can make text ${name}`, async ({ page }) => {
+      const editor = await typeAndSelectText(page);
+
+      await page.getByLabel(label, { exact: true }).click();
+
+      await expect(editor.locator(tag).first()).toHaveText('This is');
+    });
+  }
+});

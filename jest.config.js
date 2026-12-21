@@ -19,7 +19,7 @@ const customJestConfig = {
     '^remark-gfm$': '<rootDir>/__mocks__/remark-gfm.ts',
     '^next/router$': '<rootDir>/__mocks__/next-router.ts',
   },
-  testPathIgnorePatterns: ['<rootDir>/cypress/'],
+  testPathIgnorePatterns: ['<rootDir>/e2e/'],
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   moduleDirectories: ['node_modules', '<rootDir>/'],
   testEnvironment: 'jest-environment-jsdom',

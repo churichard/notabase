@@ -185,16 +185,6 @@
         "jest-dom/prefer-to-have-text-content": "error",
         "jest-dom/prefer-to-have-value": "error"
       }
-    },
-    {
-      "files": ["cypress/**"],
-      "jsPlugins": ["eslint-plugin-cypress"],
-      "rules": {
-        "cypress/no-assigning-return-values": "error",
-        "cypress/no-unnecessary-waiting": "error",
-        "cypress/no-async-tests": "error",
-        "cypress/unsafe-to-chain-command": "error"
-      }
     }
   ]
 }

@@ -1,12 +1,23 @@
+import { expect, test } from '@playwright/test';
+import {
+  expectExactText,
+  getEditor,
+  moveCursorToStart,
+  paste,
+  setup,
+  visitNote,
+} from '../../support/helpers';
+
 const NOTE_ID = '2c1f8ccd-42ad-4f94-ab7d-c36abb1328ca';
 
-describe('with html', () => {
-  beforeEach(() => {
-    cy.setup();
+test.describe('with html', () => {
+  test.beforeEach(async ({ page }) => {
+    await setup(page);
   });
 
-  it('can copy and paste html', function () {
-    cy.visitNote(NOTE_ID);
+  test('can copy and paste html', async ({ page }) => {
+    await visitNote(page, NOTE_ID);
+    const editor = getEditor(page);
 
     const html = `
       <h1>Quis contra in illa aetate pudorem, constantiam, etiamsi sua nihil intersit, non tamen diligat?</h1>
@@ -54,173 +65,147 @@ describe('with html', () => {
     `;
 
     // Paste html content
-    cy.getEditor().focus();
-    cy.getEditor().type('{movetostart}');
-    cy.getEditor().paste(html, 'text/html');
+    await moveCursorToStart(editor);
+    await paste(editor, html, 'text/html');
 
     // Heading 1
-    cy.getEditor()
-      .find('h1')
-      .eq(0)
-      .should(
-        'have.text',
-        'Quis contra in illa aetate pudorem, constantiam, etiamsi sua nihil intersit, non tamen diligat?'
-      );
+    await expectExactText(
+      editor.locator('h1').nth(0),
+      'Quis contra in illa aetate pudorem, constantiam, etiamsi sua nihil intersit, non tamen diligat?'
+    );
 
     // Heading 2
-    cy.getEditor()
-      .find('h2')
-      .eq(0)
-      .should(
-        'have.text',
-        'Itaque nostrum est-quod nostrum dico, artis est-ad ea principia, quae accepimus.'
-      );
+    await expectExactText(
+      editor.locator('h2').nth(0),
+      'Itaque nostrum est-quod nostrum dico, artis est-ad ea principia, quae accepimus.'
+    );
 
     // Heading 3
-    cy.getEditor()
-      .find('h3')
-      .eq(0)
-      .should('have.text', 'Morbi placerat dolor eu finibus rutrum.');
+    await expectExactText(
+      editor.locator('h3').nth(0),
+      'Morbi placerat dolor eu finibus rutrum.'
+    );
 
-    cy.getEditor().find('h3').eq(1).should('have.text', 'Heading 4');
+    await expectExactText(editor.locator('h3').nth(1), 'Heading 4');
 
-    cy.getEditor().find('h3').eq(2).should('have.text', 'Heading 5');
+    await expectExactText(editor.locator('h3').nth(2), 'Heading 5');
 
-    cy.getEditor().find('h3').eq(3).should('have.text', 'Heading 6');
+    await expectExactText(editor.locator('h3').nth(3), 'Heading 6');
+
+    const paragraphs = editor.getByTestId('paragraph');
 
     // Paragraph
-    cy.getEditor()
-      .findAllByTestId('paragraph')
-      .eq(0)
-      .should('have.text', 'Etiam ac egestas massa.');
+    await expectExactText(paragraphs.nth(0), 'Etiam ac egestas massa.');
 
     // Code block
-    cy.getEditor()
-      .find('code')
-      .eq(1)
-      .should(
-        'have.text',
-        `Scripsit enim et multis saepe verbis et breviter arteque in\neo libro, quem modo nominavi, mortem nihil ad nos pertinere.\n\nNunc reliqua videamus, nisi aut ad haec, Cato, dicere\naliquid vis aut nos iam longiores sumus.`
-      );
+    await expectExactText(
+      editor.locator('code').nth(1),
+      `Scripsit enim et multis saepe verbis et breviter arteque in\neo libro, quem modo nominavi, mortem nihil ad nos pertinere.\n\nNunc reliqua videamus, nisi aut ad haec, Cato, dicere\naliquid vis aut nos iam longiores sumus.`
+    );
 
     // Unordered list
-    cy.getEditor()
-      .findAllByTestId('paragraph')
-      .eq(3)
-      .should('have.text', 'Non enim iam stirpis bonum quaeret, sed animalis.');
-    cy.getEditor()
-      .findAllByTestId('paragraph')
-      .eq(4)
-      .should(
-        'have.text',
-        'In qua si nihil est praeter rationem, sit in una virtute finis bonorum;'
-      );
-    cy.getEditor()
-      .findAllByTestId('paragraph')
-      .eq(5)
-      .should('have.text', 'Quid de Platone aut de Democrito loquar?');
+    await expectExactText(
+      paragraphs.nth(3),
+      'Non enim iam stirpis bonum quaeret, sed animalis.'
+    );
+    await expectExactText(
+      paragraphs.nth(4),
+      'In qua si nihil est praeter rationem, sit in una virtute finis bonorum;'
+    );
+    await expectExactText(
+      paragraphs.nth(5),
+      'Quid de Platone aut de Democrito loquar?'
+    );
 
     // Ordered list
-    cy.getEditor()
-      .findAllByTestId('paragraph')
-      .eq(7)
-      .should(
-        'have.text',
-        'Atque ut ceteri dicere existimantur melius quam facere, sic hi mihi videntur facere melius quam dicere.'
-      );
+    await expectExactText(
+      paragraphs.nth(7),
+      'Atque ut ceteri dicere existimantur melius quam facere, sic hi mihi videntur facere melius quam dicere.'
+    );
 
     // Blockquote
-    cy.getEditor()
-      .find('blockquote')
-      .should(
-        'have.text',
-        'Quid enim me prohiberet Epicureum esse, si probarem, quae ille diceret?'
-      );
+    await expectExactText(
+      editor.locator('blockquote'),
+      'Quid enim me prohiberet Epicureum esse, si probarem, quae ille diceret?'
+    );
 
     // External link
-    cy.getEditor()
-      .find('a')
-      .eq(0)
-      .should('have.text', 'Sine ea igitur iucunde negat posse se vivere?')
-      .should('have.attr', 'href', 'http://loripsum.net/');
+    const link = editor.locator('a').nth(0);
+    await expectExactText(
+      link,
+      'Sine ea igitur iucunde negat posse se vivere?'
+    );
+    await expect(link).toHaveAttribute('href', 'http://loripsum.net/');
 
     // Image
-    cy.getEditor()
-      .find('img')
-      .eq(0)
-      .should('have.attr', 'src', 'https://picsum.photos/200')
-      .should('have.attr', 'alt', 'test');
+    const image = editor.locator('img').nth(0);
+    await expect(image).toHaveAttribute('src', 'https://picsum.photos/200');
+    await expect(image).toHaveAttribute('alt', 'test');
 
     // Bold
-    cy.getEditor().find('b').eq(0).should('have.text', 'tuetur illam quidem');
+    await expectExactText(editor.locator('b').nth(0), 'tuetur illam quidem');
 
     // Italics
-    cy.getEditor()
-      .find('em')
-      .eq(0)
-      .should('have.text', 'Cur post Tarentum ad Archytam?');
+    await expectExactText(
+      editor.locator('em').nth(0),
+      'Cur post Tarentum ad Archytam?'
+    );
 
-    cy.getEditor().find('em').eq(1).should('have.text', 'mihi sic usus est');
+    await expectExactText(editor.locator('em').nth(1), 'mihi sic usus est');
 
     // Inline code
-    cy.getEditor()
-      .find('code')
-      .eq(0)
-      .should('have.text', 'Falli igitur possumus.');
+    await expectExactText(
+      editor.locator('code').nth(0),
+      'Falli igitur possumus.'
+    );
 
     // Underline
-    cy.getEditor().find('u').eq(0).should('have.text', 'Si longus, levis.');
+    await expectExactText(editor.locator('u').nth(0), 'Si longus, levis.');
 
     // Strikethrough
-    cy.getEditor().find('s').eq(0).should('have.text', 'ALIO MODO.');
+    await expectExactText(editor.locator('s').nth(0), 'ALIO MODO.');
 
-    cy.getEditor()
-      .find('s')
-      .eq(1)
-      .should('have.text', 'Quid, quod res alia tota est?');
+    await expectExactText(
+      editor.locator('s').nth(1),
+      'Quid, quod res alia tota est?'
+    );
 
     // Highlight
-    cy.getEditor()
-      .find('mark')
-      .eq(0)
-      .should('have.text', 'Ergo in eadem voluptate eum');
+    await expectExactText(
+      editor.locator('mark').nth(0),
+      'Ergo in eadem voluptate eum'
+    );
   });
 
-  it('can paste multiple blocks within the editor', function () {
-    cy.visitNote(NOTE_ID);
+  test('can paste multiple blocks within the editor', async ({ page }) => {
+    await visitNote(page, NOTE_ID);
+    const editor = getEditor(page);
 
     const fragment =
       'JTVCJTdCJTIyaWQlMjIlM0ElMjJiMjBlZTBhNC1kNDRmLTQyMzYtYTVkNC03NmM5YmIxM2Q3ZDYlMjIlMkMlMjJ0eXBlJTIyJTNBJTIycGFyYWdyYXBoJTIyJTJDJTIyY2hpbGRyZW4lMjIlM0ElNUIlN0IlMjJ0ZXh0JTIyJTNBJTIyVGhpcyUyMGlzJTIwYSUyMHRlc3QlMjIlN0QlNUQlN0QlMkMlN0IlMjJpZCUyMiUzQSUyMmJlMWZhNjEwLTdiNWUtNGYwOS04ODFmLTgzM2M5Y2E4NDgxZSUyMiUyQyUyMnR5cGUlMjIlM0ElMjJibG9jay1xdW90ZSUyMiUyQyUyMmNoaWxkcmVuJTIyJTNBJTVCJTdCJTIydGV4dCUyMiUzQSUyMkElMjBibG9ja3F1b3RlJTIyJTdEJTVEJTdEJTVE';
 
-    cy.getEditor().focus();
-    cy.getEditor().type('{movetostart}');
-    cy.getEditor().paste(fragment, 'application/x-slate-fragment');
+    await moveCursorToStart(editor);
+    await paste(editor, fragment, 'application/x-slate-fragment');
 
-    cy.getEditor()
-      .findByTestId('paragraph')
-      .should('have.text', 'This is a test');
-    cy.getEditor().find('blockquote').should('have.text', 'A blockquote');
+    await expectExactText(editor.getByTestId('paragraph'), 'This is a test');
+    await expectExactText(editor.locator('blockquote'), 'A blockquote');
   });
 
-  it('preserves whitespace around inline elements', function () {
-    cy.visitNote(NOTE_ID);
+  test('preserves whitespace around inline elements', async ({ page }) => {
+    await visitNote(page, NOTE_ID);
+    const editor = getEditor(page);
 
     const html = `
       <p>Lorem ipsum dolor sit amet,<span> </span><strong>consectetur</strong><span> </span>adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
     `;
 
     // Paste html content
-    cy.getEditor().focus();
-    cy.getEditor().type('{movetostart}');
-    cy.getEditor().paste(html, 'text/html');
+    await moveCursorToStart(editor);
+    await paste(editor, html, 'text/html');
 
-    cy.getEditor()
-      .findByTestId('paragraph')
-      .should(
-        'have.text',
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.'
-      );
+    await expectExactText(
+      editor.getByTestId('paragraph'),
+      'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.'
+    );
   });
 });
-
-export {};

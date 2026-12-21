@@ -1,4 +1,4 @@
-name: cypress tests
+name: e2e tests
 
 on:
   push:
@@ -27,8 +27,17 @@ jobs:
           supabase start
       - run: supabase status -o env --override-name api.url=NEXT_PUBLIC_SUPABASE_URL --override-name auth.anon_key=NEXT_PUBLIC_SUPABASE_KEY --override-name auth.service_role_key=SUPABASE_SERVICE_KEY | tee .env.local .env.test
 
-      - name: Cypress run
-        uses: cypress-io/github-action@v5.0.4
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+
+      # Playwright starts the server with `npm start`
+      - name: Playwright run
+        run: npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
         with:
-          build: npm run build
-          start: npm start
+          name: playwright-results
+          path: test-results/
+          retention-days: 7
