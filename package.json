@@ -109,7 +109,7 @@
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
-    "lint-staged": "^15.5.2",
+    "lint-staged": "^17.7.1",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
     "pg": "^8.22.0",
