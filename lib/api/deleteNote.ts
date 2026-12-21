@@ -1,7 +1,7 @@
-import * as Sentry from '@sentry/nextjs';
 import { store } from 'lib/store';
 import supabase from 'lib/supabase';
 import { getUserAssetPaths } from 'lib/storage/userAssets';
+import { capturePostHogException } from 'utils/posthog';
 
 export default async function deleteNote(userId: string, noteId: string) {
   const noteAssetPaths = await getNoteAssetPaths(userId, noteId);
@@ -23,7 +23,7 @@ export default async function deleteNote(userId: string, noteId: string) {
           .from('user-assets')
           .remove(assetPathsToDelete);
         if (removeError) {
-          Sentry.captureException(removeError);
+          capturePostHogException(removeError);
         }
       }
     }

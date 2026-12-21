@@ -1,34 +1,34 @@
-import * as Sentry from '@sentry/nextjs';
+import type { Instrumentation } from 'next';
 
-export function register() {
-  const dsn = process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN;
-
-  if (dsn) {
-    Sentry.init({
-      dsn,
-      tracesSampleRate: 0,
-      enabled: process.env.NODE_ENV === 'production',
-      // The EmailOctopus delete endpoint takes the API key in the query
-      // string, so keep outgoing request URLs to that host out of breadcrumbs.
-      beforeBreadcrumb(breadcrumb) {
-        const url = breadcrumb.data?.url;
-        return typeof url === 'string' && isEmailOctopusUrl(url)
-          ? null
-          : breadcrumb;
-      },
-    });
+export async function register() {
+  if (process.env.NEXT_RUNTIME === 'nodejs') {
+    const { getPostHogServer } = await import('lib/posthogServer');
+    getPostHogServer();
   }
 }
 
-export const onRequestError = Sentry.captureRequestError;
+export const onRequestError: Instrumentation.onRequestError = async (
+  error,
+  request,
+  context
+) => {
+  if (process.env.NEXT_RUNTIME !== 'nodejs') {
+    return;
+  }
 
-const isEmailOctopusUrl = (url: string) => {
+  const { getPostHogServer } = await import('lib/posthogServer');
   try {
-    const { hostname } = new URL(url);
-    return (
-      hostname === 'emailoctopus.com' || hostname.endsWith('.emailoctopus.com')
-    );
+    // Request headers are left out because they carry auth tokens and cookies
+    await getPostHogServer()?.captureExceptionImmediate(error, {
+      properties: {
+        path: request.path,
+        method: request.method,
+        routePath: context.routePath,
+        routeType: context.routeType,
+        routerKind: context.routerKind,
+      },
+    });
   } catch {
-    return false;
+    // Error reporting must never affect the response
   }
 };
