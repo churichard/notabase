@@ -1,5 +1,5 @@
 import { HTMLAttributes, memo } from 'react';
-import { TablerIcon } from '@tabler/icons';
+import { TablerIcon } from '@tabler/icons-react';
 import classNames from 'classnames';
 import Tooltip from 'components/Tooltip';
 

@@ -1,6 +1,6 @@
 import type { ForwardedRef, KeyboardEvent } from 'react';
 import { forwardRef, useCallback, useMemo, useState } from 'react';
-import { IconChevronsUp, IconSearch, TablerIcon } from '@tabler/icons';
+import { IconChevronsUp, IconSearch, TablerIcon } from '@tabler/icons-react';
 import { useAuth } from 'utils/useAuth';
 import useNoteSearch from 'utils/useNoteSearch';
 import supabase from 'lib/supabase';

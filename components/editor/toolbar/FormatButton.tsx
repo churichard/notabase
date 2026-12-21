@@ -1,6 +1,6 @@
 import { HTMLAttributes, memo } from 'react';
 import { useSlate } from 'slate-react';
-import { TablerIcon } from '@tabler/icons';
+import { TablerIcon } from '@tabler/icons-react';
 import { toggleMark, isMarkActive } from 'editor/formatting';
 import { Mark } from 'types/slate';
 import ToolbarButton from './ToolbarButton';

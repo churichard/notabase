@@ -1,8 +1,8 @@
 import type { ForwardedRef, KeyboardEvent } from 'react';
 import { forwardRef, useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
-import type { TablerIcon } from '@tabler/icons';
-import { IconFilePlus, IconSearch } from '@tabler/icons';
+import type { TablerIcon } from '@tabler/icons-react';
+import { IconFilePlus, IconSearch } from '@tabler/icons-react';
 import { toast } from 'react-toastify';
 import upsertNote from 'lib/api/upsertNote';
 import { useAuth } from 'utils/useAuth';

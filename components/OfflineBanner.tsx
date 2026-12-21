@@ -1,4 +1,4 @@
-import { IconWifiOff } from '@tabler/icons';
+import { IconWifiOff } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 
 export default function OfflineBanner() {

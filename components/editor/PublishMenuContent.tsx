@@ -3,7 +3,7 @@ import {
   IconAlertCircle,
   IconArrowUpCircle,
   IconCircleCheck,
-} from '@tabler/icons';
+} from '@tabler/icons-react';
 import updateNote from 'lib/api/updateNote';
 import { Visibility } from 'types/supabase';
 import { NoteTreeItem, store, useStore } from 'lib/store';

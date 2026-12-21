@@ -12,7 +12,7 @@ import {
   TablerIcon,
   IconPhoto,
   IconListCheck,
-} from '@tabler/icons';
+} from '@tabler/icons-react';
 import { Element } from 'slate';
 import { toggleElement, isElementActive } from 'editor/formatting';
 import { ElementType } from 'types/slate';

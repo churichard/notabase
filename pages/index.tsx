@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { IconArrowRight, IconBrandGithub, IconDatabase } from '@tabler/icons';
+import {
+  IconArrowRight,
+  IconBrandGithub,
+  IconDatabase,
+} from '@tabler/icons-react';
 import Footer from 'components/landing/Footer';
 import Navbar from 'components/landing/Navbar';
 import LandingLayout from 'components/landing/LandingLayout';

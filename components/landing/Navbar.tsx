@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
-import { IconMenu2 } from '@tabler/icons';
+import { IconMenu2 } from '@tabler/icons-react';
 import LogoWithText from 'components/LogoWithText';
 import MobileMenu from './MobileMenu';
 

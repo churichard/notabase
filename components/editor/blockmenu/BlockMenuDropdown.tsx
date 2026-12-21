@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { Editor, Element, Transforms } from 'slate';
 import { ReactEditor, useSlateStatic } from 'slate-react';
-import { IconDotsVertical, IconLink, IconPlus } from '@tabler/icons';
+import { IconDotsVertical, IconLink, IconPlus } from '@tabler/icons-react';
 import { ReferenceableBlockElement, ElementType } from 'types/slate';
 import Dropdown, { DropdownItem } from 'components/Dropdown';
 import { isReferenceableBlockElement } from 'editor/checks';

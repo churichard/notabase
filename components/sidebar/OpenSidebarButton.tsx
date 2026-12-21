@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { IconMenu2 } from '@tabler/icons';
+import { IconMenu2 } from '@tabler/icons-react';
 import Tooltip from 'components/Tooltip';
 import { useStore } from 'lib/store';
 
