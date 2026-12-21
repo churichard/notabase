@@ -38,7 +38,9 @@
 
 // Low level command reused by `setSelection` and low level command `setCursor`
 Cypress.Commands.add('selection', { prevSubject: true }, (subject, fn) => {
-  cy.wrap(subject).trigger('mousedown').then(fn).trigger('mouseup');
+  cy.wrap(subject).trigger('mousedown');
+  cy.wrap(subject).then(fn);
+  cy.wrap(subject).trigger('mouseup');
 
   cy.document().trigger('selectionchange');
   return cy.wrap(subject);
