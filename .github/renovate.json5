@@ -1,0 +1,67 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  // Major updates wait for approval on the Dependency Dashboard, since many
+  // of them need code changes.
+  extends: [
+    'config:best-practices',
+    'schedule:weekly',
+    'group:allNonMajor',
+    ':approveMajorUpdates',
+  ],
+  // Dev dependencies keep their ranges, and GitHub's own actions keep their
+  // version tags.
+  ignorePresets: [':pinDevDependencies', 'helpers:pinGitHubActionDigests'],
+  labels: ['dependencies'],
+  packageRules: [
+    {
+      matchManagers: ['npm'],
+      rangeStrategy: 'bump',
+    },
+    {
+      // Overrides the shorter default from config:best-practices.
+      matchDatasources: ['npm'],
+      minimumReleaseAge: '7 days',
+    },
+    {
+      // Minor and patch action updates share one pull request, and major
+      // updates share another.
+      matchManagers: ['github-actions'],
+      matchDepTypes: ['action'],
+      groupName: 'GitHub Actions',
+      groupSlug: 'github-actions',
+      minimumReleaseAge: '7 days',
+    },
+    {
+      // A pinned version that now points at a different commit means its tag
+      // moved, which is how compromised actions spread.
+      matchManagers: ['github-actions'],
+      matchUpdateTypes: ['digest'],
+      enabled: false,
+    },
+    {
+      // The Node.js version in CI is changed by hand to match Vercel's.
+      matchDepNames: ['node'],
+      matchDepTypes: ['uses-with'],
+      enabled: false,
+    },
+    {
+      // Slate is still on 0.x, where a minor version can break the editor.
+      matchPackageNames: [
+        'slate',
+        'slate-history',
+        'slate-hyperscript',
+        'slate-react',
+      ],
+      groupName: 'Slate',
+      groupSlug: 'slate',
+    },
+    {
+      // CI runs oxlint with --deny-warnings and checks oxfmt's formatting, so
+      // a new version can fail on code that passed before. Its own pull
+      // request keeps that from holding up every other update.
+      matchPackageNames: ['oxfmt', 'oxlint'],
+      groupName: 'oxc',
+      groupSlug: 'oxc',
+    },
+  ],
+}
