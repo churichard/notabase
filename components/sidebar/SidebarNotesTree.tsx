@@ -105,7 +105,8 @@ function SidebarNotesTree(props: Props) {
 
   const handleDragStart = useCallback((event: DragStartEvent) => {
     const { active } = event;
-    setActiveId(active.id);
+    // Note ids are strings, though dnd-kit allows numbers too
+    setActiveId(String(active.id));
   }, []);
 
   const handleDragEnd = useCallback(
@@ -113,7 +114,7 @@ function SidebarNotesTree(props: Props) {
       const { active, over } = event;
 
       if (over && user) {
-        moveNoteTreeItem(active.id, over.id);
+        moveNoteTreeItem(String(active.id), String(over.id));
         await supabase
           .from('users')
           .update({ note_tree: store.getState().noteTree })
