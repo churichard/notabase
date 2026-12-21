@@ -33,7 +33,7 @@ export default function PublishMenu() {
   );
 
   const buttonClassName =
-    'rounded hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-700 dark:active:bg-gray-600';
+    'rounded-sm hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-700 dark:active:bg-gray-600';
   const iconClassName = 'text-gray-600 dark:text-gray-300';
 
   let publishButton: JSX.Element;
@@ -82,7 +82,7 @@ export default function PublishMenu() {
               <Menu.Items
                 ref={setPopperElement}
                 data-testid="publish-menu"
-                className="z-10 w-128 overflow-hidden rounded bg-white p-6 shadow-popover focus:outline-none dark:bg-gray-800"
+                className="focus:outline-hidden z-10 w-128 overflow-hidden rounded-sm bg-white p-6 shadow-popover dark:bg-gray-800"
                 static
                 style={styles.popper}
                 {...attributes.popper}

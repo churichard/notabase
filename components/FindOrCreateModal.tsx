@@ -29,7 +29,7 @@ export default function FindOrCreateModal(props: Props) {
       <div className="my-screen-10 flex max-h-screen-80 justify-center px-6">
         <FindOrCreateInput
           onOptionClick={() => setIsOpen(false)}
-          className="z-30 w-full max-w-screen-sm rounded bg-white shadow-popover dark:bg-gray-800"
+          className="max-w-(--breakpoint-sm) z-30 w-full rounded-sm bg-white shadow-popover dark:bg-gray-800"
         />
       </div>
     </div>

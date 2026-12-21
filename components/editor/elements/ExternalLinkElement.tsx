@@ -16,7 +16,7 @@ export default function ExternalLinkElement(props: ExternalLinkElementProps) {
   const linkClassName = classNames('link hover:underline', className);
   return (
     <Tooltip
-      content={<span className="break-words">{element.url}</span>}
+      content={<span className="wrap-break-word">{element.url}</span>}
       placement="bottom-start"
     >
       <a

@@ -1,27 +1,43 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-@layer components {
-  .btn {
-    @apply rounded bg-primary-500 px-5 py-3 font-medium text-white shadow transition duration-200 ease-in-out enabled:hover:bg-opacity-85 disabled:opacity-25;
-  }
+@config '../tailwind.config.js';
 
-  .btn-secondary {
-    @apply rounded border px-5 py-3 shadow transition duration-200 ease-in-out hover:bg-gray-100;
-  }
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
 
-  .card {
-    @apply max-w-md overflow-hidden rounded bg-white p-8 shadow-md;
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: theme(colors.gray.200);
   }
+}
 
-  .input {
-    @apply block rounded border-gray-300 py-1 shadow-sm focus:border-primary-500 focus:ring-primary-500;
-  }
+@utility btn {
+  @apply enabled:hover:bg-primary-500/85 rounded-sm bg-primary-500 px-5 py-3 font-medium text-white shadow-sm transition duration-200 ease-in-out disabled:opacity-25;
+}
 
-  .link {
-    @apply cursor-pointer text-primary-600 hover:text-primary-500 dark:text-primary-400 dark:hover:text-primary-300;
-  }
+@utility btn-secondary {
+  @apply rounded-sm border px-5 py-3 shadow-sm transition duration-200 ease-in-out hover:bg-gray-100;
+}
+
+@utility card {
+  @apply max-w-md overflow-hidden rounded-sm bg-white p-8 shadow-md;
+}
+
+@utility input {
+  @apply shadow-xs block rounded-sm border-gray-300 py-1 focus:border-primary-500 focus:ring-primary-500;
+}
+
+@utility link {
+  @apply cursor-pointer text-primary-600 hover:text-primary-500 dark:text-primary-400 dark:hover:text-primary-300;
 }
 
 :root {

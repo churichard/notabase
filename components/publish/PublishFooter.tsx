@@ -5,7 +5,7 @@ import Tooltip from 'components/Tooltip';
 
 export default function PublishFooter() {
   const buttonClassName =
-    'rounded hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-700 dark:active:bg-gray-600';
+    'rounded-sm hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-700 dark:active:bg-gray-600';
 
   const router = useRouter();
   const {

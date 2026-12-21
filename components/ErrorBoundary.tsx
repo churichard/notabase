@@ -30,7 +30,7 @@ export default class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         fallback ?? (
-          <div className="flex h-full w-full flex-1 flex-shrink-0 items-center justify-center">
+          <div className="flex h-full w-full flex-1 shrink-0 items-center justify-center">
             <p>An unexpected error occurred.</p>
           </div>
         )

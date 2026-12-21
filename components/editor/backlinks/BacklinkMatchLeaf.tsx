@@ -19,7 +19,7 @@ const BacklinkMatchLeaf = (props: BacklinkMatchLeafProps) => {
     useOnNoteLinkClick(currentNote.id);
 
   const editorValue = useMemo(() => [match.lineElement], [match.lineElement]);
-  const containerClassName = `block text-left text-xs rounded p-2 my-1 w-full break-words ${className}`;
+  const containerClassName = `block text-left text-xs rounded-sm p-2 my-1 w-full wrap-break-word ${className}`;
 
   return (
     <button

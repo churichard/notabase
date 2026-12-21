@@ -94,7 +94,7 @@ export default function PublishMenuContent(props: Props) {
             type="checkbox"
             checked={isNestedNotesInputChecked}
             onChange={(e) => setIsNestedNotesInputChecked(e.target.checked)}
-            className="mr-2 rounded text-primary-500"
+            className="mr-2 rounded-sm text-primary-500"
           />
           <label htmlFor="nestedNotesInput">Include all nested notes</label>
         </span>
@@ -107,7 +107,7 @@ export default function PublishMenuContent(props: Props) {
             onClick={onPublishClick}
           >
             {!hasPublishingFeature && (
-              <IconArrowUpCircle size={18} className="mr-1 flex-shrink-0" />
+              <IconArrowUpCircle size={18} className="mr-1 shrink-0" />
             )}
             {!hasPublishingFeature ? 'Upgrade to publish' : 'Publish to web'}
           </button>
@@ -129,7 +129,7 @@ export default function PublishMenuContent(props: Props) {
         </p>
         <input
           type="text"
-          className="mt-4 block w-full rounded border-gray-300 text-sm focus:ring-0 dark:bg-gray-800 dark:text-gray-200"
+          className="mt-4 block w-full rounded-sm border-gray-300 text-sm focus:ring-0 dark:bg-gray-800 dark:text-gray-200"
           value={publicUrl}
           disabled
         />
@@ -158,7 +158,7 @@ export default function PublishMenuContent(props: Props) {
         <p className="mt-4 flex items-center">
           <IconAlertCircle
             size={20}
-            className="flex-shrink-0 text-yellow-600 dark:text-yellow-300"
+            className="shrink-0 text-yellow-600 dark:text-yellow-300"
           />
           <span className="ml-2">
             You don&apos;t have an active Notabase Pro subscription, so this

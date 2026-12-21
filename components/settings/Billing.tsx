@@ -121,7 +121,7 @@ export default function Billing() {
       );
 
       const currentPlanBlock = (
-        <div className="block w-full rounded border px-4 py-2 text-center text-gray-600 dark:text-gray-400">
+        <div className="block w-full rounded-sm border px-4 py-2 text-center text-gray-600 dark:text-gray-400">
           Current plan
         </div>
       );

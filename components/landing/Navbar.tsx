@@ -21,7 +21,7 @@ export default function Navbar() {
         <div className="hidden items-center space-x-2 md:flex">
           <Link
             href="/login"
-            className="rounded px-4 py-2 font-medium transition duration-200 ease-in-out hover:text-gray-600"
+            className="rounded-sm px-4 py-2 font-medium transition duration-200 ease-in-out hover:text-gray-600"
           >
             Sign in
           </Link>

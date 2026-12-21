@@ -253,10 +253,8 @@ const OptionItem = (props: OptionProps) => {
         }
       }}
     >
-      {option.icon ? (
-        <option.icon size={18} className="mr-1 flex-shrink-0" />
-      ) : null}
-      <div className="overflow-hidden overflow-ellipsis whitespace-nowrap">
+      {option.icon ? <option.icon size={18} className="mr-1 shrink-0" /> : null}
+      <div className="overflow-hidden text-ellipsis whitespace-nowrap">
         <div>{option.text}</div>
         <div className="text-xs text-gray-600 dark:text-gray-400">
           {option.noteTitle}

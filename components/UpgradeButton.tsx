@@ -35,7 +35,7 @@ export default function UpgradeButton(props: Props) {
           )
         }
       >
-        <IconArrowUpCircle size={18} className="mr-1 flex-shrink-0" />
+        <IconArrowUpCircle size={18} className="mr-1 shrink-0" />
         <span className="whitespace-nowrap">Upgrade to Pro</span>
       </button>
     </Tooltip>

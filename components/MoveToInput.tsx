@@ -125,7 +125,7 @@ function MoveToInput(props: Props, ref: ForwardedRef<HTMLInputElement>) {
 
   return (
     <div className={`flex flex-col ${className}`}>
-      <div className="flex w-full flex-shrink-0 items-center">
+      <div className="flex w-full shrink-0 items-center">
         <IconSearch className="ml-4 text-gray-500" size={20} />
         <input
           ref={ref}
@@ -171,10 +171,8 @@ const OptionItem = (props: OptionProps) => {
       }`}
       onClick={onClick}
     >
-      {option.icon ? (
-        <option.icon size={18} className="mr-1 flex-shrink-0" />
-      ) : null}
-      <span className="overflow-hidden overflow-ellipsis whitespace-nowrap">
+      {option.icon ? <option.icon size={18} className="mr-1 shrink-0" /> : null}
+      <span className="overflow-hidden text-ellipsis whitespace-nowrap">
         {option.text}
       </span>
     </button>

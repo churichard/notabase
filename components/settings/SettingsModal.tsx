@@ -47,7 +47,7 @@ export default function SettingsModal(props: Props) {
         onClick={() => setIsOpen(false)}
       />
       <div className="flex h-screen items-center justify-center p-6">
-        <div className="z-30 flex h-full w-full max-w-full flex-col overflow-hidden rounded bg-white shadow-popover sm:max-h-176 sm:w-240 sm:flex-row">
+        <div className="z-30 flex h-full w-full max-w-full flex-col overflow-hidden rounded-sm bg-white shadow-popover sm:max-h-176 sm:w-240 sm:flex-row">
           <SettingsModalSidebar
             currentTab={currentTab}
             setCurrentTab={setCurrentTab}
@@ -79,7 +79,7 @@ const SettingsModalSidebar = (props: SettingsModalSidebarProps) => {
         isHighlighted={currentTab === SettingsTab.Appearance}
       >
         <button
-          className="flex flex-1 items-center overflow-hidden overflow-ellipsis whitespace-nowrap px-4 py-1"
+          className="flex flex-1 items-center overflow-hidden text-ellipsis whitespace-nowrap px-4 py-1"
           onClick={() => setCurrentTab(SettingsTab.Appearance)}
         >
           <IconBrightnessHalf
@@ -94,7 +94,7 @@ const SettingsModalSidebar = (props: SettingsModalSidebarProps) => {
         isHighlighted={currentTab === SettingsTab.Editor}
       >
         <button
-          className="flex flex-1 items-center overflow-hidden overflow-ellipsis whitespace-nowrap px-4 py-1"
+          className="flex flex-1 items-center overflow-hidden text-ellipsis whitespace-nowrap px-4 py-1"
           onClick={() => setCurrentTab(SettingsTab.Editor)}
         >
           <IconPencil
@@ -109,7 +109,7 @@ const SettingsModalSidebar = (props: SettingsModalSidebarProps) => {
         isHighlighted={currentTab === SettingsTab.Billing}
       >
         <button
-          className="flex flex-1 items-center overflow-hidden overflow-ellipsis whitespace-nowrap px-4 py-1"
+          className="flex flex-1 items-center overflow-hidden text-ellipsis whitespace-nowrap px-4 py-1"
           onClick={() => setCurrentTab(SettingsTab.Billing)}
         >
           <IconCreditCard
@@ -124,7 +124,7 @@ const SettingsModalSidebar = (props: SettingsModalSidebarProps) => {
         isHighlighted={currentTab === SettingsTab.Account}
       >
         <button
-          className="flex flex-1 items-center overflow-hidden overflow-ellipsis whitespace-nowrap px-4 py-1"
+          className="flex flex-1 items-center overflow-hidden text-ellipsis whitespace-nowrap px-4 py-1"
           onClick={() => setCurrentTab(SettingsTab.Account)}
         >
           <IconUser

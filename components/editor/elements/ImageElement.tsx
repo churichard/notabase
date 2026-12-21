@@ -20,7 +20,7 @@ export default function ImageElement(props: ImageElementProps) {
         src={element.url}
         className={`mx-auto max-h-full max-w-full select-none ${
           selected && focused
-            ? 'ring ring-primary-100 dark:ring-primary-900'
+            ? 'ring-3 ring-primary-100 dark:ring-primary-900'
             : ''
         }`}
         contentEditable={false}

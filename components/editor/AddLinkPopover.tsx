@@ -235,10 +235,8 @@ const OptionItem = (props: OptionProps) => {
       {isDisabled ? (
         <UpgradeButton feature={Feature.NumOfNotes} className="mr-1" />
       ) : null}
-      {option.icon ? (
-        <option.icon size={18} className="mr-1 flex-shrink-0" />
-      ) : null}
-      <span className="overflow-hidden overflow-ellipsis whitespace-nowrap">
+      {option.icon ? <option.icon size={18} className="mr-1 shrink-0" /> : null}
+      <span className="overflow-hidden text-ellipsis whitespace-nowrap">
         {option.text}
       </span>
     </div>

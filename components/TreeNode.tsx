@@ -33,7 +33,7 @@ const TreeNode = (props: Props, forwardedRef: ForwardedRef<HTMLDivElement>) => {
     >
       {node.showArrow ? (
         <IconCaretRight
-          className={`mr-1 flex-shrink-0 transform text-gray-500 transition-transform dark:text-gray-100 ${
+          className={`mr-1 shrink-0 transform text-gray-500 transition-transform dark:text-gray-100 ${
             !node.collapsed ? 'rotate-90' : ''
           }`}
           size={16}

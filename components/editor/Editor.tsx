@@ -242,7 +242,7 @@ function Editor(props: Props) {
       <BlockAutocompletePopover />
       <TagAutocompletePopover />
       <Editable
-        className={`overflow-hidden placeholder-gray-300 focus:outline-none ${className}`}
+        className={`focus:outline-hidden overflow-hidden placeholder-gray-300 ${className}`}
         data-testid="note-editor"
         renderElement={renderElement}
         renderLeaf={EditorLeaf}
