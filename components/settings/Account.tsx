@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { BillingFrequency, PlanId } from 'constants/pricing';
 import { useAuth } from 'utils/useAuth';
 import supabase from 'lib/supabase';
+import getAuthHeaders from 'lib/api/getAuthHeaders';
 import { BillingDetails, useStore } from 'lib/store';
 
 const isSubscriptionPlan = (
@@ -53,19 +54,21 @@ export default function Account() {
     }, [billingDetails]);
 
   const openBillingPortal = useCallback(async () => {
-    if (!user) {
+    setIsOpeningBillingPortal(true);
+    const authHeaders = await getAuthHeaders();
+    if (!authHeaders) {
       toast.error('You need to be signed in to manage billing.');
+      setIsOpeningBillingPortal(false);
       return;
     }
 
-    setIsOpeningBillingPortal(true);
     const res = await fetch('/api/create-billing-portal-session', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...authHeaders,
       },
       body: JSON.stringify({
-        userId: user.id,
         redirectPath: router.asPath,
       }),
     });
@@ -77,7 +80,7 @@ export default function Account() {
       toast.error('Error creating billing portal session');
       setIsOpeningBillingPortal(false);
     }
-  }, [router.asPath, user]);
+  }, [router.asPath]);
 
   const deleteAccount = useCallback(async () => {
     if (!user) {

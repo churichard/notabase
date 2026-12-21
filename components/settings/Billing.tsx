@@ -7,27 +7,26 @@ import {
   PlanId,
   PRICING_PLANS,
 } from 'constants/pricing';
-import supabase from 'lib/supabase';
+import getAuthHeaders from 'lib/api/getAuthHeaders';
 import { capturePostHogEvent } from 'utils/posthog';
 import { BillingDetails, useStore } from 'lib/store';
 import PricingPlans from 'components/PricingPlans';
 import PricingFaq from 'components/PricingFaq';
 
-/** Calls a billing API route as the signed-in user */
+/**
+ * Calls a billing API route as the signed-in user. Returns null, after
+ * telling the user, when there is no session.
+ */
 const postWithSession = async (url: string, body: Record<string, unknown>) => {
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  if (!session) {
+  const authHeaders = await getAuthHeaders();
+  if (!authHeaders) {
+    toast.error('You need to be signed in to manage billing.');
     return null;
   }
 
   return fetch(url, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${session.access_token}`,
-    },
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
     body: JSON.stringify(body),
   });
 };
@@ -53,8 +52,11 @@ export default function Billing() {
         priceId,
         redirectPath: router.asPath,
       });
+      if (!res) {
+        return;
+      }
 
-      if (res?.ok) {
+      if (res.ok) {
         const { url } = await res.json();
         window.location.assign(url);
       } else {
@@ -68,8 +70,11 @@ export default function Billing() {
     const res = await postWithSession('/api/create-billing-portal-session', {
       redirectPath: router.asPath,
     });
+    if (!res) {
+      return;
+    }
 
-    if (res?.ok) {
+    if (res.ok) {
       const { sessionUrl } = await res.json();
       window.location.assign(sessionUrl);
     } else {

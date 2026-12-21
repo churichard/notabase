@@ -2,8 +2,8 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { Database } from 'types/supabase';
 import { BillingFrequency, getPriceDetails, PlanId } from 'constants/pricing';
-import { getUserFromRequest } from 'lib/server/auth';
-import { getSafeRedirectPath } from 'lib/server/redirectPath';
+import { getSafeRedirectUrl } from 'utils/url';
+import getAuthenticatedUser from 'lib/server/getAuthenticatedUser';
 import { stripe } from 'lib/server/stripe';
 
 const supabase = createClient<Database>(
@@ -21,13 +21,20 @@ export default async function handler(
     return;
   }
 
-  const user = await getUserFromRequest(req);
-  if (!user || !user.email) {
-    res.status(401).json({ message: 'Not authenticated' });
+  const { user, message: authMessage } = await getAuthenticatedUser(
+    req,
+    supabase
+  );
+  if (!user) {
+    res.status(401).json({ message: authMessage });
+    return;
+  }
+  if (!user.email) {
+    res.status(400).json({ message: 'Your account has no email address' });
     return;
   }
 
-  const { priceId } = req.body ?? {};
+  const { priceId, redirectPath } = req.body ?? {};
   const priceDetails =
     typeof priceId === 'string' ? getPriceDetails(priceId) : null;
   if (!priceDetails || priceDetails.planId === PlanId.Basic) {
@@ -43,11 +50,13 @@ export default async function handler(
   const stripeCustomerId = data?.stripe_customer_id;
 
   const isSubscription = priceDetails.frequency !== BillingFrequency.OneTime;
-  const redirectPath = getSafeRedirectPath(req.body?.redirectPath);
-  const separator = redirectPath.includes('?') ? '&' : '?';
 
   try {
     const baseUrl = process.env.BASE_URL ?? 'https://notabase.io';
+    const redirectUrl = getSafeRedirectUrl(baseUrl, redirectPath);
+    const successUrl = new URL(redirectUrl);
+    successUrl.hash = '';
+    successUrl.searchParams.set('planId', priceDetails.planId);
     const session = await stripe.checkout.sessions.create({
       client_reference_id: user.id,
       ...(stripeCustomerId
@@ -63,8 +72,10 @@ export default async function handler(
       allowed_payment_method_types: ['card'],
       line_items: [{ price: priceId, quantity: 1 }],
       mode: isSubscription ? 'subscription' : 'payment',
-      success_url: `${baseUrl}${redirectPath}${separator}checkout_session_id={CHECKOUT_SESSION_ID}&planId=${priceDetails.planId}`,
-      cancel_url: `${baseUrl}${redirectPath}`,
+      // Appended by hand: searchParams would encode the braces, and Stripe
+      // only fills in {CHECKOUT_SESSION_ID} when they're left as-is
+      success_url: `${successUrl}&checkout_session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: redirectUrl.toString(),
       allow_promotion_codes: true,
     });
 

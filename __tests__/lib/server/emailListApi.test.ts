@@ -1,13 +1,21 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import handler from 'pages/api/email-list';
-import { getUserFromRequest } from 'lib/server/auth';
+import getAuthenticatedUser from 'lib/server/getAuthenticatedUser';
 import { addToEmailList } from 'lib/server/emailList';
-import { getSafeRedirectPath } from 'lib/server/redirectPath';
 
-jest.mock('lib/server/auth', () => ({ getUserFromRequest: jest.fn() }));
+jest.mock('@supabase/supabase-js', () => ({
+  createClient: jest.fn(() => ({})),
+}));
+jest.mock('lib/server/getAuthenticatedUser', () => jest.fn());
 jest.mock('lib/server/emailList', () => ({ addToEmailList: jest.fn() }));
 
-const mockedGetUser = getUserFromRequest as jest.Mock;
+const mockedGetAuthenticatedUser = getAuthenticatedUser as jest.Mock;
+const mockUser = (user: Record<string, unknown> | null) =>
+  mockedGetAuthenticatedUser.mockResolvedValue(
+    user
+      ? { user, message: null }
+      : { user: null, message: 'Not authenticated' }
+  );
 const mockedAddToEmailList = addToEmailList as jest.Mock;
 
 type MockRes = {
@@ -51,11 +59,11 @@ describe('email list API', () => {
 
     expect(res.statusCode).toBe(405);
     expect(res.end).toHaveBeenCalledTimes(1);
-    expect(mockedGetUser).not.toHaveBeenCalled();
+    expect(mockedGetAuthenticatedUser).not.toHaveBeenCalled();
   });
 
   it('rejects requests without a signed-in user', async () => {
-    mockedGetUser.mockResolvedValue(null);
+    mockUser(null);
 
     const res = await callHandler();
 
@@ -64,7 +72,7 @@ describe('email list API', () => {
   });
 
   it('does not add unconfirmed addresses', async () => {
-    mockedGetUser.mockResolvedValue({
+    mockUser({
       email: 'new@example.com',
       email_confirmed_at: null,
     });
@@ -76,7 +84,7 @@ describe('email list API', () => {
   });
 
   it('adds a newly confirmed address from the session', async () => {
-    mockedGetUser.mockResolvedValue({
+    mockUser({
       email: 'new@example.com',
       email_confirmed_at: new Date().toISOString(),
     });
@@ -88,7 +96,7 @@ describe('email list API', () => {
   });
 
   it('skips addresses confirmed long ago', async () => {
-    mockedGetUser.mockResolvedValue({
+    mockUser({
       email: 'old@example.com',
       email_confirmed_at: '2022-01-01T00:00:00Z',
     });
@@ -97,16 +105,5 @@ describe('email list API', () => {
 
     expect(res.statusCode).toBe(204);
     expect(mockedAddToEmailList).not.toHaveBeenCalled();
-  });
-});
-
-describe('getSafeRedirectPath', () => {
-  it.each([
-    ['/app/note/1', '/app/note/1'],
-    ['//evil.example.com', '/app'],
-    ['https://evil.example.com', '/app'],
-    [undefined, '/app'],
-  ])('maps %p to %p', (input, expected) => {
-    expect(getSafeRedirectPath(input)).toBe(expected);
   });
 });

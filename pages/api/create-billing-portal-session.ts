@@ -1,8 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { Database } from 'types/supabase';
-import { getUserFromRequest } from 'lib/server/auth';
-import { getSafeRedirectPath } from 'lib/server/redirectPath';
+import { getSafeRedirectUrl } from 'utils/url';
+import getAuthenticatedUser from 'lib/server/getAuthenticatedUser';
 import { stripe } from 'lib/server/stripe';
 
 const supabase = createClient<Database>(
@@ -20,11 +20,16 @@ export default async function handler(
     return;
   }
 
-  const user = await getUserFromRequest(req);
+  const { user, message: authMessage } = await getAuthenticatedUser(
+    req,
+    supabase
+  );
   if (!user) {
-    res.status(401).json({ message: 'Not authenticated' });
+    res.status(401).json({ message: authMessage });
     return;
   }
+
+  const { redirectPath } = req.body ?? {};
 
   const { data } = await supabase
     .from('subscriptions')
@@ -42,7 +47,7 @@ export default async function handler(
     const baseUrl = process.env.BASE_URL ?? 'https://notabase.io';
     const session = await stripe.billingPortal.sessions.create({
       customer: stripeCustomerId,
-      return_url: `${baseUrl}${getSafeRedirectPath(req.body?.redirectPath)}`,
+      return_url: getSafeRedirectUrl(baseUrl, redirectPath).toString(),
     });
     res.json({ sessionUrl: session.url });
   } catch (e) {

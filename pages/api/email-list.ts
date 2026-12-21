@@ -1,6 +1,13 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { createClient } from '@supabase/supabase-js';
+import { Database } from 'types/supabase';
 import { addToEmailList } from 'lib/server/emailList';
-import { getUserFromRequest } from 'lib/server/auth';
+import getAuthenticatedUser from 'lib/server/getAuthenticatedUser';
+
+const supabase = createClient<Database>(
+  process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
+  process.env.SUPABASE_SERVICE_KEY ?? ''
+);
 
 // Only addresses confirmed this recently are added, so existing users aren't
 // re-subscribed when they sign in on a new device.
@@ -20,9 +27,12 @@ export default async function handler(
     return;
   }
 
-  const user = await getUserFromRequest(req);
+  const { user, message: authMessage } = await getAuthenticatedUser(
+    req,
+    supabase
+  );
   if (!user) {
-    res.status(401).json({ message: 'Not authenticated' });
+    res.status(401).json({ message: authMessage });
     return;
   }
 
