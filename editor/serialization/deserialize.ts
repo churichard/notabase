@@ -39,7 +39,7 @@ export default function deserialize(
     Array.isArray(node.children) &&
     node.children.length > 0
   ) {
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // oxlint-disable-next-line typescript/ban-ts-comment
     // @ts-ignore
     children = node.children.map((c: MdastNode) =>
       deserialize(
@@ -99,7 +99,7 @@ export default function deserialize(
     case 'wikiLink': {
       const noteTitle = node.value?.split('/').pop() ?? ''; // Handle pathnames by removing the last slash and everything before it
       // Note ids are omitted and are added later
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // oxlint-disable-next-line typescript/ban-ts-comment
       // @ts-ignore
       return {
         id: createNodeId(),
@@ -182,7 +182,7 @@ function persistLeafFormats(children: Array<MdastNode>) {
     Object.keys(node).forEach(function (key) {
       if (key === 'children' || key === 'type' || key === 'text') return;
 
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // oxlint-disable-next-line typescript/ban-ts-comment
       // @ts-ignore
       acc[key] = node[key];
     });

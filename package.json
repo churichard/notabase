@@ -20,10 +20,10 @@
     "test:watch": "jest --watch",
     "cy:open": "cypress open",
     "cy:run": "cypress run",
-    "lint": "eslint . --ext .tsx,.ts",
+    "lint": "oxlint --deny-warnings",
     "typecheck": "tsc",
-    "prettier:check": "prettier --check \"**/*.{tsx, ts, jsx, js}\"",
-    "prettier:write": "prettier --write .",
+    "format:check": "oxfmt --check",
+    "format": "oxfmt",
     "db:seed": "node ./scripts/seed.js",
     "analyze": "env ANALYZE=true next build",
     "prepare": "husky install"
@@ -102,32 +102,26 @@
     "@types/react-highlight-words": "^0.16.4",
     "@types/react-virtualized": "^9.21.28",
     "@types/uuid": "^9.0.0",
-    "@typescript-eslint/eslint-plugin": "^6.13.0",
-    "@typescript-eslint/parser": "^6.13.0",
     "cypress": "^15.18.1",
     "dotenv": "^16.0.3",
-    "eslint": "^8.57.1",
-    "eslint-config-next": "^15.5.20",
-    "eslint-config-prettier": "^8.6.0",
-    "eslint-import-resolver-typescript": "^3.5.3",
-    "eslint-plugin-cypress": "^2.15.1",
-    "eslint-plugin-import": "^2.27.5",
-    "eslint-plugin-jest-dom": "^4.0.3",
-    "eslint-plugin-react": "^7.32.2",
-    "eslint-plugin-react-hooks": "^4.6.0",
-    "eslint-plugin-testing-library": "^5.10.2",
+    "eslint-plugin-cypress": "^7.3.0",
+    "eslint-plugin-jest-dom": "^5.12.4",
+    "eslint-plugin-testing-library": "^7.16.3",
     "husky": "^8.0.3",
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^29.7.0",
     "lint-staged": "^15.5.2",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "pg": "^8.22.0",
-    "prettier": "2.8.4",
-    "prettier-plugin-tailwindcss": "^0.2.3",
     "react-test-renderer": "^18.2.0",
     "typescript": "^5.9.3"
   },
   "lint-staged": {
-    "*.{tsx,ts,jsx,js}": "eslint --cache --fix",
-    "*.{tsx,ts,jsx,js,css,md}": "prettier --write"
+    "*.{tsx,ts,jsx,js}": [
+      "oxlint --fix --deny-warnings",
+      "oxfmt"
+    ],
+    "!(*.{tsx,ts,jsx,js})": "oxfmt --no-error-on-unmatched-pattern"
   }
 }

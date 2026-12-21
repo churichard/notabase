@@ -20,7 +20,7 @@ export default function remarkToSlate(opts?: OptionType) {
     return slateContent;
   };
 
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // oxlint-disable-next-line typescript/ban-ts-comment
   // @ts-ignore
   this.Compiler = compiler;
 }

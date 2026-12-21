@@ -15,7 +15,7 @@ export default function ImageElement(props: ImageElementProps) {
   const focused = useFocused();
   return (
     <div className={className} {...attributes}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {/* oxlint-disable-next-line nextjs/no-img-element */}
       <img
         src={element.url}
         className={`mx-auto max-h-full max-w-full select-none ${

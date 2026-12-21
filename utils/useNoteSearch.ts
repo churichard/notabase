@@ -67,13 +67,11 @@ const initFuse = (
 
 // Returns the data that should be passed in when instantiating the Fuse client.
 const getFuseData = (notes: Notes, searchContent: boolean): FuseDatum[] => {
-  return Object.values(notes).map(
-    (note): FuseDatum => ({
-      id: note.id,
-      title: note.title,
-      ...(searchContent ? { blocks: flattenContent(note.content) } : {}),
-    })
-  );
+  return Object.values(notes).map((note): FuseDatum => ({
+    id: note.id,
+    title: note.title,
+    ...(searchContent ? { blocks: flattenContent(note.content) } : {}),
+  }));
 };
 
 // Flatten the content into individual lines

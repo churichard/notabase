@@ -144,6 +144,6 @@ export const getFrequencyByPriceId = (priceId: string): BillingFrequency => {
 export const isSubscription = (
   prices: PlanPrices
 ): prices is SubscriptionPrices => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   return !!(prices as any).monthly && !!(prices as any).annual;
 };

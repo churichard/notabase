@@ -53,7 +53,7 @@ const webhookHandler = async (req: NextApiRequest, res: NextApiResponse) => {
     const customerId =
       typeof session.customer === 'string'
         ? session.customer
-        : session.customer?.id ?? null;
+        : (session.customer?.id ?? null);
 
     if (!userId || !customerId) {
       res.status(500).send('Invalid user id, customer id, or subscription id');
@@ -64,7 +64,7 @@ const webhookHandler = async (req: NextApiRequest, res: NextApiResponse) => {
       const subscriptionId =
         typeof session.subscription === 'string'
           ? session.subscription
-          : session.subscription?.id ?? null;
+          : (session.subscription?.id ?? null);
 
       if (!subscriptionId) {
         res.status(500).send('Invalid subscription id');
@@ -89,7 +89,7 @@ const webhookHandler = async (req: NextApiRequest, res: NextApiResponse) => {
     const subscriptionId =
       typeof invoice.subscription === 'string'
         ? invoice.subscription
-        : invoice.subscription?.id ?? null;
+        : (invoice.subscription?.id ?? null);
 
     if (!subscriptionId) {
       res.status(500).send('Invalid subscription id');
@@ -116,7 +116,7 @@ const webhookHandler = async (req: NextApiRequest, res: NextApiResponse) => {
     const priceId = subscription.items.data[0].price.id;
     const product = subscription.items.data[0].price.product;
     const productId =
-      typeof product === 'string' ? product : product?.id ?? null;
+      typeof product === 'string' ? product : (product?.id ?? null);
 
     // Update subscription status and plan id
     await supabase
@@ -149,7 +149,7 @@ const webhookHandler = async (req: NextApiRequest, res: NextApiResponse) => {
   res.json({ received: true });
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 export default cors(webhookHandler as any);
 
 export const config = {
@@ -169,7 +169,8 @@ const handleSubscriptionCompleted = async (
   const cancelAtPeriodEnd = subscription.cancel_at_period_end;
   const priceId = subscription.items.data[0].price.id;
   const product = subscription.items.data[0].price.product;
-  const productId = typeof product === 'string' ? product : product?.id ?? null;
+  const productId =
+    typeof product === 'string' ? product : (product?.id ?? null);
 
   // Create new subscription
   const { data: subscriptionData, error } = await supabase

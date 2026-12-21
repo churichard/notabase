@@ -18,7 +18,7 @@ const rowToNote = (row: {
     created_at: '',
     updated_at: '',
     visibility: 'private',
-  } as Note);
+  }) as Note;
 
 /**
  * Refreshes a single note in the backlink index cache, e.g. after a realtime
