@@ -139,8 +139,9 @@ export default function Account() {
           Delete account
         </h2>
         <p className="mt-2 text-sm text-red-800 dark:text-red-100">
-          This action is permanent and will remove all of your notes. This
-          cannot be undone.
+          This permanently deletes your account, notes, uploaded images and
+          published sites, and removes you from our mailing list. It cannot be
+          undone.
         </p>
         {requiresCancellation ? (
           <p className="mt-3 text-sm font-medium text-red-800 dark:text-red-100">

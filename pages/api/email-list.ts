@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { addToEmailList } from 'lib/server/emailList';
 
 export default async function handler(
   req: NextApiRequest,
@@ -16,20 +17,7 @@ export default async function handler(
   }
 
   try {
-    await fetch(
-      'https://emailoctopus.com/api/1.5/lists/bc3bdbe2-f3de-11eb-96e5-06b4694bee2a/contacts',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          api_key: process.env.EMAILOCTOPUS_KEY,
-          email_address: email,
-          status: 'SUBSCRIBED',
-        }),
-      }
-    );
+    await addToEmailList(email);
     res.status(200).end();
   } catch (e) {
     const message =
