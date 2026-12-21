@@ -1,3 +1,5 @@
+import { getServiceWorker } from 'lib/serviceWorker';
+
 export default function UpdateBanner() {
   return (
     <button
@@ -11,7 +13,8 @@ export default function UpdateBanner() {
 }
 
 const updateAndReloadApp = () => {
-  const wb = window.workbox;
+  const wb = getServiceWorker();
+  if (!wb) return;
 
   // Reload the app once the new service worker is controlling it
   wb.addEventListener('controlling', () => window.location.reload());

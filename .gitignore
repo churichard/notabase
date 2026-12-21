@@ -36,13 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
-# next-pwa
-public/fallback-*.js
-public/worker-*.js
+# Serwist service worker, built by `serwist build`
 public/sw.js
 public/sw.js.map
-public/workbox-*.js
-public/workbox-*.js.map
 
 # Supabase
 .supabase
