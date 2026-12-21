@@ -1,4 +1,5 @@
 import type { PostHog } from 'posthog-js';
+import { redactAuthTokens } from 'utils/redactAuthTokens';
 
 let posthogPromise: Promise<PostHog | null> | undefined;
 
@@ -19,6 +20,7 @@ const loadPostHog = () => {
             capture_exceptions: true,
             mask_all_text: true,
             property_denylist: ['title'],
+            before_send: redactAuthTokens,
           });
         }
 
