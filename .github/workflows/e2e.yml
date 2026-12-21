@@ -25,7 +25,7 @@ jobs:
           mv supabase/migrations /tmp/notabase-migrations
           trap 'mv /tmp/notabase-migrations supabase/migrations' EXIT
           supabase start
-      - run: supabase status -o env --override-name api.url=NEXT_PUBLIC_SUPABASE_URL --override-name auth.anon_key=NEXT_PUBLIC_SUPABASE_KEY --override-name auth.service_role_key=SUPABASE_SERVICE_KEY | tee .env.local .env.test
+      - run: supabase status --env --output-format text --override-name API_URL=NEXT_PUBLIC_SUPABASE_URL,ANON_KEY=NEXT_PUBLIC_SUPABASE_KEY,SERVICE_ROLE_KEY=SUPABASE_SERVICE_KEY,DB_URL=SEED_DB_URL | tee .env.local .env.test
 
       - run: npm ci
       - run: npx playwright install --with-deps chromium

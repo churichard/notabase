@@ -14,7 +14,7 @@ Notabase is a note-taking app built with Next.js (pages router), Supabase (auth,
   - `npm run format:check`: oxfmt. `npm run format` fixes formatting.
   - `npm test`: Jest. Run one file with `npx jest path/to/file.test.ts`.
 - `npm run build` needs Supabase env vars. Without `.env.local`, pass placeholders: `NEXT_PUBLIC_SUPABASE_URL=https://placeholder.supabase.co NEXT_PUBLIC_SUPABASE_KEY=x SUPABASE_SERVICE_KEY=x npm run build`.
-- Cypress tests need a local Supabase in Docker. See the README.
+- End-to-end tests (Playwright) need a local Supabase in Docker. Each checkout gets its own, with its own ports. See the README.
 
 ## Conventions
 
