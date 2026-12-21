@@ -71,12 +71,25 @@ CREATE TABLE public.subscriptions (
 
 -- public.users definition
 
+DROP TABLE IF EXISTS public.sites;
 DROP TABLE IF EXISTS public.users;
 CREATE TABLE public.users (
   id uuid NOT NULL,
   subscription_id uuid NULL,
   note_tree jsonb NULL,
   CONSTRAINT users_pkey PRIMARY KEY (id)
+);
+
+
+-- public.sites definition
+
+CREATE TABLE public.sites (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  is_active bool NOT NULL DEFAULT false,
+  CONSTRAINT sites_pkey PRIMARY KEY (id),
+  CONSTRAINT sites_user_id_key UNIQUE (user_id)
 );
 
 
@@ -94,6 +107,11 @@ ALTER TABLE public.subscriptions ADD CONSTRAINT subscriptions_user_id_fkey FOREI
 
 ALTER TABLE public.users ADD CONSTRAINT users_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id);
 ALTER TABLE public.users ADD CONSTRAINT users_subscription_id_fkey FOREIGN KEY (subscription_id) REFERENCES public.subscriptions(id);
+
+
+-- public.sites foreign keys
+
+ALTER TABLE public.sites ADD CONSTRAINT sites_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
 
 
 -- set timestamp trigger
@@ -114,6 +132,31 @@ drop trigger if exists set_timestamp on public.notes;
 create trigger set_timestamp
   before update on public.notes
   for each row execute function trigger_set_timestamp();
+
+
+-- keep a user's site in step with their subscription
+
+CREATE OR REPLACE FUNCTION public.update_site_on_subscription_change()
+  RETURNS trigger
+  language plpgsql
+  as $$
+    begin
+      IF TG_OP = 'INSERT' OR TG_OP = 'UPDATE' THEN
+        insert into public.sites (user_id, is_active)
+        values (new.user_id, new.subscription_status = 'active' and new.current_period_end > CURRENT_TIMESTAMP)
+        ON CONFLICT (user_id) DO UPDATE
+        SET is_active = new.subscription_status = 'active' and new.current_period_end > CURRENT_TIMESTAMP;
+      ELSIF TG_OP = 'DELETE' THEN
+        DELETE FROM public.sites WHERE user_id = OLD.user_id;
+      END IF;
+      return null;
+    end;
+  $$;
+
+drop trigger if exists subscription_change_trigger on public.subscriptions;
+create trigger subscription_change_trigger
+  after insert or update or delete on public.subscriptions
+  for each row execute function public.update_site_on_subscription_change();
 
 
 -- handle new user trigger
@@ -183,3 +226,28 @@ GRANT SELECT ON public.note_backlink_index TO authenticated;
 
 GRANT ALL ON public.notes, public.users, public.subscriptions TO authenticated;
 GRANT SELECT ON public.notes, public.users TO anon;
+GRANT SELECT ON public.sites TO anon, authenticated;
+
+
+-- row-level security
+
+ALTER TABLE public.notes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.sites ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allows users to operate on their own records" ON public.notes
+  USING (auth.uid() = user_id);
+CREATE POLICY "Enable select for public notes" ON public.notes
+  FOR SELECT USING (visibility = 'public'::visibility);
+
+CREATE POLICY "Allow anyone to insert a new user" ON public.users
+  FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allows users to operate on their own records" ON public.users
+  USING (auth.uid() = id);
+
+CREATE POLICY "Enable select for users based on user_id" ON public.subscriptions
+  FOR SELECT USING (auth.uid() = user_id);
+
+CREATE POLICY "Enable read access to the public" ON public.sites
+  FOR SELECT USING (true);
