@@ -33,7 +33,7 @@
     "@dnd-kit/sortable": "^5.1.0",
     "@headlessui/react": "^2.2.10",
     "@popperjs/core": "^2.11.6",
-    "@react-spring/web": "^9.6.1",
+    "@react-spring/web": "^10.1.2",
     "@serwist/window": "^9.6.0",
     "@supabase/supabase-js": "^2.121.0",
     "@tabler/icons-react": "^3.61.0",
