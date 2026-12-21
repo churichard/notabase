@@ -143,6 +143,6 @@ Cypress.Commands.add('targetPage', (noteTitle) => {
 });
 
 Cypress.Commands.add('visitNote', (noteId) => {
-  // eslint-disable-next-line cypress/no-unnecessary-waiting
+  // oxlint-disable-next-line cypress/no-unnecessary-waiting
   cy.visit(`/app/note/${noteId}`).wait(500);
 });

@@ -13,7 +13,7 @@ import { computeBlockReference } from './backlinks/useBlockReference';
 import { createNodeId } from './plugins/withNodeId';
 import { isTextType } from './checks';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 export const isMark = (type: any): type is Mark => {
   return Object.values(Mark).includes(type as Mark);
 };

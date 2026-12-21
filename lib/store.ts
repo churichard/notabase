@@ -39,7 +39,7 @@ const storage: StateStorage = {
 };
 
 type FunctionPropertyNames<T> = {
-  // eslint-disable-next-line @typescript-eslint/ban-types
+  // oxlint-disable-next-line typescript/ban-types
   [K in keyof T]: T[K] extends Function ? K : never;
 }[keyof T];
 type StoreWithoutFunctions = Omit<Store, FunctionPropertyNames<Store>>;

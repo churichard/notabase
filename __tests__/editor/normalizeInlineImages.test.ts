@@ -17,14 +17,14 @@ const imageNode = (url: string): Descendant =>
     type: ElementType.Image,
     url,
     children: [{ text: '' }],
-  } as Descendant);
+  }) as Descendant;
 
 const paragraphNode = (children: Descendant[]): Descendant =>
   ({
     id: 'paragraph-1',
     type: ElementType.Paragraph,
     children,
-  } as Descendant);
+  }) as Descendant;
 
 describe('normalizeInlineImages', () => {
   beforeEach(() => {

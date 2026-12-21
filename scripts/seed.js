@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
+/* oxlint-disable typescript/no-var-requires */
 const fs = require('fs');
 const path = require('path');
 const { Client } = require('pg');

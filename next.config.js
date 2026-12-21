@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
+/* oxlint-disable typescript/no-var-requires */
 const { PHASE_DEVELOPMENT_SERVER } = require('next/constants');
 const { withPostHogConfig } = require('@posthog/nextjs-config');
 
@@ -26,6 +26,8 @@ const config = (phase) => {
   let config = withPWA(
     withBundleAnalyzer({
       experimental: { esmExternals: true },
+      // Linting runs through oxlint (`npm run lint`), not next build
+      eslint: { ignoreDuringBuilds: true },
       trailingSlash: true,
       i18n: {
         locales: ['en-US'],

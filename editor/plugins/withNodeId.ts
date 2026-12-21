@@ -62,7 +62,6 @@ const isDuplicateId = (nodeId: string): boolean => {
         !Editor.isEditor(n) && Element.isElement(n) && n.id === nodeId,
     });
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     for (const _ of matchingNodes) {
       // If there are any matching nodes, then there is a duplicate id
       return true;
@@ -71,7 +70,7 @@ const isDuplicateId = (nodeId: string): boolean => {
   return false;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 export const isPartialElement = (node: any): node is Partial<Element> => {
   return node.type !== undefined;
 };
@@ -91,7 +90,7 @@ const withNodeId = (editor: Editor): Editor => {
         isDuplicateId(node.id)
       ) {
         // id will be set later, ignore this error
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // oxlint-disable-next-line typescript/ban-ts-comment
         // @ts-ignore
         node = { ...node, id: undefined };
       }
