@@ -59,6 +59,14 @@ double_confirm_changes = false
 # If enabled, users need to confirm their email address before signing in.
 enable_confirmations = true
 
+# Confirmation emails contain a code (entered at /confirm) instead of a link, so
+# email security scanners that open links can't confirm bot signups or use up
+# the token. Keep in sync with the Confirm signup template in the Supabase
+# dashboard.
+[auth.email.template.confirmation]
+subject = "Confirm your email"
+content_path = "./supabase/templates/confirmation.html"
+
 # Reset emails link straight to the app with a token hash, which the page only
 # verifies when the new password is submitted, so email security scanners that
 # open links first don't use up the token. Keep in sync with the Reset Password

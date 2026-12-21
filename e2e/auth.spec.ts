@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { createClient } from '@supabase/supabase-js';
 import user from './fixtures/user.json';
 import user_new from './fixtures/user_new.json';
 import {
@@ -80,9 +81,54 @@ test.describe('User sign up, login, and logout', () => {
     await page.locator('input[type="password"]').fill(user_new.password);
     await page.locator('button[type="submit"]').click();
 
-    await expect(page.getByTestId('email-confirmation-message')).toContainText(
-      'We just sent you a confirmation email.'
+    await expect(page).toHaveURL(/\/confirm/);
+    await expect(page.locator('input[type="email"]')).toHaveValue(
+      user_new.email
     );
+  });
+
+  test('can confirm email with the code from the confirmation email', async ({
+    page,
+  }) => {
+    // Create the unconfirmed user and get the code the email would contain
+    const admin = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
+      process.env.SUPABASE_SERVICE_KEY ?? '',
+      { auth: { autoRefreshToken: false, persistSession: false } }
+    );
+    const { data, error } = await admin.auth.admin.generateLink({
+      type: 'signup',
+      email: user_new.email,
+      password: user_new.password,
+    });
+    expect(error).toBeNull();
+
+    await page.goto('/confirm');
+    await page.locator('input[type="email"]').fill(user_new.email);
+    await page.locator('input#code').fill(data.properties?.email_otp ?? '');
+    await page.locator('button[type="submit"]').click();
+
+    await expect(page).toHaveURL(/\/app/);
+  });
+
+  test('displays an error for an incorrect confirmation code', async ({
+    page,
+  }) => {
+    const { error } = await createSupabaseClient().auth.signUp({
+      email: user_new.email,
+      password: user_new.password,
+    });
+    expect(error).toBeNull();
+
+    await page.goto('/confirm');
+    await page.locator('input[type="email"]').fill(user_new.email);
+    await page.locator('input#code').fill('000000');
+    await page.locator('button[type="submit"]').click();
+
+    await expect(
+      getToastByContent(page, 'incorrect or has expired')
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/confirm/);
   });
 
   test('can sign up but cannot login until email is confirmed', async ({
@@ -102,6 +148,7 @@ test.describe('User sign up, login, and logout', () => {
     await page.locator('button[type="submit"]').click();
 
     await expect(getToastByContent(page, 'Email not confirmed')).toBeVisible();
+    await expect(page).toHaveURL(/\/confirm/);
   });
 
   test('displays error if you try to sign up twice within 1 minute', async ({
@@ -115,9 +162,13 @@ test.describe('User sign up, login, and logout', () => {
     await page.locator('button[type="submit"]').click();
 
     // error should not appear on first sign up
+    await expect(page).toHaveURL(/\/confirm/);
     await expect(page.locator('.Toastify__toast-body')).toHaveCount(0);
 
     // second sign up
+    await page.goto('/signup');
+    await page.locator('input[type="email"]').fill(user_new.email);
+    await page.locator('input[type="password"]').fill(user_new.password);
     await page.locator('button[type="submit"]').click();
 
     // error should appear on second sign up

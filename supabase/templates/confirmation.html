@@ -1,0 +1,10 @@
+<h2>Confirm your email</h2>
+<p>Enter this code to finish signing up for Notabase:</p>
+<p style="font-size: 28px; font-weight: bold; letter-spacing: 4px">
+  {{ .Token }}
+</p>
+<p>
+  The code expires in 1 hour. You can enter it at
+  <a href="{{ .SiteURL }}/confirm">{{ .SiteURL }}/confirm</a>.
+</p>
+<p>If you didn't sign up for Notabase, you can ignore this email.</p>
