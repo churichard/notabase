@@ -15,6 +15,8 @@ const config = (phase) => {
   let config = withBundleAnalyzer({
     experimental: { esmExternals: true },
     trailingSlash: true,
+    // uuid is ESM-only; listing it here also makes next/jest transform it
+    transpilePackages: ['uuid'],
     i18n: {
       locales: ['en-US'],
       defaultLocale: 'en-US',
