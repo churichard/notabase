@@ -18,6 +18,7 @@ const customJestConfig = {
     '^remark-parse$': '<rootDir>/__mocks__/remark-parse.ts',
     '^remark-gfm$': '<rootDir>/__mocks__/remark-gfm.ts',
     '^next/router$': '<rootDir>/__mocks__/next-router.ts',
+    '^lib/serviceWorker$': '<rootDir>/__mocks__/serviceWorker.ts',
   },
   testPathIgnorePatterns: ['<rootDir>/e2e/'],
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],

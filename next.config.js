@@ -2,17 +2,6 @@
 const { PHASE_DEVELOPMENT_SERVER } = require('next/constants');
 const { withPostHogConfig } = require('@posthog/nextjs-config');
 
-const withPWA = require('next-pwa')({
-  dest: 'public',
-  scope: '/app/',
-  disable:
-    process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test',
-  dynamicStartUrlRedirect: '/login',
-  reloadOnOnline: false,
-  register: false,
-  skipWaiting: false,
-});
-
 const withBundleAnalyzer = require('@next/bundle-analyzer')({
   enabled: process.env.ANALYZE === 'true',
 });
@@ -23,21 +12,19 @@ const config = (phase) => {
   /**
    * @type {import('next').NextConfig}
    */
-  let config = withPWA(
-    withBundleAnalyzer({
-      experimental: { esmExternals: true },
-      // Linting runs through oxlint (`npm run lint`), not next build
-      eslint: { ignoreDuringBuilds: true },
-      trailingSlash: true,
-      i18n: {
-        locales: ['en-US'],
-        defaultLocale: 'en-US',
-      },
-      env: {
-        BASE_URL: isDev ? 'http://localhost:3000' : 'https://notabase.io',
-      },
-    })
-  );
+  let config = withBundleAnalyzer({
+    experimental: { esmExternals: true },
+    // Linting runs through oxlint (`npm run lint`), not next build
+    eslint: { ignoreDuringBuilds: true },
+    trailingSlash: true,
+    i18n: {
+      locales: ['en-US'],
+      defaultLocale: 'en-US',
+    },
+    env: {
+      BASE_URL: isDev ? 'http://localhost:3000' : 'https://notabase.io',
+    },
+  });
 
   return config;
 };

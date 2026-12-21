@@ -14,14 +14,14 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && serwist build serwist.config.mjs",
     "start": "next start",
     "test": "jest",
     "test:watch": "jest --watch",
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui",
     "lint": "oxlint --deny-warnings",
-    "typecheck": "tsc",
+    "typecheck": "tsc && tsc -p worker",
     "format:check": "oxfmt --check",
     "format": "oxfmt",
     "db:seed": "node ./scripts/seed.js",
@@ -34,6 +34,7 @@
     "@headlessui/react": "^1.7.17",
     "@popperjs/core": "^2.11.6",
     "@react-spring/web": "^9.6.1",
+    "@serwist/window": "^9.6.0",
     "@supabase/supabase-js": "^2.121.0",
     "@tabler/icons": "^1.119.0",
     "@tailwindcss/forms": "^0.5.11",
@@ -54,7 +55,6 @@
     "micro": "^10.0.1",
     "micro-cors": "^0.1.1",
     "next": "^15.5.31",
-    "next-pwa": "5.6.0",
     "nprogress": "^0.2.0",
     "postcss": "^8.5.35",
     "posthog-js": "^1.467.3",
@@ -83,6 +83,8 @@
     "@next/bundle-analyzer": "^15.5.31",
     "@playwright/test": "^1.66.1",
     "@posthog/nextjs-config": "^2.0.1",
+    "@serwist/cli": "^9.6.0",
+    "@serwist/next": "^9.6.0",
     "@testing-library/dom": "^9.3.3",
     "@testing-library/jest-dom": "^5.16.5",
     "@testing-library/react": "^14.3.1",
@@ -103,6 +105,7 @@
     "@types/react-virtualized": "^9.21.28",
     "@types/uuid": "^9.0.0",
     "dotenv": "^16.0.3",
+    "esbuild": "^0.28.2",
     "eslint-plugin-jest-dom": "^5.12.4",
     "husky": "^8.0.3",
     "jest": "^29.7.0",
@@ -112,6 +115,7 @@
     "oxlint": "^1.98.0",
     "pg": "^8.22.0",
     "react-test-renderer": "^18.2.0",
+    "serwist": "^9.6.0",
     "typescript": "^5.9.3"
   },
   "lint-staged": {
@@ -128,8 +132,8 @@
     "@tailwindcss/typography": {
       "postcss-selector-parser": "^6.1.6"
     },
-    "rollup-plugin-terser": {
-      "serialize-javascript": "^7.1.5"
+    "@serwist/next": {
+      "semver": "^7.8.6"
     }
   }
 }
