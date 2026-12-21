@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { BillingFrequency } from 'constants/pricing';
 import { deleteAccountData } from 'lib/server/deleteAccountData';
+import getAuthenticatedUser from 'lib/server/getAuthenticatedUser';
 import { Database, SubscriptionStatus } from 'types/supabase';
 
 const supabase = createClient<Database>(
@@ -19,21 +20,12 @@ export default async function handler(
     return;
   }
 
-  const token = req.headers.authorization?.replace('Bearer ', '').trim();
-  if (!token) {
-    res.status(401).json({ message: 'Not authenticated' });
-    return;
-  }
-
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser(token);
-
-  if (authError || !user) {
-    res
-      .status(401)
-      .json({ message: authError?.message ?? 'Unable to validate user' });
+  const { user, message: authMessage } = await getAuthenticatedUser(
+    req,
+    supabase
+  );
+  if (!user) {
+    res.status(401).json({ message: authMessage });
     return;
   }
 

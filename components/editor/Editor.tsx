@@ -60,8 +60,17 @@ function Editor(props: Props) {
   const initialValueRef = useRef<Descendant[]>();
   if (!initialValueRef.current) {
     activeEditorsStore.addActiveEditor(noteId);
-    initialValueRef.current =
+    const value =
       store.getState().notes[noteId]?.content ?? getDefaultEditorValue();
+    // Editors outlive this component. If the note's content was replaced while
+    // it was closed (e.g. refetched after an edit on another device), the old
+    // selection and undo history point at nodes that may no longer exist.
+    const existingEditor = activeEditorsStore.getActiveEditor(noteId);
+    if (existingEditor.children !== value) {
+      existingEditor.selection = null;
+      existingEditor.history = { undos: [], redos: [] };
+    }
+    initialValueRef.current = value;
   }
   const initialValue = initialValueRef.current;
 
