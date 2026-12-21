@@ -12,9 +12,7 @@ type Props = {
 export default function UpgradeButton(props: Props) {
   const { feature, className = '' } = props;
 
-  const setIsUpgradeModalOpen = useStore(
-    (state) => state.setIsUpgradeModalOpen
-  );
+  const openUpgradeModal = useStore((state) => state.openUpgradeModal);
 
   const content = useMemo(() => {
     switch (feature) {
@@ -31,7 +29,11 @@ export default function UpgradeButton(props: Props) {
     <Tooltip content={content}>
       <button
         className={`btn flex items-center p-2 text-sm ${className}`}
-        onClick={() => setIsUpgradeModalOpen(true)}
+        onClick={() =>
+          openUpgradeModal(
+            feature === Feature.Publish ? 'publish' : 'note-limit'
+          )
+        }
       >
         <IconArrowUpCircle size={18} className="mr-1 flex-shrink-0" />
         <span className="whitespace-nowrap">Upgrade to Pro</span>

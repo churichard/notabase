@@ -7,6 +7,7 @@ import { immer } from 'zustand/middleware/immer';
 import type { Note } from 'types/supabase';
 import { BillingFrequency, PlanId } from 'constants/pricing';
 import { caseInsensitiveStringEqual } from 'utils/string';
+import { capturePostHogEvent } from 'utils/posthog';
 import { Backlink } from 'editor/backlinks/useBacklinks';
 import createUserSettingsSlice, {
   UserSettings,
@@ -19,6 +20,14 @@ import {
 } from './storeUtils';
 
 export { shallow } from 'zustand/shallow';
+
+/** The paywall that opened the upgrade modal, sent to PostHog */
+export type UpgradeSource =
+  | 'note-limit'
+  | 'note-limit-banner'
+  | 'import'
+  | 'publish'
+  | 'image-upload';
 
 localforage.config({
   name: 'notabase',
@@ -110,6 +119,7 @@ export type Store = {
   toggleNoteTreeItemCollapsed: (noteId: string) => void;
   isUpgradeModalOpen: boolean;
   setIsUpgradeModalOpen: Setter<boolean>;
+  openUpgradeModal: (source: UpgradeSource) => void;
   blockIdToBacklinksMap: Record<string, Backlink[] | undefined>;
   setBlockIdToBacklinksMap: Setter<Record<string, Backlink[] | undefined>>;
   sidebarTab: SidebarTab;
@@ -267,6 +277,15 @@ export const store = createStore<Store>()(
        */
       isUpgradeModalOpen: false,
       setIsUpgradeModalOpen: createSetter(set, 'isUpgradeModalOpen'),
+      /**
+       * Opens the upgrade modal and records which paywall sent the user there
+       */
+      openUpgradeModal: (source: UpgradeSource) => {
+        capturePostHogEvent('Upgrade Modal Opened', { source });
+        set((state) => {
+          state.isUpgradeModalOpen = true;
+        });
+      },
       /**
        * Cache of block id to backlinks
        */

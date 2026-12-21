@@ -1,23 +1,23 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { buffer } from 'micro';
 import Cors from 'micro-cors';
-import Stripe from 'stripe';
+import type Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import { Database, SubscriptionStatus } from 'types/supabase';
+import { BillingFrequency, getPlanIdByProductId } from 'constants/pricing';
+import { capturePostHogServerEvent } from 'lib/server/posthog';
+import { stripe } from 'lib/server/stripe';
 import {
-  BillingFrequency,
-  getFrequencyByPriceId,
-  getPlanIdByProductId,
-} from 'constants/pricing';
+  getInvoiceSubscriptionId,
+  getStripeId,
+  getSubscriptionFields,
+  getSubscriptionStatus,
+} from 'lib/server/stripeSubscription';
 
 const supabase = createClient<Database>(
   process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
   process.env.SUPABASE_SERVICE_KEY ?? ''
 );
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? '', {
-  apiVersion: '2020-08-27',
-});
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET ?? '';
 
@@ -25,10 +25,16 @@ const cors = Cors({
   allowMethods: ['POST', 'HEAD'],
 });
 
+/**
+ * Webhook payloads use the API version set on the endpoint in the Stripe
+ * dashboard, which can be older than the SDK's. Only ids are read from them;
+ * full objects are fetched again so their shape matches the SDK.
+ */
 const webhookHandler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     res.status(405).end('Method Not Allowed');
+    return;
   }
 
   const buf = await buffer(req);
@@ -48,30 +54,29 @@ const webhookHandler = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   if (event.type === 'checkout.session.completed') {
-    const session = event.data.object as Stripe.Checkout.Session;
+    const session = event.data.object;
     const userId = session.client_reference_id;
-    const customerId =
-      typeof session.customer === 'string'
-        ? session.customer
-        : (session.customer?.id ?? null);
+    const customerId = getStripeId(session.customer);
 
     if (!userId || !customerId) {
-      res.status(500).send('Invalid user id, customer id, or subscription id');
+      res.status(500).send('Invalid user id or customer id');
       return;
     }
 
     if (session.mode === 'subscription') {
-      const subscriptionId =
-        typeof session.subscription === 'string'
-          ? session.subscription
-          : (session.subscription?.id ?? null);
+      const subscriptionId = getStripeId(session.subscription);
 
       if (!subscriptionId) {
         res.status(500).send('Invalid subscription id');
         return;
       }
 
-      await handleSubscriptionCompleted(userId, customerId, subscriptionId);
+      await handleSubscriptionCompleted(
+        event,
+        userId,
+        customerId,
+        subscriptionId
+      );
     } else if (
       session.mode === 'payment' &&
       session.payment_status === 'paid'
@@ -79,71 +84,55 @@ const webhookHandler = async (req: NextApiRequest, res: NextApiResponse) => {
       const lineItemsResult = await stripe.checkout.sessions.listLineItems(
         session.id
       );
-      await handlePaymentCompleted(userId, customerId, lineItemsResult.data);
+      await handlePaymentCompleted(
+        event,
+        userId,
+        customerId,
+        lineItemsResult.data
+      );
     }
   } else if (
     event.type === 'invoice.paid' ||
     event.type === 'invoice.payment_failed'
   ) {
-    const invoice = event.data.object as Stripe.Invoice;
-    const subscriptionId =
-      typeof invoice.subscription === 'string'
-        ? invoice.subscription
-        : (invoice.subscription?.id ?? null);
+    const subscriptionId = getInvoiceSubscriptionId(event.data.object);
 
-    if (!subscriptionId) {
-      res.status(500).send('Invalid subscription id');
-      return;
+    // Invoices that aren't for a subscription have nothing to update.
+    if (subscriptionId) {
+      const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+      await supabase
+        .from('subscriptions')
+        .update({ subscription_status: getSubscriptionStatus(subscription) })
+        .eq('stripe_subscription_id', subscriptionId);
     }
-
-    const subscription = await stripe.subscriptions.retrieve(subscriptionId);
-    const isSubscriptionActive = subscription.status === 'active';
-
-    // Update subscription status
-    await supabase
-      .from('subscriptions')
-      .update({
-        subscription_status: isSubscriptionActive
-          ? SubscriptionStatus.Active
-          : SubscriptionStatus.Inactive,
-      })
-      .eq('stripe_subscription_id', subscriptionId);
   } else if (event.type === 'customer.subscription.updated') {
-    const subscription = event.data.object as Stripe.Subscription;
-    const isSubscriptionActive = subscription.status === 'active';
-    const currentPeriodEnd = subscription.current_period_end * 1000;
-    const cancelAtPeriodEnd = subscription.cancel_at_period_end;
-    const priceId = subscription.items.data[0].price.id;
-    const product = subscription.items.data[0].price.product;
-    const productId =
-      typeof product === 'string' ? product : (product?.id ?? null);
+    const subscription = await stripe.subscriptions.retrieve(
+      event.data.object.id
+    );
 
-    // Update subscription status and plan id
     await supabase
       .from('subscriptions')
-      .update({
-        plan_id: getPlanIdByProductId(productId),
-        subscription_status: isSubscriptionActive
-          ? SubscriptionStatus.Active
-          : SubscriptionStatus.Inactive,
-        frequency: getFrequencyByPriceId(priceId),
-        current_period_end: new Date(currentPeriodEnd).toISOString(),
-        cancel_at_period_end: cancelAtPeriodEnd,
-      })
+      .update(getSubscriptionFields(subscription))
       .eq('stripe_subscription_id', subscription.id);
   } else if (event.type === 'customer.subscription.deleted') {
-    const subscription = event.data.object as Stripe.Subscription;
-    const isSubscriptionActive = subscription.status === 'active';
+    const subscriptionId = event.data.object.id;
 
-    // Update subscription status
-    await supabase
+    const { data } = await supabase
       .from('subscriptions')
-      .update({
-        subscription_status: isSubscriptionActive
-          ? SubscriptionStatus.Active
-          : SubscriptionStatus.Inactive,
-      })
-      .eq('stripe_subscription_id', subscription.id);
+      .update({ subscription_status: SubscriptionStatus.Inactive })
+      .eq('stripe_subscription_id', subscriptionId)
+      .select('user_id, plan_id, frequency')
+      .maybeSingle();
+
+    if (data?.user_id) {
+      await capturePostHogServerEvent({
+        event: 'Subscription Cancelled',
+        distinctId: data.user_id,
+        properties: { plan: data.plan_id, frequency: data.frequency },
+        timestamp: new Date(event.created * 1000),
+        dedupeKey: event.id,
+      });
+    }
   }
 
   res.json({ received: true });
@@ -159,18 +148,13 @@ export const config = {
 };
 
 const handleSubscriptionCompleted = async (
+  event: Stripe.Event,
   userId: string,
   customerId: string,
   subscriptionId: string
 ) => {
   const subscription = await stripe.subscriptions.retrieve(subscriptionId);
-  const isSubscriptionActive = subscription.status === 'active';
-  const currentPeriodEnd = subscription.current_period_end * 1000;
-  const cancelAtPeriodEnd = subscription.cancel_at_period_end;
-  const priceId = subscription.items.data[0].price.id;
-  const product = subscription.items.data[0].price.product;
-  const productId =
-    typeof product === 'string' ? product : (product?.id ?? null);
+  const subscriptionFields = getSubscriptionFields(subscription);
 
   // Create new subscription
   const { data: subscriptionData, error } = await supabase
@@ -180,13 +164,7 @@ const handleSubscriptionCompleted = async (
         user_id: userId,
         stripe_customer_id: customerId,
         stripe_subscription_id: subscriptionId,
-        plan_id: getPlanIdByProductId(productId),
-        subscription_status: isSubscriptionActive
-          ? SubscriptionStatus.Active
-          : SubscriptionStatus.Inactive,
-        frequency: getFrequencyByPriceId(priceId),
-        current_period_end: new Date(currentPeriodEnd).toISOString(),
-        cancel_at_period_end: cancelAtPeriodEnd,
+        ...subscriptionFields,
       },
       { onConflict: 'user_id' }
     )
@@ -203,9 +181,21 @@ const handleSubscriptionCompleted = async (
     .from('users')
     .update({ subscription_id: subscriptionData.id })
     .eq('id', userId);
+
+  await capturePostHogServerEvent({
+    event: 'Subscription Started',
+    distinctId: userId,
+    properties: {
+      plan: subscriptionFields.plan_id,
+      frequency: subscriptionFields.frequency,
+    },
+    timestamp: new Date(event.created * 1000),
+    dedupeKey: event.id,
+  });
 };
 
 const handlePaymentCompleted = async (
+  event: Stripe.Event,
   userId: string,
   customerId: string,
   lineItems: Stripe.LineItem[]
@@ -215,10 +205,7 @@ const handlePaymentCompleted = async (
       continue;
     }
 
-    const productId =
-      typeof item.price.product === 'string'
-        ? item.price.product
-        : item.price.product.id;
+    const planId = getPlanIdByProductId(getStripeId(item.price.product));
     const currentPeriodEnd = new Date();
     currentPeriodEnd.setFullYear(currentPeriodEnd.getFullYear() + 5);
 
@@ -229,7 +216,7 @@ const handlePaymentCompleted = async (
         {
           user_id: userId,
           stripe_customer_id: customerId,
-          plan_id: getPlanIdByProductId(productId),
+          plan_id: planId,
           subscription_status: SubscriptionStatus.Active,
           frequency: BillingFrequency.OneTime,
           current_period_end: currentPeriodEnd.toISOString(),
@@ -250,6 +237,14 @@ const handlePaymentCompleted = async (
       .from('users')
       .update({ subscription_id: subscriptionData?.id })
       .eq('id', userId);
+
+    await capturePostHogServerEvent({
+      event: 'Subscription Started',
+      distinctId: userId,
+      properties: { plan: planId, frequency: BillingFrequency.OneTime },
+      timestamp: new Date(event.created * 1000),
+      dedupeKey: event.id,
+    });
 
     return;
   }

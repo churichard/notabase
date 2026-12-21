@@ -35,14 +35,8 @@ export default function AuthForm(props: Props) {
       if (error) {
         toast.error(error.message);
       } else if (signup) {
-        // Add signup to email list
-        await fetch('/api/email-list', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ email }),
-        });
+        // The address joins the email list once it has been confirmed (see
+        // useAuth), so bots that never confirm stay off the list.
         capturePostHogEvent('Signup');
         setShowEmailConfirmationMessage(true);
       }

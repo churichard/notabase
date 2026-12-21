@@ -69,9 +69,7 @@ function FindOrCreateInput(props: Props, ref: ForwardedRef<HTMLInputElement>) {
   }, [searchResults, inputText]);
 
   const canCreateNote = useFeature(Feature.NumOfNotes);
-  const setIsUpgradeModalOpen = useStore(
-    (state) => state.setIsUpgradeModalOpen
-  );
+  const openUpgradeModal = useStore((state) => state.openUpgradeModal);
 
   const onOptionClick = useCallback(
     async (option: Option) => {
@@ -83,7 +81,7 @@ function FindOrCreateInput(props: Props, ref: ForwardedRef<HTMLInputElement>) {
 
       if (option.type === OptionType.NEW_NOTE) {
         if (!canCreateNote) {
-          setIsUpgradeModalOpen(true);
+          openUpgradeModal('note-limit');
           return;
         }
 
@@ -106,7 +104,7 @@ function FindOrCreateInput(props: Props, ref: ForwardedRef<HTMLInputElement>) {
       canCreateNote,
       inputText,
       onOptionClickCallback,
-      setIsUpgradeModalOpen,
+      openUpgradeModal,
     ]
   );
 

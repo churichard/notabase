@@ -9,6 +9,44 @@ import {
 import type { User, GoTrueClient } from '@supabase/supabase-js';
 import { useRouter } from 'next/router';
 import supabase from 'lib/supabase';
+import { identifyPostHogUser, resetPostHogUser } from 'utils/posthog';
+
+const EMAIL_LIST_STORAGE_KEY_PREFIX = 'notabase-email-list-';
+const RECENT_CONFIRMATION_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Asks the server to add a newly confirmed user to the mailing list. The
+ * server checks the confirmation itself; the local flag only saves a request
+ * on every page load.
+ */
+const addConfirmedUserToEmailList = async (user: User) => {
+  const storageKey = `${EMAIL_LIST_STORAGE_KEY_PREFIX}${user.id}`;
+  const confirmedAt = user.email_confirmed_at
+    ? Date.parse(user.email_confirmed_at)
+    : NaN;
+  if (
+    Number.isNaN(confirmedAt) ||
+    Date.now() - confirmedAt > RECENT_CONFIRMATION_MS ||
+    localStorage.getItem(storageKey)
+  ) {
+    return;
+  }
+
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) {
+    return;
+  }
+
+  const res = await fetch('/api/email-list', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${session.access_token}` },
+  });
+  if (res.ok) {
+    localStorage.setItem(storageKey, 'true');
+  }
+};
 
 type AuthContextType = {
   isLoaded: boolean;
@@ -76,11 +114,22 @@ function useProvideAuth(): AuthContextType {
       if (event === 'SIGNED_IN' && router.pathname === '/login') {
         router.push('/app');
       } else if (event === 'SIGNED_OUT') {
+        resetPostHogUser();
         router.push('/login');
       }
     });
     return () => subscription.unsubscribe();
   }, [router]);
+
+  useEffect(() => {
+    if (!user) {
+      return;
+    }
+    identifyPostHogUser(user.id);
+    void addConfirmedUserToEmailList(user).catch(() => {
+      // Joining the email list is best effort and never blocks the app.
+    });
+  }, [user]);
 
   // Return the user object and auth methods
   return {
