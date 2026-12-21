@@ -19,7 +19,7 @@ import {
   toggleNoteTreeItemCollapsed,
 } from './storeUtils';
 
-export { shallow } from 'zustand/shallow';
+export { useShallow } from 'zustand/react/shallow';
 
 /** The paywall that opened the upgrade modal, sent to PostHog */
 export type UpgradeSource =
@@ -312,9 +312,7 @@ export const store = createStore<Store>()(
   )
 );
 
-const useBoundStore = <T>(
-  selector: (state: Store) => T,
-  equals?: (a: T, b: T) => boolean
-) => useStore(store, selector, equals);
+const useBoundStore = <T>(selector: (state: Store) => T) =>
+  useStore(store, selector);
 
 export { useBoundStore as useStore };

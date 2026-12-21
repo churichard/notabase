@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
@@ -38,8 +38,17 @@ export default function AppLayout(props: Props) {
 
   const setIsSidebarOpen = useStore((state) => state.setIsSidebarOpen);
   const setIsPageStackingOn = useStore((state) => state.setIsPageStackingOn);
+  // setupStore can be called again with the same user before the page
+  // loads. Running it twice would clear that user's persisted store.
+  const storeUserIdRef = useRef<string | null>(null);
   const setupStore = useCallback(async () => {
-    if (!isPageLoaded && isLoaded && user) {
+    if (
+      !isPageLoaded &&
+      isLoaded &&
+      user &&
+      storeUserIdRef.current !== user.id
+    ) {
+      storeUserIdRef.current = user.id;
       // Use user's specific store and rehydrate data
       store.persist.clearStorage();
       store.persist.setOptions({
