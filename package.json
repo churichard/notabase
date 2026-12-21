@@ -116,6 +116,7 @@
     "pg": "^8.22.0",
     "react-test-renderer": "^18.2.0",
     "serwist": "^9.6.0",
+    "supabase": "3.7.0",
     "typescript": "^5.9.3"
   },
   "lint-staged": {

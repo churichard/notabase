@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node scripts/migrate.js && npm run build",
   "git": {
     "deploymentEnabled": {
       "**": false,

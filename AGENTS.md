@@ -22,7 +22,7 @@ Notabase is a note-taking app built with Next.js (pages router), Supabase (auth,
 - Unit tests live in `__tests__/`, mirroring the source path. Shared mocks are in `__mocks__/`.
 - In API routes, get the user from `getAuthenticatedUser` in `lib/server/getAuthenticatedUser.ts`, never from the request body.
 - `next.config.js` sets `trailingSlash: true`, so API URLs end in `/`.
-- When the database schema changes, add a migration in `supabase/migrations/` and update `scripts/schema.sql` (the full schema for self-hosting) and `types/supabase.ts` (maintained by hand). Local Supabase builds its database from `scripts/schema.sql` and skips migrations; `[remotes.production]` in `supabase/config.toml` keeps them on for `supabase db push` to production.
+- When the database schema changes, add a migration in `supabase/migrations/` and update `scripts/schema.sql` (the full schema for self-hosting) and `types/supabase.ts` (maintained by hand). Local Supabase builds its database from `scripts/schema.sql` and skips migrations; `[remotes.production]` in `supabase/config.toml` keeps them on for `supabase db push` to production. Production deploys apply pending migrations before the build (`scripts/migrate.js`, run from `vercel.json`), so a migration goes live before the code that needs it: keep migrations compatible with the code already running.
 
 ## Public repository
 
