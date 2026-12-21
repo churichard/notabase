@@ -1,9 +1,11 @@
 import type { FormEvent } from 'react';
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { useAuth } from 'utils/useAuth';
 import { capturePostHogEvent } from 'utils/posthog';
+import { setPendingConfirmationEmail } from 'utils/pendingConfirmation';
 
 type Props = {
   signup?: boolean;
@@ -12,11 +14,10 @@ type Props = {
 export default function AuthForm(props: Props) {
   const { signup = false } = props;
   const { signIn, signUp } = useAuth();
+  const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showEmailConfirmationMessage, setShowEmailConfirmationMessage] =
-    useState(false);
 
   const onSubmit = useCallback(
     async (event: FormEvent<HTMLFormElement>) => {
@@ -34,16 +35,21 @@ export default function AuthForm(props: Props) {
 
       if (error) {
         toast.error(error.message);
+        if (error.code === 'email_not_confirmed') {
+          setPendingConfirmationEmail(email);
+          await router.push('/confirm');
+        }
       } else if (signup) {
         // The address joins the email list once it has been confirmed (see
         // useAuth), so bots that never confirm stay off the list.
         capturePostHogEvent('Signup');
-        setShowEmailConfirmationMessage(true);
+        setPendingConfirmationEmail(email);
+        await router.push('/confirm');
       }
 
       setIsLoading(false);
     },
-    [signup, email, password, signIn, signUp]
+    [signup, email, password, signIn, signUp, router]
   );
 
   return (
@@ -91,15 +97,6 @@ export default function AuthForm(props: Props) {
       >
         {signup ? 'Sign up' : 'Sign in'}
       </button>
-      {signup && showEmailConfirmationMessage ? (
-        <div
-          data-testid="email-confirmation-message"
-          className="mt-4 text-primary-500"
-        >
-          We just sent you a confirmation email. Please check your inbox and
-          confirm your email address.
-        </div>
-      ) : null}
     </form>
   );
 }
