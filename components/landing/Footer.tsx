@@ -23,7 +23,7 @@ export default function Footer(props: Props) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {/* oxlint-disable-next-line nextjs/no-img-element */}
               <img
                 src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=314758&theme=light"
                 alt="Notabase - Easy-to-use note-taking app for networked thinking | Product Hunt"

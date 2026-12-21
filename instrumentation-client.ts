@@ -10,4 +10,6 @@ if (dsn) {
   });
 }
 
+// oxlint resolves @sentry/nextjs to its server entry, which lacks this client-only export.
+// oxlint-disable-next-line import/namespace
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
+/* oxlint-disable typescript/no-var-requires */
 /// <reference types="cypress" />
 
 const path = require('path');

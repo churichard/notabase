@@ -5,8 +5,10 @@ import { toggleMark, isMarkActive } from 'editor/formatting';
 import { Mark } from 'types/slate';
 import ToolbarButton from './ToolbarButton';
 
-interface FormatButtonProps
-  extends Omit<HTMLAttributes<HTMLSpanElement>, 'onClick'> {
+interface FormatButtonProps extends Omit<
+  HTMLAttributes<HTMLSpanElement>,
+  'onClick'
+> {
   format: Mark;
   Icon: TablerIcon;
   tooltip?: string;

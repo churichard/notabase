@@ -3,8 +3,10 @@ import { TablerIcon } from '@tabler/icons';
 import classNames from 'classnames';
 import Tooltip from 'components/Tooltip';
 
-interface ToolbarButtonProps
-  extends Omit<HTMLAttributes<HTMLSpanElement>, 'onClick'> {
+interface ToolbarButtonProps extends Omit<
+  HTMLAttributes<HTMLSpanElement>,
+  'onClick'
+> {
   icon: TablerIcon;
   onClick: () => void;
   text?: string;

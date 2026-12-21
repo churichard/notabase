@@ -87,7 +87,7 @@ export const deserialize = (el: HTMLElement): DeserializedNode => {
 
   if (ELEMENT_TAGS[nodeName]) {
     const attrs = ELEMENT_TAGS[nodeName](el);
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // oxlint-disable-next-line typescript/ban-ts-comment
     // @ts-ignore
     return jsx('element', attrs, children);
   }
