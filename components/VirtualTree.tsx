@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback, memo, useRef } from 'react';
-import { useVirtual } from 'react-virtual';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { FlattenedTreeNode, TreeNode as TreeNodeType } from './Tree';
 import TreeNode from './TreeNode';
 
@@ -56,27 +56,38 @@ function VirtualTree(props: Props) {
     return result;
   }, [data, flattenNode]);
 
+  const getItemKey = useCallback(
+    (index: number) => flattenedData[index].id,
+    [flattenedData]
+  );
+
   const parentRef = useRef<HTMLDivElement | null>(null);
-  const rowVirtualizer = useVirtual({
-    size: flattenedData.length,
-    parentRef,
+  const rowVirtualizer = useVirtualizer({
+    count: flattenedData.length,
+    getScrollElement: () => parentRef.current,
+    // Cache row sizes by node id, matching the React keys, so rows that move
+    // keep their own measurements
+    getItemKey,
+    // react-virtual's default row estimate; rows are measured after render
+    estimateSize: () => 50,
   });
 
   return (
     <div ref={parentRef} className={className}>
       <div
         style={{
-          height: `${rowVirtualizer.totalSize}px`,
+          height: `${rowVirtualizer.getTotalSize()}px`,
           width: '100%',
           position: 'relative',
         }}
       >
-        {rowVirtualizer.virtualItems.map((virtualRow) => {
+        {rowVirtualizer.getVirtualItems().map((virtualRow) => {
           const node = flattenedData[virtualRow.index];
           return (
             <TreeNode
               key={node.id}
-              ref={virtualRow.measureRef}
+              ref={rowVirtualizer.measureElement}
+              index={virtualRow.index}
               node={node}
               onClick={onNodeClick}
               style={{
