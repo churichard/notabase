@@ -8,7 +8,11 @@ import supabase from 'lib/supabase';
 import PageLoading from './PageLoading';
 
 type Props = {
-  children: ReactElement;
+  // The publish page, which receives these props through cloneElement
+  children: ReactElement<{
+    userId: string | null;
+    isPublishActive: boolean | null;
+  }>;
 };
 
 export default function PublishLayout(props: Props) {

@@ -57,7 +57,7 @@ function Editor(props: Props) {
     [noteId]
   );
 
-  const initialValueRef = useRef<Descendant[]>();
+  const initialValueRef = useRef<Descendant[]>(undefined);
   if (!initialValueRef.current) {
     activeEditorsStore.addActiveEditor(noteId);
     const value =

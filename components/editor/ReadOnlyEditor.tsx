@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef, type JSX } from 'react';
 import { createEditor, Descendant, Editor } from 'slate';
 import { Editable, Slate, withReact } from 'slate-react';
 import withVoidElements from 'editor/plugins/withVoidElements';
@@ -27,7 +27,7 @@ function ReadOnlyEditor(props: Props) {
     [props.value]
   );
 
-  const editorRef = useRef<Editor>();
+  const editorRef = useRef<Editor>(undefined);
   if (!editorRef.current) {
     editorRef.current = withVoidElements(
       withTags(withLinks(withReact(createEditor())))

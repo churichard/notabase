@@ -17,13 +17,13 @@ type Props = {
 function PublishEditor(props: Props) {
   const { noteId, highlightedPath, className } = props;
 
-  const editorRef = useRef<Editor>();
+  const editorRef = useRef<Editor>(undefined);
   if (!editorRef.current) {
     editorRef.current = createNotabaseEditor();
   }
   const editor = editorRef.current;
 
-  const initialValueRef = useRef<Descendant[]>();
+  const initialValueRef = useRef<Descendant[]>(undefined);
   if (!initialValueRef.current) {
     initialValueRef.current = store.getState().notes[noteId].content;
   }
