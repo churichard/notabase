@@ -684,8 +684,8 @@ export default function Privacy() {
         </p>
 
         <p>
-          PostHog is a product analytics service. You can visit their Privacy
-          Policy page here:{' '}
+          PostHog is a product analytics and error tracking service. You can
+          visit their Privacy Policy page here:{' '}
           <a
             href="https://posthog.com/privacy"
             target="_blank"

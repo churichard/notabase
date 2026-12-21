@@ -3,13 +3,12 @@ import { loadStripe } from '@stripe/stripe-js/pure';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { BillingFrequency, PlanId, PRICING_PLANS } from 'constants/pricing';
-import { useAuth } from 'utils/useAuth';
+import getAuthHeaders from 'lib/api/getAuthHeaders';
 import { BillingDetails, useStore } from 'lib/store';
 import PricingPlans from 'components/PricingPlans';
 import PricingFaq from 'components/PricingFaq';
 
 export default function Billing() {
-  const { user } = useAuth();
   const billingDetails = useStore((state) => state.billingDetails);
   const router = useRouter();
 
@@ -20,15 +19,20 @@ export default function Billing() {
         return;
       }
 
+      const authHeaders = await getAuthHeaders();
+      if (!authHeaders) {
+        toast.error('You need to be signed in to manage billing.');
+        return;
+      }
+
       // Create stripe checkout session
       const res = await fetch('/api/create-checkout-session', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          ...authHeaders,
         },
         body: JSON.stringify({
-          userId: user?.id,
-          userEmail: user?.email,
           redirectPath: router.asPath,
           priceId,
           isSubscription,
@@ -47,18 +51,24 @@ export default function Billing() {
         toast.error('Error creating checkout session');
       }
     },
-    [router, user]
+    [router]
   );
 
   const onChangePlan = useCallback(async () => {
+    const authHeaders = await getAuthHeaders();
+    if (!authHeaders) {
+      toast.error('You need to be signed in to manage billing.');
+      return;
+    }
+
     // Create stripe billing portal session
     const res = await fetch('/api/create-billing-portal-session', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...authHeaders,
       },
       body: JSON.stringify({
-        userId: user?.id,
         redirectPath: router.asPath,
       }),
     });
@@ -70,7 +80,7 @@ export default function Billing() {
     } else {
       toast.error('Error creating billing portal session');
     }
-  }, [router, user]);
+  }, [router]);
 
   const pricingButtons = useCallback(
     (showAnnual: boolean) => {

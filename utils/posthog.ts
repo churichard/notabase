@@ -1,4 +1,5 @@
 import type { PostHog } from 'posthog-js';
+import { redactAuthTokens } from 'utils/redactAuthTokens';
 
 let posthogPromise: Promise<PostHog | null> | undefined;
 
@@ -16,8 +17,10 @@ const loadPostHog = () => {
               process.env.NEXT_PUBLIC_POSTHOG_HOST ||
               'https://us.i.posthog.com',
             defaults: '2025-05-24',
+            capture_exceptions: true,
             mask_all_text: true,
             property_denylist: ['title'],
+            before_send: redactAuthTokens,
           });
         }
 
@@ -35,4 +38,8 @@ export const initializePostHog = () => {
 
 export const capturePostHogEvent = (eventName: string) => {
   void loadPostHog().then((posthog) => posthog?.capture(eventName));
+};
+
+export const capturePostHogException = (error: unknown) => {
+  void loadPostHog().then((posthog) => posthog?.captureException(error));
 };

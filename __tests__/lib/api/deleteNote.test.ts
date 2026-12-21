@@ -8,7 +8,6 @@ const deleteNotes = jest.fn();
 const updateUser = jest.fn();
 const removeAssets = jest.fn();
 
-jest.mock('@sentry/nextjs', () => ({ captureException: jest.fn() }));
 jest.mock('lib/supabase', () => ({
   __esModule: true,
   default: {
