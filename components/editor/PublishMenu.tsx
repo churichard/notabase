@@ -4,7 +4,7 @@ import {
   IconAlertCircle,
   IconCircleCheck,
   IconWorldUpload,
-} from '@tabler/icons';
+} from '@tabler/icons-react';
 import { usePopper } from 'react-popper';
 import Portal from 'components/Portal';
 import { useCurrentNote } from 'utils/useCurrentNote';

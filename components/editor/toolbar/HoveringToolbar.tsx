@@ -7,7 +7,7 @@ import {
   IconStrikethrough,
   IconCode,
   IconHighlight,
-} from '@tabler/icons';
+} from '@tabler/icons-react';
 import { Editor, Range } from 'slate';
 import { Mark } from 'types/slate';
 import { isMobile } from 'utils/device';

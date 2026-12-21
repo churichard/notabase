@@ -1,7 +1,7 @@
 import { useMemo, useState, useCallback, useEffect } from 'react';
 import { Editor, Range, Transforms } from 'slate';
 import { useSlate } from 'slate-react';
-import type { TablerIcon } from '@tabler/icons';
+import type { TablerIcon } from '@tabler/icons-react';
 import { insertTag } from 'editor/formatting';
 import { deleteText } from 'editor/transforms';
 import useTagSearch from 'utils/useTagSearch';

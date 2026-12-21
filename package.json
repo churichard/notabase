@@ -36,7 +36,7 @@
     "@react-spring/web": "^9.6.1",
     "@serwist/window": "^9.6.0",
     "@supabase/supabase-js": "^2.121.0",
-    "@tabler/icons": "^1.119.0",
+    "@tabler/icons-react": "^3.61.0",
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/typography": "^0.5.20",
     "@tippyjs/react": "^4.2.6",

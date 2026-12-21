@@ -1,7 +1,7 @@
 import { useMemo, useState, useCallback, useEffect } from 'react';
 import { Editor, Element, Path, Range, Transforms } from 'slate';
 import { useSlate } from 'slate-react';
-import type { TablerIcon } from '@tabler/icons';
+import type { TablerIcon } from '@tabler/icons-react';
 import { insertBlockReference } from 'editor/formatting';
 import { deleteText } from 'editor/transforms';
 import { useAuth } from 'utils/useAuth';

@@ -1,4 +1,4 @@
-import { IconX } from '@tabler/icons';
+import { IconX } from '@tabler/icons-react';
 import { useStore } from 'lib/store';
 import Tooltip from 'components/Tooltip';
 import useOnClosePane from 'utils/useOnClosePane';

@@ -1,5 +1,5 @@
 import { Listbox, Transition } from '@headlessui/react';
-import { IconCheck, IconSelector } from '@tabler/icons';
+import { IconCheck, IconSelector } from '@tabler/icons-react';
 import { Fragment } from 'react';
 
 type SelectMenuItem<V> = {

@@ -4,7 +4,7 @@ import {
   IconCreditCard,
   IconPencil,
   IconUser,
-} from '@tabler/icons';
+} from '@tabler/icons-react';
 import useHotkeys from 'utils/useHotkeys';
 import SidebarItem from '../sidebar/SidebarItem';
 import Billing from './Billing';

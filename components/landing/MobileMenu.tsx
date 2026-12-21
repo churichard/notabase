@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import Link from 'next/link';
-import { IconX } from '@tabler/icons';
+import { IconX } from '@tabler/icons-react';
 import classNames from 'classnames';
 import LogoWithText from 'components/LogoWithText';
 import useOnClickOutside from 'utils/useOnClickOutside';

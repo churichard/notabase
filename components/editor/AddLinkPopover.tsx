@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState, useCallback, KeyboardEvent } from 'react';
 import { Transforms } from 'slate';
 import { ReactEditor, useSlate } from 'slate-react';
-import type { TablerIcon } from '@tabler/icons';
-import { IconUnlink, IconLink, IconFilePlus } from '@tabler/icons';
+import type { TablerIcon } from '@tabler/icons-react';
+import { IconUnlink, IconLink, IconFilePlus } from '@tabler/icons-react';
 import { v4 as uuidv4 } from 'uuid';
 import upsertNote from 'lib/api/upsertNote';
 import {

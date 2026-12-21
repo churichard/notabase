@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction } from 'react';
-import { IconFile, IconSearch } from '@tabler/icons';
+import { IconFile, IconSearch } from '@tabler/icons-react';
 import Tooltip from 'components/Tooltip';
 import { SidebarTab as SidebarTabType, useStore } from 'lib/store';
 import SidebarNotes from './SidebarNotes';

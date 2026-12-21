@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { useSlate } from 'slate-react';
-import { IconLink } from '@tabler/icons';
+import { IconLink } from '@tabler/icons-react';
 import { isElementActive } from 'editor/formatting';
 import { ElementType } from 'types/slate';
 import type { AddLinkPopoverState } from '../Editor';

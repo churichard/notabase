@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { IconWifiOff } from '@tabler/icons';
+import { IconWifiOff } from '@tabler/icons-react';
 
 export default function Offline() {
   return (

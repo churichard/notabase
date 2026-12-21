@@ -2,7 +2,7 @@ import { memo, useCallback } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { IconAffiliate, IconSearch } from '@tabler/icons';
+import { IconAffiliate, IconSearch } from '@tabler/icons-react';
 import { useTransition, animated } from '@react-spring/web';
 import Tooltip from 'components/Tooltip';
 import { isMobile } from 'utils/device';

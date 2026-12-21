@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { IconArrowUpCircle } from '@tabler/icons';
+import { IconArrowUpCircle } from '@tabler/icons-react';
 import { Feature, MAX_NUM_OF_BASIC_NOTES } from 'constants/pricing';
 import { useStore } from 'lib/store';
 import Tooltip from './Tooltip';

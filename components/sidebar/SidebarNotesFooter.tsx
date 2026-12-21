@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction, useCallback, memo } from 'react';
-import { IconPlus, IconDownload } from '@tabler/icons';
+import { IconPlus, IconDownload } from '@tabler/icons-react';
 import { useStore } from 'lib/store';
 import useImport from 'utils/useImport';
 import { Sort } from 'lib/createUserSettingsSlice';

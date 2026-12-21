@@ -6,7 +6,7 @@ import {
   useCallback,
   useMemo,
 } from 'react';
-import { IconCaretRight, IconFile } from '@tabler/icons';
+import { IconCaretRight, IconFile } from '@tabler/icons-react';
 import { useStore } from 'lib/store';
 import { isMobile } from 'utils/device';
 import useOnNoteLinkClick from 'editor/useOnNoteLinkClick';

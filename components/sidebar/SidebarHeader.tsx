@@ -8,7 +8,7 @@ import {
   IconChevronsLeft,
   IconSettings,
   IconHelp,
-} from '@tabler/icons';
+} from '@tabler/icons-react';
 import { useAuth } from 'utils/useAuth';
 import { useStore } from 'lib/store';
 import Tooltip from 'components/Tooltip';

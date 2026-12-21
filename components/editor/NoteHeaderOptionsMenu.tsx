@@ -7,7 +7,7 @@ import {
   IconCloudDownload,
   IconTrash,
   IconCornerDownRight,
-} from '@tabler/icons';
+} from '@tabler/icons-react';
 import { usePopper } from 'react-popper';
 import { saveAs } from 'file-saver';
 import JSZip from 'jszip';

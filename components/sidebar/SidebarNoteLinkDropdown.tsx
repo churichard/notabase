@@ -1,6 +1,6 @@
 import { memo, useCallback, useRef, useState } from 'react';
 import { Menu } from '@headlessui/react';
-import { IconCornerDownRight, IconDots, IconTrash } from '@tabler/icons';
+import { IconCornerDownRight, IconDots, IconTrash } from '@tabler/icons-react';
 import { usePopper } from 'react-popper';
 import { Note } from 'types/supabase';
 import { DropdownItem } from 'components/Dropdown';
