@@ -4,7 +4,7 @@
   "singleQuote": true,
   "printWidth": 80,
   "sortPackageJson": false,
-  "ignorePatterns": ["*.toml"],
+  "ignorePatterns": ["*.toml", "next-env.d.ts"],
   "sortTailwindcss": {
     "config": "./tailwind.config.js"
   }
