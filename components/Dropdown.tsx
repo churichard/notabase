@@ -35,9 +35,7 @@ export default function Dropdown(props: Props) {
   } = props;
 
   const referenceElementRef = useRef<HTMLButtonElement | null>(null);
-  const [popperElement, setPopperElement] = useState<HTMLDivElement | null>(
-    null
-  );
+  const [popperElement, setPopperElement] = useState<HTMLElement | null>(null);
   const { styles, attributes } = usePopper(
     referenceElementRef.current,
     popperElement,
@@ -103,19 +101,19 @@ export function DropdownItem(props: DropdownItemProps) {
   const { children, className = '' } = props;
 
   const itemClassName = useCallback(
-    (active: boolean) =>
+    (focus: boolean) =>
       `flex w-full items-center px-4 py-2 text-left text-sm text-gray-800 dark:text-gray-200 select-none ${
-        active ? 'bg-gray-100 dark:bg-gray-700' : ''
+        focus ? 'bg-gray-100 dark:bg-gray-700' : ''
       } ${className}`,
     [className]
   );
 
   return (
     <Menu.Item>
-      {({ active }) =>
+      {({ focus }) =>
         props.as === 'a' ? (
           <a
-            className={itemClassName(active)}
+            className={itemClassName(focus)}
             href={props.href}
             target="_blank"
             rel="noopener noreferrer"
@@ -123,7 +121,7 @@ export function DropdownItem(props: DropdownItemProps) {
             {children}
           </a>
         ) : (
-          <button className={itemClassName(active)} onClick={props.onClick}>
+          <button className={itemClassName(focus)} onClick={props.onClick}>
             {children}
           </button>
         )

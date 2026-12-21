@@ -26,9 +26,7 @@ export default function BacklinksPopover(props: BacklinksPopoverProps) {
   const { element } = props;
 
   const referenceElementRef = useRef<HTMLButtonElement | null>(null);
-  const [popperElement, setPopperElement] = useState<HTMLDivElement | null>(
-    null
-  );
+  const [popperElement, setPopperElement] = useState<HTMLElement | null>(null);
   const { styles, attributes, state } = usePopper(
     referenceElementRef.current,
     popperElement,
