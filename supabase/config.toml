@@ -22,6 +22,17 @@ max_rows = 1000
 # server_version;` on the remote database to check.
 major_version = 15
 
+# The migrations only cover changes made after the base schema existed, so they can't build a
+# database from scratch. Local databases are built from scripts/schema.sql (the full schema)
+# instead, and scripts/seed.sql adds the test user. `supabase db push` also skips migrations while
+# this is off: run it with SUPABASE_DB_MIGRATIONS_ENABLED=true to push them.
+[db.migrations]
+enabled = false
+
+[db.seed]
+enabled = true
+sql_paths = ["../scripts/schema.sql", "../scripts/seed.sql"]
+
 # Email testing server. Emails sent with the local dev setup are not actually sent - rather, they
 # are monitored, and you can view the emails that would have been sent from the web interface.
 [local_smtp]
