@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { createEditor, Descendant, Editor } from 'slate';
 import { Editable, Slate, withReact } from 'slate-react';
 import withVoidElements from 'editor/plugins/withVoidElements';
@@ -14,7 +14,18 @@ type Props = {
 };
 
 function ReadOnlyEditor(props: Props) {
-  const { value, renderElement, renderLeaf } = props;
+  const { renderElement, renderLeaf } = props;
+
+  // slate-react tracks each node's path and DOM element in global WeakMaps
+  // keyed by node object. The value often holds nodes that a note editor is
+  // also rendering (the store keeps that editor's children), so rendering the
+  // same objects here would point them at this editor's paths, and the note
+  // editor would then map the cursor to the wrong block. A copy keeps them
+  // apart.
+  const value = useMemo(
+    () => JSON.parse(JSON.stringify(props.value)) as Descendant[],
+    [props.value]
+  );
 
   const editorRef = useRef<Editor>();
   if (!editorRef.current) {
