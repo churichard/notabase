@@ -1,16 +1,16 @@
-import { useRef, useState, type JSX } from 'react';
+import type { JSX } from 'react';
 import { Menu } from '@headlessui/react';
 import {
   IconAlertCircle,
   IconCircleCheck,
   IconWorldUpload,
 } from '@tabler/icons-react';
-import { usePopper } from 'react-popper';
 import Portal from 'components/Portal';
 import { useCurrentNote } from 'utils/useCurrentNote';
 import { Visibility } from 'types/supabase';
 import { useStore } from 'lib/store';
 import useFeature from 'utils/useFeature';
+import useAnchoredPosition from 'utils/useAnchoredPosition';
 import { Feature } from 'constants/pricing';
 import PublishMenuContent from './PublishMenuContent';
 
@@ -24,13 +24,7 @@ export default function PublishMenu() {
 
   const hasPublishingFeature = useFeature(Feature.Publish);
 
-  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
-  const [popperElement, setPopperElement] = useState<HTMLElement | null>(null);
-  const { styles, attributes } = usePopper(
-    menuButtonRef.current,
-    popperElement,
-    { placement: 'bottom-start' }
-  );
+  const { refs, floatingStyles } = useAnchoredPosition('bottom-start');
 
   const buttonClassName =
     'rounded-sm hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-700 dark:active:bg-gray-600';
@@ -71,7 +65,7 @@ export default function PublishMenu() {
       {({ open }) => (
         <>
           <Menu.Button
-            ref={menuButtonRef}
+            ref={refs.setReference}
             className={buttonClassName}
             data-testid="publish-menu-button"
           >
@@ -80,12 +74,11 @@ export default function PublishMenu() {
           {open && (
             <Portal>
               <Menu.Items
-                ref={setPopperElement}
+                ref={refs.setFloating}
                 data-testid="publish-menu"
                 className="focus:outline-hidden z-10 w-128 overflow-hidden rounded-sm bg-white p-6 shadow-popover dark:bg-gray-800"
                 static
-                style={styles.popper}
-                {...attributes.popper}
+                style={floatingStyles}
               >
                 <PublishMenuContent
                   hasPublishingFeature={hasPublishingFeature}

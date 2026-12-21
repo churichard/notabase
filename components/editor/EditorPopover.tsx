@@ -1,9 +1,9 @@
-import { ReactNode, useMemo, useEffect, useState } from 'react';
+import { ReactNode, useMemo, useEffect } from 'react';
 import type { Range } from 'slate';
 import { ReactEditor, useSlate } from 'slate-react';
-import type { Placement, VirtualElement } from '@popperjs/core';
-import { usePopper } from 'react-popper';
+import type { Placement } from '@floating-ui/react';
 import Portal from 'components/Portal';
+import useAnchoredPosition from 'utils/useAnchoredPosition';
 import useOnClickOutside from 'utils/useOnClickOutside';
 import useHotkeys from 'utils/useHotkeys';
 
@@ -19,21 +19,16 @@ export default function EditorPopover(props: Props) {
   const { children, className = '', placement, selection, onClose } = props;
   const editor = useSlate();
 
-  const [referenceElement, setReferenceElement] = useState<
-    Element | VirtualElement | null
-  >(null);
-  const [popperElement, setPopperElement] = useState<HTMLDivElement | null>(
-    null
-  );
-  const { styles, attributes } = usePopper(referenceElement, popperElement, {
+  const { refs, elements, floatingStyles } = useAnchoredPosition(
     placement,
-    modifiers: [
-      { name: 'offset', options: { offset: [0, 12] } },
-      // We need to disable gpu acceleration in order to fix text selection breaking when selecting over the popover
-      { name: 'computeStyles', options: { gpuAcceleration: false } },
-    ],
-  });
-  useOnClickOutside(popperElement, onClose);
+    12,
+    {
+      // Position with top/left instead of a transform, which breaks text
+      // selection when selecting over the popover
+      transform: false,
+    }
+  );
+  useOnClickOutside(elements.floating, onClose);
 
   const hotkeys = useMemo(
     () => [
@@ -73,17 +68,16 @@ export default function EditorPopover(props: Props) {
       contextElement: getDOMRange()?.startContainer.parentElement ?? undefined,
     };
 
-    setReferenceElement(virtualElement);
-  }, [editor, editor.selection, selection]);
+    refs.setPositionReference(virtualElement);
+  }, [editor, editor.selection, selection, refs]);
 
   return (
     <Portal>
       <div
         data-testid="editor-popover"
-        ref={setPopperElement}
+        ref={refs.setFloating}
         className={`z-10 flex items-stretch overflow-hidden rounded-sm border bg-white shadow-popover transition-opacity dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 ${className}`}
-        style={styles.popper}
-        {...attributes.popper}
+        style={floatingStyles}
       >
         {children}
       </div>

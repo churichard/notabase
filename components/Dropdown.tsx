@@ -1,13 +1,7 @@
-import {
-  useState,
-  ReactNode,
-  MouseEventHandler,
-  useRef,
-  useCallback,
-} from 'react';
-import { usePopper } from 'react-popper';
+import { ReactNode, MouseEventHandler, useCallback } from 'react';
 import { Menu } from '@headlessui/react';
-import { Placement } from '@popperjs/core';
+import type { Placement } from '@floating-ui/react';
+import useAnchoredPosition from 'utils/useAnchoredPosition';
 import Portal from './Portal';
 import Tooltip from './Tooltip';
 
@@ -17,7 +11,8 @@ type Props = {
   buttonClassName?: string;
   itemsClassName?: string;
   placement?: Placement;
-  offset?: [number | null | undefined, number | null | undefined];
+  // Distance between the button and the menu
+  gap?: number;
   tooltipContent?: ReactNode;
   tooltipPlacement?: Placement;
 };
@@ -29,21 +24,12 @@ export default function Dropdown(props: Props) {
     buttonClassName = '',
     itemsClassName = '',
     placement,
-    offset,
+    gap,
     tooltipContent,
     tooltipPlacement,
   } = props;
 
-  const referenceElementRef = useRef<HTMLButtonElement | null>(null);
-  const [popperElement, setPopperElement] = useState<HTMLElement | null>(null);
-  const { styles, attributes } = usePopper(
-    referenceElementRef.current,
-    popperElement,
-    {
-      placement,
-      modifiers: [{ name: 'offset', options: { offset } }],
-    }
-  );
+  const { refs, floatingStyles } = useAnchoredPosition(placement, gap);
 
   return (
     <Menu>
@@ -51,7 +37,7 @@ export default function Dropdown(props: Props) {
         <>
           <Menu.Button
             data-testid="dropdown-button"
-            ref={referenceElementRef}
+            ref={refs.setReference}
             className={buttonClassName}
             contentEditable={false}
           >
@@ -67,11 +53,10 @@ export default function Dropdown(props: Props) {
           {open && (
             <Portal>
               <Menu.Items
-                ref={setPopperElement}
+                ref={refs.setFloating}
                 className={`focus:outline-hidden z-20 w-52 overflow-hidden rounded-sm bg-white text-sm shadow-popover dark:bg-gray-800 ${itemsClassName}`}
                 static
-                style={styles.popper}
-                {...attributes.popper}
+                style={floatingStyles}
               >
                 {children}
               </Menu.Items>

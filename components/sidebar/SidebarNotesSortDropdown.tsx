@@ -1,10 +1,10 @@
-import { useRef, useState, memo } from 'react';
+import { memo } from 'react';
 import { Menu } from '@headlessui/react';
 import { IconSortDescending, IconCheck } from '@tabler/icons-react';
-import { usePopper } from 'react-popper';
 import { ReadableNameBySort, Sort } from 'lib/createUserSettingsSlice';
 import Tooltip from 'components/Tooltip';
 import Portal from 'components/Portal';
+import useAnchoredPosition from 'utils/useAnchoredPosition';
 
 type Props = {
   currentSort: Sort;
@@ -14,11 +14,7 @@ type Props = {
 const SidebarNotesSortDropdown = (props: Props) => {
   const { currentSort, setCurrentSort } = props;
 
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const [popperElement, setPopperElement] = useState<HTMLElement | null>(null);
-  const { styles, attributes } = usePopper(buttonRef.current, popperElement, {
-    placement: 'bottom-start',
-  });
+  const { refs, floatingStyles } = useAnchoredPosition('bottom-start');
 
   return (
     <Menu>
@@ -26,7 +22,7 @@ const SidebarNotesSortDropdown = (props: Props) => {
         <>
           <Menu.Button
             className="rounded-sm hover:bg-gray-200 active:bg-gray-300 dark:hover:bg-gray-700 dark:active:bg-gray-600"
-            ref={buttonRef}
+            ref={refs.setReference}
           >
             <Tooltip content="Sort notes">
               <span className="flex h-6 w-6 items-center justify-center">
@@ -42,9 +38,8 @@ const SidebarNotesSortDropdown = (props: Props) => {
               <Menu.Items
                 className="focus:outline-hidden z-20 w-56 overflow-hidden rounded-sm bg-white shadow-popover dark:bg-gray-800"
                 static
-                ref={setPopperElement}
-                style={styles.popper}
-                {...attributes.popper}
+                ref={refs.setFloating}
+                style={floatingStyles}
               >
                 {Object.values(Sort).map((sort, index, arr) => {
                   const isActive = currentSort === sort;
