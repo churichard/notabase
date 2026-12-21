@@ -25,8 +25,10 @@ export default function ServiceWorker(props: Props) {
 
       wb.addEventListener('waiting', showUpdateBanner);
 
-      // Register service worker
-      wb.register();
+      // Register service worker. Registration fails in some browsers (private
+      // mode, network errors, webviews); the app works without it, so don't
+      // let the rejection go unhandled.
+      wb.register().catch(() => {});
     }
   }, []);
 
