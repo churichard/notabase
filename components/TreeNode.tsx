@@ -6,10 +6,12 @@ type Props = {
   node: FlattenedTreeNode;
   onClick: (node: FlattenedTreeNode) => void;
   style?: CSSProperties;
+  // Lets a virtualizer match the measured element to its row
+  index?: number;
 };
 
 const TreeNode = (props: Props, forwardedRef: ForwardedRef<HTMLDivElement>) => {
-  const { node, onClick, style } = props;
+  const { node, onClick, style, index } = props;
 
   const leftPadding = useMemo(() => {
     let padding = node.depth * 16;
@@ -22,6 +24,7 @@ const TreeNode = (props: Props, forwardedRef: ForwardedRef<HTMLDivElement>) => {
   return (
     <div
       ref={forwardedRef}
+      data-index={index}
       className={`flex select-none items-center ${
         node.showArrow ? 'hover:cursor-pointer' : ''
       }`}
