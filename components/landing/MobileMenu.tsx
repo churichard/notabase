@@ -31,14 +31,14 @@ export default function MobileMenu(props: Props) {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="inline-flex items-center justify-center rounded-md p-2 text-gray-400 transition duration-150 ease-in-out hover:bg-gray-100 hover:text-gray-700 focus:bg-gray-100 focus:text-gray-700 focus:outline-none"
+              className="focus:outline-hidden inline-flex items-center justify-center rounded-md p-2 text-gray-400 transition duration-150 ease-in-out hover:bg-gray-100 hover:text-gray-700 focus:bg-gray-100 focus:text-gray-700"
             >
               <IconX />
             </button>
           </div>
         </div>
         <div className="space-y-4 px-6 pb-6 pt-0">
-          <span className="flex w-full rounded-md shadow-sm">
+          <span className="shadow-xs flex w-full rounded-md">
             <Link
               href="/signup"
               className="btn block w-full px-4 py-2 text-center"

@@ -27,7 +27,7 @@ export default function Header(props: Props) {
   return (
     <div className="relative">
       <Menu>
-        <Menu.Button className="flex w-full items-center justify-between overflow-x-hidden overflow-ellipsis whitespace-nowrap py-2 pl-6 text-left text-gray-800 hover:bg-gray-200 focus:outline-none active:bg-gray-300 dark:text-gray-200 dark:hover:bg-gray-700 dark:active:bg-gray-600">
+        <Menu.Button className="focus:outline-hidden flex w-full items-center justify-between overflow-x-hidden text-ellipsis whitespace-nowrap py-2 pl-6 text-left text-gray-800 hover:bg-gray-200 active:bg-gray-300 dark:text-gray-200 dark:hover:bg-gray-700 dark:active:bg-gray-600">
           <div className="flex flex-1 items-center">
             <span className="mr-1 select-none font-semibold">Notabase</span>
             <IconSelector
@@ -37,7 +37,7 @@ export default function Header(props: Props) {
           </div>
           <Tooltip content="Collapse sidebar (Ctrl+\)" placement="right">
             <span
-              className="mr-2 rounded p-1 hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-600 dark:active:bg-gray-500"
+              className="mr-2 rounded-sm p-1 hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-600 dark:active:bg-gray-500"
               onClick={(e) => {
                 e.stopPropagation();
                 setIsSidebarOpen(false);
@@ -47,8 +47,8 @@ export default function Header(props: Props) {
             </span>
           </Tooltip>
         </Menu.Button>
-        <Menu.Items className="absolute left-6 top-full z-20 w-56 overflow-hidden rounded bg-white shadow-popover focus:outline-none dark:bg-gray-800">
-          <p className="overflow-hidden overflow-ellipsis px-4 pb-1 pt-2 text-xs text-gray-600 dark:text-gray-400">
+        <Menu.Items className="focus:outline-hidden absolute left-6 top-full z-20 w-56 overflow-hidden rounded-sm bg-white shadow-popover dark:bg-gray-800">
+          <p className="overflow-hidden text-ellipsis px-4 pb-1 pt-2 text-xs text-gray-600 dark:text-gray-400">
             {user?.email}
           </p>
           <DropdownItem

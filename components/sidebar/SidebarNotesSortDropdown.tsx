@@ -25,7 +25,7 @@ const SidebarNotesSortDropdown = (props: Props) => {
       {({ open }) => (
         <>
           <Menu.Button
-            className="rounded hover:bg-gray-200 active:bg-gray-300 dark:hover:bg-gray-700 dark:active:bg-gray-600"
+            className="rounded-sm hover:bg-gray-200 active:bg-gray-300 dark:hover:bg-gray-700 dark:active:bg-gray-600"
             ref={buttonRef}
           >
             <Tooltip content="Sort notes">
@@ -40,7 +40,7 @@ const SidebarNotesSortDropdown = (props: Props) => {
           {open && (
             <Portal>
               <Menu.Items
-                className="z-20 w-56 overflow-hidden rounded bg-white shadow-popover focus:outline-none dark:bg-gray-800"
+                className="focus:outline-hidden z-20 w-56 overflow-hidden rounded-sm bg-white shadow-popover dark:bg-gray-800"
                 static
                 ref={setPopperElement}
                 style={styles.popper}

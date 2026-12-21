@@ -26,7 +26,7 @@ export default function UpgradeModal() {
         onClick={() => setIsUpgradeModalOpen(false)}
       />
       <div className="flex h-screen items-center justify-center p-6">
-        <div className="z-30 flex h-full max-h-128 w-full max-w-full rounded bg-white shadow-popover dark:bg-gray-800 dark:text-gray-100 sm:w-192 xl:max-h-176 xl:w-240">
+        <div className="z-30 flex h-full max-h-128 w-full max-w-full rounded-sm bg-white shadow-popover dark:bg-gray-800 dark:text-gray-100 sm:w-192 xl:max-h-176 xl:w-240">
           <Billing />
         </div>
       </div>

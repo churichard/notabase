@@ -25,7 +25,7 @@ export default function NoteHeader() {
   const onClosePane = useOnClosePane();
 
   const buttonClassName =
-    'rounded hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-700 dark:active:bg-gray-600';
+    'rounded-sm hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-700 dark:active:bg-gray-600';
   const iconClassName = 'text-gray-600 dark:text-gray-300';
 
   return (

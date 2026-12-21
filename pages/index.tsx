@@ -19,7 +19,7 @@ export default function Home() {
     <LandingLayout showNavbar={false} showFooter={false}>
       <div className="flex min-h-screen flex-col">
         <div className="flex-1">
-          <div className="bg-gradient-to-r from-yellow-50 via-green-50 to-blue-50 shadow-sm">
+          <div className="bg-linear-to-r shadow-xs from-yellow-50 via-green-50 to-blue-50">
             <Navbar />
             <div className="py-16 md:py-24">
               <div className="container px-6 text-center">
@@ -83,7 +83,7 @@ export default function Home() {
                     quality={100}
                   />
                 </div>
-                <div className="absolute bottom-10 left-0 right-0 top-10 -z-10 w-full -rotate-3 transform rounded-md bg-primary-50 shadow-sm" />
+                <div className="shadow-xs absolute bottom-10 left-0 right-0 top-10 -z-10 w-full -rotate-3 transform rounded-md bg-primary-50" />
               </div>
             </div>
           </div>
@@ -117,7 +117,7 @@ export default function Home() {
                     quality={100}
                   />
                 </div>
-                <div className="absolute bottom-14 left-0 right-0 top-14 -z-10 mx-auto rotate-3 transform rounded-md bg-yellow-50 shadow-sm lg:w-3/4" />
+                <div className="shadow-xs absolute bottom-14 left-0 right-0 top-14 -z-10 mx-auto rotate-3 transform rounded-md bg-yellow-50 lg:w-3/4" />
               </div>
             </div>
           </div>
@@ -151,7 +151,7 @@ export default function Home() {
                     quality={100}
                   />
                 </div>
-                <div className="absolute bottom-10 left-0 right-0 top-10 -z-10 w-full -rotate-3 transform rounded-md bg-blue-50 shadow-sm" />
+                <div className="shadow-xs absolute bottom-10 left-0 right-0 top-10 -z-10 w-full -rotate-3 transform rounded-md bg-blue-50" />
               </div>
             </div>
           </div>
@@ -195,7 +195,7 @@ export default function Home() {
                 What can you do with Notabase?
               </h2>
               <div className="grid gap-6 pt-6 md:grid-cols-3 md:pt-8">
-                <div className="rounded-md bg-green-50 p-8 shadow">
+                <div className="rounded-md bg-green-50 p-8 shadow-sm">
                   <h3 className="text-xl font-semibold">
                     Create a digital garden
                   </h3>
@@ -222,7 +222,7 @@ export default function Home() {
                     .
                   </p>
                 </div>
-                <div className="rounded-md bg-purple-50 p-8 shadow">
+                <div className="rounded-md bg-purple-50 p-8 shadow-sm">
                   <h3 className="text-xl font-semibold">
                     Build a personal knowledge base
                   </h3>
@@ -231,7 +231,7 @@ export default function Home() {
                     time, all of it interconnected just like in your brain.
                   </p>
                 </div>
-                <div className="rounded-md bg-green-50 p-8 shadow">
+                <div className="rounded-md bg-green-50 p-8 shadow-sm">
                   <h3 className="text-xl font-semibold">
                     Remember what you read
                   </h3>
@@ -240,7 +240,7 @@ export default function Home() {
                     knowledge, and synthesize everything.
                   </p>
                 </div>
-                <div className="rounded-md bg-purple-50 p-8 shadow">
+                <div className="rounded-md bg-purple-50 p-8 shadow-sm">
                   <h3 className="text-xl font-semibold">
                     Create a daily journal
                   </h3>
@@ -249,7 +249,7 @@ export default function Home() {
                     accomplishments, and reflect on each day.
                   </p>
                 </div>
-                <div className="rounded-md bg-green-50 p-8 shadow">
+                <div className="rounded-md bg-green-50 p-8 shadow-sm">
                   <h3 className="text-xl font-semibold">
                     Manage your projects
                   </h3>
@@ -258,7 +258,7 @@ export default function Home() {
                     marketing copy, and plan for the future.
                   </p>
                 </div>
-                <div className="rounded-md bg-purple-50 p-8 shadow">
+                <div className="rounded-md bg-purple-50 p-8 shadow-sm">
                   <h3 className="text-xl font-semibold">Make a help center</h3>
                   <p className="pt-2">
                     Set up a help center for your product or company in minutes.
@@ -330,7 +330,7 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <div className="container my-8 bg-gradient-to-r from-yellow-50 via-green-50 to-blue-50 shadow-md sm:rounded-md">
+          <div className="bg-linear-to-r container my-8 from-yellow-50 via-green-50 to-blue-50 shadow-md sm:rounded-md">
             <div className="px-8 py-12 md:flex md:items-center md:justify-between md:space-x-6 lg:px-16 lg:py-16">
               <div>
                 <p className="text-2xl font-medium text-primary-900 lg:text-3xl">
@@ -340,7 +340,7 @@ export default function Home() {
                   Start taking better notes today.
                 </p>
               </div>
-              <div className="mt-8 md:mt-0 md:flex-shrink-0">
+              <div className="mt-8 md:mt-0 md:shrink-0">
                 <Link
                   href="/signup"
                   className="btn group inline-flex items-center"

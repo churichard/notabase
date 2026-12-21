@@ -19,8 +19,8 @@ export default function OfflineBanner() {
 
   return isOffline ? (
     <div className="flex w-full items-center justify-center bg-red-300 py-1 text-center font-semibold text-red-900">
-      <IconWifiOff size={18} className="mr-1 flex-shrink-0 text-red-900" /> You
-      are offline and your changes may not be saved.
+      <IconWifiOff size={18} className="mr-1 shrink-0 text-red-900" /> You are
+      offline and your changes may not be saved.
     </div>
   ) : null;
 }

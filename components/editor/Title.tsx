@@ -32,7 +32,7 @@ function Title(props: Props) {
     <>
       <div
         ref={titleRef}
-        className={`title cursor-text border-none p-0 text-3xl font-semibold leading-tight focus:outline-none md:text-4xl ${className}`}
+        className={`title focus:outline-hidden cursor-text border-none p-0 text-3xl font-semibold leading-tight md:text-4xl md:leading-10 ${className}`}
         data-testid="note-title"
         role="textbox"
         data-placeholder="Untitled"

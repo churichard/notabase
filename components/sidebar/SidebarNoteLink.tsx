@@ -47,14 +47,14 @@ const SidebarNoteLink = (
   return (
     <SidebarItem
       ref={forwardedRef}
-      className={`group relative flex items-center justify-between overflow-x-hidden focus:outline-none ${className}`}
+      className={`focus:outline-hidden group relative flex items-center justify-between overflow-x-hidden ${className}`}
       isHighlighted={isHighlighted}
       style={style}
       {...otherProps}
     >
       <div
         role="button"
-        className="flex flex-1 select-none items-center overflow-hidden overflow-ellipsis whitespace-nowrap px-2 py-1"
+        className="flex flex-1 select-none items-center overflow-hidden text-ellipsis whitespace-nowrap px-2 py-1"
         onClick={(e) => {
           e.preventDefault();
           onNoteLinkClick(note.id, e.shiftKey);
@@ -67,7 +67,7 @@ const SidebarNoteLink = (
       >
         {node.hasChildren ? (
           <button
-            className="rounded p-1 hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-600 dark:active:bg-gray-500"
+            className="rounded-sm p-1 hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-600 dark:active:bg-gray-500"
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -75,7 +75,7 @@ const SidebarNoteLink = (
             }}
           >
             <IconCaretRight
-              className={`flex-shrink-0 transform text-gray-500 transition-transform dark:text-gray-100 ${
+              className={`shrink-0 transform text-gray-500 transition-transform dark:text-gray-100 ${
                 !node.collapsed ? 'rotate-90' : ''
               }`}
               size={16}
@@ -84,13 +84,13 @@ const SidebarNoteLink = (
           </button>
         ) : null}
         <IconFile
-          className={`mr-1 flex-shrink-0 text-gray-500 dark:text-gray-100 ${
+          className={`mr-1 shrink-0 text-gray-500 dark:text-gray-100 ${
             !node.hasChildren ? 'ml-6' : ''
           }`}
           size={16}
         />
         <span
-          className="overflow-hidden overflow-ellipsis whitespace-nowrap text-sm"
+          className="overflow-hidden text-ellipsis whitespace-nowrap text-sm"
           data-testid="sidebar-note-link"
           title={note.title}
         >

@@ -137,7 +137,7 @@ export default function Account() {
     <div className="h-full w-full flex-1 overflow-y-auto bg-white p-6 dark:bg-gray-800 dark:text-gray-100">
       <h1 className="mb-4 text-lg font-medium">Account</h1>
 
-      <div className="rounded border border-red-200 bg-red-50 p-4 dark:border-red-700 dark:bg-red-900/30">
+      <div className="rounded-sm border border-red-200 bg-red-50 p-4 dark:border-red-700 dark:bg-red-900/30">
         <h2 className="text-base font-semibold text-red-700 dark:text-red-200">
           Delete account
         </h2>
@@ -167,7 +167,7 @@ export default function Account() {
             </button>
           ) : null}
           <button
-            className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow transition duration-200 hover:bg-red-700 disabled:opacity-50"
+            className="rounded-sm bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition duration-200 hover:bg-red-700 disabled:opacity-50"
             onClick={deleteAccount}
             disabled={isDeleting || requiresCancellation}
           >

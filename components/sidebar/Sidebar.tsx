@@ -132,10 +132,10 @@ const FindOrCreateModalButton = (props: FindOrCreateModalButtonProps) => {
           onClick={onClick}
         >
           <IconSearch
-            className="mr-1 flex-shrink-0 text-gray-800 dark:text-gray-300"
+            className="mr-1 shrink-0 text-gray-800 dark:text-gray-300"
             size={16}
           />
-          <span className="select-none overflow-x-hidden overflow-ellipsis whitespace-nowrap text-sm">
+          <span className="select-none overflow-x-hidden text-ellipsis whitespace-nowrap text-sm">
             Find or Create Note
           </span>
         </button>
@@ -165,10 +165,10 @@ const GraphButton = (props: GraphButtonProps) => {
         <span>
           <Link href="/app/graph" className="flex h-8 items-center px-6 py-1">
             <IconAffiliate
-              className="mr-1 flex-shrink-0 text-gray-800 dark:text-gray-300"
+              className="mr-1 shrink-0 text-gray-800 dark:text-gray-300"
               size={16}
             />
-            <span className="select-none overflow-x-hidden overflow-ellipsis whitespace-nowrap text-sm">
+            <span className="select-none overflow-x-hidden text-ellipsis whitespace-nowrap text-sm">
               Graph View
             </span>
           </Link>

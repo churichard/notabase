@@ -75,9 +75,9 @@ const PricingPlan = (props: Props) => {
             return (
               <li key={index} className="flex items-start">
                 {included ? (
-                  <IconCheck className="flex-shrink-0 text-green-500" />
+                  <IconCheck className="shrink-0 text-green-500" />
                 ) : (
-                  <IconX className="flex-shrink-0 text-red-500" />
+                  <IconX className="shrink-0 text-red-500" />
                 )}
                 <p className="ml-3 leading-6 text-gray-700 dark:text-gray-200">
                   {text}

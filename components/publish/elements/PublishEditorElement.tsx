@@ -73,7 +73,7 @@ export default function PublishEditorElement(props: PublishEditorElementProps) {
     case ElementType.CodeBlock:
       return (
         <code
-          className={`block rounded border border-gray-200 bg-gray-100 p-2 dark:border-gray-700 dark:bg-gray-800 ${className}`}
+          className={`block rounded-sm border border-gray-200 bg-gray-100 p-2 dark:border-gray-700 dark:bg-gray-800 ${className}`}
           {...attributes}
         >
           {children}

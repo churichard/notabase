@@ -37,7 +37,7 @@ const SidebarNoteLinkDropdown = (props: Props) => {
           <>
             <Menu.Button
               ref={containerRef}
-              className={`rounded hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-600 dark:active:bg-gray-500 ${className}`}
+              className={`rounded-sm hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-600 dark:active:bg-gray-500 ${className}`}
             >
               <span className="flex items-center justify-center p-1">
                 <IconDots
@@ -50,7 +50,7 @@ const SidebarNoteLinkDropdown = (props: Props) => {
               <Portal>
                 <Menu.Items
                   ref={setPopperElement}
-                  className="z-20 w-56 overflow-hidden rounded bg-white shadow-popover focus:outline-none dark:bg-gray-800"
+                  className="focus:outline-hidden z-20 w-56 overflow-hidden rounded-sm bg-white shadow-popover dark:bg-gray-800"
                   static
                   style={styles.popper}
                   {...attributes.popper}

@@ -177,7 +177,7 @@ function SidebarNotesTree(props: Props) {
                     hasChildren: false,
                   }
                 }
-                className="!bg-gray-50 shadow-popover dark:!bg-gray-800"
+                className="bg-gray-50! dark:bg-gray-800! shadow-popover"
               />
             ) : null}
           </DragOverlay>
