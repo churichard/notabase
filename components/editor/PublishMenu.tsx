@@ -25,9 +25,7 @@ export default function PublishMenu() {
   const hasPublishingFeature = useFeature(Feature.Publish);
 
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
-  const [popperElement, setPopperElement] = useState<HTMLDivElement | null>(
-    null
-  );
+  const [popperElement, setPopperElement] = useState<HTMLElement | null>(null);
   const { styles, attributes } = usePopper(
     menuButtonRef.current,
     popperElement,

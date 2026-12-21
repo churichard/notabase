@@ -18,9 +18,7 @@ const SidebarNoteLinkDropdown = (props: Props) => {
   const { note, className } = props;
 
   const containerRef = useRef<HTMLButtonElement | null>(null);
-  const [popperElement, setPopperElement] = useState<HTMLDivElement | null>(
-    null
-  );
+  const [popperElement, setPopperElement] = useState<HTMLElement | null>(null);
   const { styles, attributes } = usePopper(
     containerRef.current,
     popperElement,

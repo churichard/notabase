@@ -35,9 +35,7 @@ export default function NoteHeaderOptionsMenu(props: Props) {
   const onImport = useImport();
 
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
-  const [popperElement, setPopperElement] = useState<HTMLDivElement | null>(
-    null
-  );
+  const [popperElement, setPopperElement] = useState<HTMLElement | null>(null);
   const { styles, attributes } = usePopper(
     menuButtonRef.current,
     popperElement,

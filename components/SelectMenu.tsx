@@ -43,9 +43,9 @@ export default function SelectMenu<V>(props: Props<V>) {
                 <Listbox.Option
                   key={item.id}
                   value={item.value}
-                  className={({ active }) =>
+                  className={({ focus }) =>
                     `relative cursor-default select-none py-2 pl-10 pr-4 ${
-                      active
+                      focus
                         ? 'bg-primary-100 text-primary-500'
                         : 'text-gray-900'
                     }`
