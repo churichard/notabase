@@ -107,7 +107,7 @@ export const getEditor = (scope: Scope) => scope.getByTestId('note-editor');
  * so this targets its class name.
  */
 export const getToastByContent = (page: Page, content: string) =>
-  page.locator('.Toastify__toast-body').filter({ hasText: content });
+  page.locator('.Toastify__toast').filter({ hasText: content });
 
 /** A note in the sidebar, by its exact title. */
 export const getSidebarNoteLink = (page: Page, noteTitle: string) =>
