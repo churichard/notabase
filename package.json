@@ -104,6 +104,7 @@
     "@types/uuid": "^9.0.0",
     "cypress": "^15.18.1",
     "dotenv": "^16.0.3",
+    "eslint": "^10.17.0",
     "eslint-plugin-cypress": "^7.3.0",
     "eslint-plugin-jest-dom": "^5.12.4",
     "eslint-plugin-testing-library": "^7.16.3",
