@@ -102,7 +102,9 @@ export const toggleElement = (
   } else {
     newProperties = { type: format };
   }
-  Transforms.setNodes(editor, newProperties, { at: getCurrentLocation() });
+  Transforms.setNodes<Element>(editor, newProperties, {
+    at: getCurrentLocation(),
+  });
 
   if (!isActive && isListType(format)) {
     const block: ListElement = {
