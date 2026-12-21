@@ -24,8 +24,8 @@ major_version = 15
 
 # The migrations only cover changes made after the base schema existed, so they can't build a
 # database from scratch. Local databases are built from scripts/schema.sql (the full schema)
-# instead, and scripts/seed.sql adds the test user. `supabase db push` also skips migrations while
-# this is off: run it with SUPABASE_DB_MIGRATIONS_ENABLED=true to push them.
+# instead, and scripts/seed.sql adds the test user. Production turns migrations back on below, so
+# `supabase db push` to it still applies them.
 [db.migrations]
 enabled = false
 
@@ -88,3 +88,10 @@ secret = ""
 # Overrides the default auth provider URL. Used to support self-hosted gitlab, single-tenant Azure,
 # or any other third-party OIDC providers.
 url = ""
+
+# Settings for the production project. These override the ones above when the CLI targets it.
+[remotes.production]
+project_id = "yxdflovhxczefsbytlla"
+
+[remotes.production.db.migrations]
+enabled = true
