@@ -64,17 +64,19 @@ The end-to-end tests use [Playwright](https://playwright.dev).
 
 First-time setup:
 
-1. Install Docker and Docker Compose.
-2. Run `npx supabase init` to initialize your Supabase project.
-3. Copy `.env.test.example` into `.env.test` and fill in the environment variables.
-4. Run `npx playwright install chromium` to download the browser the tests use.
+1. Install Docker and the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) (v2.121 or later).
+2. Run `npx playwright install chromium` to download the browser the tests use.
 
 To run tests:
 
 1. Start Docker.
-2. Run `npx supabase start`.
-3. Run `NODE_ENV=test npm run dev`. If nothing is running on port 3000, Playwright runs `npm start` instead, which needs a production build from `npm run build`.
-4. Run `npm run e2e` to run the tests in the CLI, or `npm run e2e:ui` to open them in Playwright's UI.
+2. Run `supabase start`. Each checkout (directory and git branch) gets its own local Supabase with its own ports, so worktrees don't share a database.
+3. Write the local URLs and keys to `.env.test`:
+   ```bash
+   supabase status --env --output-format text --override-name API_URL=NEXT_PUBLIC_SUPABASE_URL,ANON_KEY=NEXT_PUBLIC_SUPABASE_KEY,SERVICE_ROLE_KEY=SUPABASE_SERVICE_KEY,DB_URL=SEED_DB_URL > .env.test
+   ```
+4. Run `NODE_ENV=test npm run dev`. If nothing is running on port 3000, Playwright runs `npm start` instead, which needs a production build from `npm run build`.
+5. Run `npm run e2e` to run the tests in the CLI, or `npm run e2e:ui` to open them in Playwright's UI.
 
 ## License
 

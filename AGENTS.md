@@ -14,7 +14,7 @@ Notabase is a note-taking app built with Next.js (pages router), Supabase (auth,
   - `npm run format:check`: oxfmt. `npm run format` fixes formatting.
   - `npm test`: Jest. Run one file with `npx jest path/to/file.test.ts`.
 - `npm run build` needs Supabase env vars. Without `.env.local`, pass placeholders: `NEXT_PUBLIC_SUPABASE_URL=https://placeholder.supabase.co NEXT_PUBLIC_SUPABASE_KEY=x SUPABASE_SERVICE_KEY=x npm run build`.
-- Cypress tests need a local Supabase in Docker. See the README.
+- End-to-end tests (Playwright) need a local Supabase in Docker. Each checkout gets its own, with its own ports. See the README.
 
 ## Conventions
 
@@ -22,7 +22,7 @@ Notabase is a note-taking app built with Next.js (pages router), Supabase (auth,
 - Unit tests live in `__tests__/`, mirroring the source path. Shared mocks are in `__mocks__/`.
 - In API routes, get the user from `getAuthenticatedUser` in `lib/server/getAuthenticatedUser.ts`, never from the request body.
 - `next.config.js` sets `trailingSlash: true`, so API URLs end in `/`.
-- When the database schema changes, add a migration in `supabase/migrations/` and update `scripts/schema.sql` (the full schema for self-hosting) and `types/supabase.ts` (maintained by hand).
+- When the database schema changes, add a migration in `supabase/migrations/` and update `scripts/schema.sql` (the full schema for self-hosting) and `types/supabase.ts` (maintained by hand). Local Supabase builds its database from `scripts/schema.sql` and skips migrations; `[remotes.production]` in `supabase/config.toml` keeps them on for `supabase db push` to production.
 
 ## Public repository
 

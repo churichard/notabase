@@ -2,9 +2,12 @@
 # directory name when running `supabase init`.
 project_id = "notabase"
 
+# Run each checkout (directory and git branch) as its own local project with its own ports and
+# data, so worktrees don't share a database. `supabase status --env` prints the URLs and keys.
+[experimental.stack]
+enabled = true
+
 [api]
-# Port to use for the API URL.
-port = 54321
 # Schemas to expose in your API. Tables, views and stored procedures in this schema will get API
 # endpoints. public and storage are always included.
 schemas = []
@@ -15,24 +18,25 @@ extra_search_path = ["extensions"]
 max_rows = 1000
 
 [db]
-# Port to use for the local database URL.
-port = 54322
 # The database major version to use. This has to be the same as your remote database's. Run `SHOW
 # server_version;` on the remote database to check.
 major_version = 15
 
-[studio]
-# Port to use for Supabase Studio.
-port = 54323
+# The migrations only cover changes made after the base schema existed, so they can't build a
+# database from scratch. Local databases are built from scripts/schema.sql (the full schema)
+# instead, and scripts/seed.sql adds the test user. Production turns migrations back on below, so
+# `supabase db push` to it still applies them.
+[db.migrations]
+enabled = false
+
+[db.seed]
+enabled = true
+sql_paths = ["../scripts/schema.sql", "../scripts/seed.sql"]
 
 # Email testing server. Emails sent with the local dev setup are not actually sent - rather, they
 # are monitored, and you can view the emails that would have been sent from the web interface.
 [local_smtp]
 enabled = true
-# Port to use for the email testing server web interface.
-port = 54324
-smtp_port = 54325
-pop3_port = 54326
 
 [storage]
 # The maximum file size allowed (e.g. "5MB", "500KB").
@@ -84,3 +88,10 @@ secret = ""
 # Overrides the default auth provider URL. Used to support self-hosted gitlab, single-tenant Azure,
 # or any other third-party OIDC providers.
 url = ""
+
+# Settings for the production project. These override the ones above when the CLI targets it.
+[remotes.production]
+project_id = "yxdflovhxczefsbytlla"
+
+[remotes.production.db.migrations]
+enabled = true
