@@ -25,7 +25,7 @@
     "format:check": "oxfmt --check",
     "format": "oxfmt",
     "db:seed": "node ./scripts/seed.js",
-    "analyze": "env ANALYZE=true next build",
+    "analyze": "env ANALYZE=true next build --webpack",
     "prepare": "husky install"
   },
   "dependencies": {
@@ -54,7 +54,7 @@
     "localforage": "^1.10.0",
     "micro": "^10.0.1",
     "micro-cors": "^0.1.1",
-    "next": "^15.5.31",
+    "next": "^16.5.3",
     "nprogress": "^0.2.0",
     "postcss": "^8.5.35",
     "posthog-js": "^1.467.3",
@@ -80,7 +80,7 @@
     "zustand": "^4.5.7"
   },
   "devDependencies": {
-    "@next/bundle-analyzer": "^15.5.31",
+    "@next/bundle-analyzer": "^16.5.3",
     "@playwright/test": "^1.66.1",
     "@posthog/nextjs-config": "^2.0.1",
     "@serwist/cli": "^9.6.0",

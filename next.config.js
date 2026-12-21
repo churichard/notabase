@@ -14,8 +14,6 @@ const config = (phase) => {
    */
   let config = withBundleAnalyzer({
     experimental: { esmExternals: true },
-    // Linting runs through oxlint (`npm run lint`), not next build
-    eslint: { ignoreDuringBuilds: true },
     trailingSlash: true,
     i18n: {
       locales: ['en-US'],
