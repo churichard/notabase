@@ -34,7 +34,7 @@
     "@headlessui/react": "^1.7.17",
     "@popperjs/core": "^2.11.6",
     "@react-spring/web": "^9.6.1",
-    "@supabase/supabase-js": "^2.110.2",
+    "@supabase/supabase-js": "^2.121.0",
     "@tabler/icons": "^1.119.0",
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/typography": "^0.5.20",
@@ -53,11 +53,11 @@
     "localforage": "^1.10.0",
     "micro": "^10.0.1",
     "micro-cors": "^0.1.1",
-    "next": "^15.5.20",
+    "next": "^15.5.31",
     "next-pwa": "5.6.0",
     "nprogress": "^0.2.0",
-    "postcss": "^8.5.17",
-    "posthog-js": "^1.399.2",
+    "postcss": "^8.5.35",
+    "posthog-js": "^1.467.3",
     "posthog-node": "^6.13.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -69,10 +69,10 @@
     "remark-gfm": "^3.0.1",
     "remark-parse": "^10.0.1",
     "remark-wiki-link": "^1.0.4",
-    "slate": "^0.101.1",
+    "slate": "^0.101.5",
     "slate-history": "^0.100.0",
     "slate-hyperscript": "^0.100.0",
-    "slate-react": "^0.101.1",
+    "slate-react": "^0.101.6",
     "stripe": "^23.4.0",
     "tailwindcss": "^3.4.19",
     "unified": "^10.1.2",
@@ -80,7 +80,7 @@
     "zustand": "^4.5.7"
   },
   "devDependencies": {
-    "@next/bundle-analyzer": "^15.5.20",
+    "@next/bundle-analyzer": "^15.5.31",
     "@playwright/test": "^1.66.1",
     "@posthog/nextjs-config": "^2.0.1",
     "@testing-library/dom": "^9.3.3",
@@ -120,5 +120,16 @@
       "oxfmt"
     ],
     "!(*.{tsx,ts,jsx,js})": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "$postcss"
+    },
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.6"
+    },
+    "rollup-plugin-terser": {
+      "serialize-javascript": "^7.1.5"
+    }
   }
 }
