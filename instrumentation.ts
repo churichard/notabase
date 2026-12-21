@@ -12,13 +12,23 @@ export function register() {
       // string, so keep outgoing request URLs to that host out of breadcrumbs.
       beforeBreadcrumb(breadcrumb) {
         const url = breadcrumb.data?.url;
-        if (typeof url === 'string' && url.includes('emailoctopus.com')) {
-          return null;
-        }
-        return breadcrumb;
+        return typeof url === 'string' && isEmailOctopusUrl(url)
+          ? null
+          : breadcrumb;
       },
     });
   }
 }
 
 export const onRequestError = Sentry.captureRequestError;
+
+const isEmailOctopusUrl = (url: string) => {
+  try {
+    const { hostname } = new URL(url);
+    return (
+      hostname === 'emailoctopus.com' || hostname.endsWith('.emailoctopus.com')
+    );
+  } catch {
+    return false;
+  }
+};
