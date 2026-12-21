@@ -59,6 +59,14 @@ double_confirm_changes = false
 # If enabled, users need to confirm their email address before signing in.
 enable_confirmations = true
 
+# Reset emails link straight to the app with a token hash, which the page only
+# verifies when the new password is submitted, so email security scanners that
+# open links first don't use up the token. Keep in sync with the Reset Password
+# template in the Supabase dashboard.
+[auth.email.template.recovery]
+subject = "Reset your password"
+content_path = "./supabase/templates/recovery.html"
+
 # Use an external OAuth provider. The full list of providers are: `apple`, `azure`, `bitbucket`,
 # `discord`, `facebook`, `github`, `gitlab`, `google`, `twitch`, `twitter`, `slack`, `spotify`.
 [auth.external.apple]
