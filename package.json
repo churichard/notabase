@@ -48,7 +48,7 @@
     "d3-selection": "^3.0.0",
     "d3-zoom": "^3.0.0",
     "file-saver": "^2.0.5",
-    "fuse.js": "^6.6.2",
+    "fuse.js": "^7.5.0",
     "immer": "^11.2.15",
     "is-hotkey": "^0.2.0",
     "jszip": "^3.10.1",
