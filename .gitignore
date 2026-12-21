@@ -47,9 +47,11 @@ public/workbox-*.js.map
 # Supabase
 .supabase
 
-# Cypress
-cypress/screenshots/
-cypress/videos/
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
 
 # Typescript
 tsconfig.tsbuildinfo

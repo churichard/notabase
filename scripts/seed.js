@@ -4,8 +4,11 @@ const path = require('path');
 const { Client } = require('pg');
 
 const seed = async () => {
+  // Set SEED_DB_URL to seed a local Supabase database on a non-default port.
+  // This wipes the database, so it only reads this seed-specific variable.
   const client = new Client(
-    'postgres://postgres:postgres@localhost:54322/postgres'
+    process.env.SEED_DB_URL ??
+      'postgres://postgres:postgres@localhost:54322/postgres'
   );
 
   await client.connect();

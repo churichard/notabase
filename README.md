@@ -58,20 +58,23 @@ Notabase is currently focused on the hosted experience, but it is possible for y
 
 You can run unit tests by running `npm run test`.
 
-### Cypress tests
+### End-to-end tests
+
+The end-to-end tests use [Playwright](https://playwright.dev).
 
 First-time setup:
 
 1. Install Docker and Docker Compose.
 2. Run `npx supabase init` to initialize your Supabase project.
 3. Copy `.env.test.example` into `.env.test` and fill in the environment variables.
+4. Run `npx playwright install chromium` to download the browser the tests use.
 
 To run tests:
 
 1. Start Docker.
 2. Run `npx supabase start`.
-3. Run `NODE_ENV=test npm run dev`.
-4. Run `npm run cy:open` to run Cypress tests in a GUI, or `npm run cy:run` to run them in the CLI.
+3. Run `NODE_ENV=test npm run dev`. If nothing is running on port 3000, Playwright runs `npm start` instead, which needs a production build from `npm run build`.
+4. Run `npm run e2e` to run the tests in the CLI, or `npm run e2e:ui` to open them in Playwright's UI.
 
 ## License
 
