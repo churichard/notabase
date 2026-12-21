@@ -116,7 +116,7 @@
     "serwist": "^9.6.0",
     "slate-hyperscript": "^0.138.3",
     "supabase": "3.7.0",
-    "typescript": "^5.9.3"
+    "typescript": "^7.1.2"
   },
   "lint-staged": {
     "*.{tsx,ts,jsx,js}": [
