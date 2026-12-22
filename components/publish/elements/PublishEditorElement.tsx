@@ -16,6 +16,12 @@ export type PublishEditorElementProps = {
 export default function PublishEditorElement(props: PublishEditorElementProps) {
   const { className = '', attributes, children, element } = props;
 
+  // Block references are no longer supported, but an old client can still save
+  // one. Its text may come from a private note, so don't show it.
+  if ((element.type as string) === 'block-reference') {
+    return <div {...attributes} />;
+  }
+
   switch (element.type) {
     case ElementType.HeadingOne:
       return (
