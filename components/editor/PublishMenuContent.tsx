@@ -4,9 +4,10 @@ import {
   IconArrowUpCircle,
   IconCircleCheck,
 } from '@tabler/icons-react';
+import publishNestedNotes from 'lib/api/publishNestedNotes';
 import updateNote from 'lib/api/updateNote';
 import { Visibility } from 'types/supabase';
-import { NoteTreeItem, store, useStore } from 'lib/store';
+import { useStore } from 'lib/store';
 import { useAuth } from 'utils/useAuth';
 import Tooltip from 'components/Tooltip';
 import supabase from 'lib/supabase';
@@ -29,12 +30,7 @@ export default function PublishMenuContent(props: Props) {
   const onPublishClick = useCallback(async () => {
     if (hasPublishingFeature) {
       if (isNestedNotesInputChecked) {
-        const noteTreeItem = store
-          .getState()
-          .noteTree.find((note) => note.id === noteId);
-        if (noteTreeItem) {
-          await publishNestedNotes(noteTreeItem);
-        }
+        await publishNestedNotes(noteId);
       } else {
         await updateNote({ id: noteId, visibility: Visibility.Public });
       }
@@ -180,31 +176,3 @@ export default function PublishMenuContent(props: Props) {
     );
   }
 }
-
-const publishNestedNotes = async (
-  noteTreeItem: NoteTreeItem
-): Promise<void> => {
-  await Promise.all(publishNestedNotesImpl(noteTreeItem, []));
-};
-
-const publishNestedNotesImpl = (
-  noteTreeItem: NoteTreeItem,
-  promises: Promise<unknown>[]
-): Promise<unknown>[] => {
-  const promise = updateNote({
-    id: noteTreeItem.id,
-    visibility: Visibility.Public,
-  });
-
-  const newPromises = [...promises, promise];
-
-  if (noteTreeItem.children.length === 0) {
-    return newPromises;
-  }
-
-  for (const child of noteTreeItem.children) {
-    newPromises.push(...publishNestedNotesImpl(child, promises));
-  }
-
-  return newPromises;
-};

@@ -3,6 +3,7 @@ import { RenderElementProps } from 'slate-react';
 import classNames from 'classnames';
 import { ExternalLink } from 'types/slate';
 import Tooltip from 'components/Tooltip';
+import useIsPublish from 'utils/useIsPublish';
 
 type ExternalLinkElementProps = {
   element: ExternalLink;
@@ -13,6 +14,7 @@ type ExternalLinkElementProps = {
 
 export default function ExternalLinkElement(props: ExternalLinkElementProps) {
   const { element, children, attributes, className } = props;
+  const isPublish = useIsPublish();
   const linkClassName = classNames('link hover:underline', className);
   return (
     <Tooltip
@@ -22,6 +24,7 @@ export default function ExternalLinkElement(props: ExternalLinkElementProps) {
       <a
         className={linkClassName}
         href={element.url}
+        rel={isPublish ? 'nofollow ugc noopener noreferrer' : undefined}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
