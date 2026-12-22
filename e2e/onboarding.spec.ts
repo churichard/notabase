@@ -33,26 +33,6 @@ async function createUser() {
   return { admin, ...(await signIn(user_new.email, user_new.password)) };
 }
 
-/**
- * Creates a user the way they'll be once the database trigger is gone: with no
- * notes, and not yet onboarded.
- */
-async function createUserWithoutNotes() {
-  const session = await createUser();
-  const { admin, user } = session;
-  const { error: notesError } = await admin
-    .from('notes')
-    .delete()
-    .eq('user_id', user.id);
-  expect(notesError).toBeNull();
-  const { error: userError } = await admin
-    .from('users')
-    .update({ onboarded_at: null })
-    .eq('id', user.id);
-  expect(userError).toBeNull();
-  return session;
-}
-
 type Session = Awaited<ReturnType<typeof createUser>>;
 
 const getTitles = async ({ admin, user }: Session) => {
@@ -88,7 +68,7 @@ test.describe('onboarding', () => {
   test('gives a new user starter notes that link to each other', async ({
     page,
   }) => {
-    const session = await createUserWithoutNotes();
+    const session = await createUser();
     await loadSession(page, session.storage);
 
     await page.goto('/app');
@@ -118,23 +98,10 @@ test.describe('onboarding', () => {
     expect(await getOnboardedAt(session)).not.toBeNull();
   });
 
-  test('gives a user who has just signed up one set of notes', async ({
-    page,
-  }) => {
-    const session = await createUser();
-    await loadSession(page, session.storage);
-
-    await page.goto('/app');
-
-    await expect(getNoteTitle(page, 'Getting Started')).toBeVisible();
-    expect(await getTitles(session)).toEqual(STARTER_TITLES);
-    expect(await getOnboardedAt(session)).not.toBeNull();
-  });
-
   test('leaves the app empty for a user who deleted every note', async ({
     page,
   }) => {
-    const session = await createUserWithoutNotes();
+    const session = await createUser();
     await loadSession(page, session.storage);
     await page.goto('/app');
     await expect(getNoteTitle(page, 'Getting Started')).toBeVisible();
@@ -153,7 +120,7 @@ test.describe('onboarding', () => {
   });
 
   test('creates one set of notes when requests overlap', async ({ page }) => {
-    const session = await createUserWithoutNotes();
+    const session = await createUser();
 
     const responses = await Promise.all(
       Array.from({ length: 5 }, () => requestOnboarding(page, session))
@@ -168,7 +135,7 @@ test.describe('onboarding', () => {
   test('does not add starter notes for a user who already has notes', async ({
     page,
   }) => {
-    const session = await createUserWithoutNotes();
+    const session = await createUser();
     const { error } = await session.supabase
       .from('notes')
       .insert({ user_id: session.user.id, title: 'My note' });

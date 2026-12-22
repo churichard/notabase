@@ -77,9 +77,8 @@ CREATE TABLE public.users (
   id uuid NOT NULL,
   subscription_id uuid NULL,
   note_tree jsonb NULL,
-  -- The app creates starter notes for users without a value. New users get one
-  -- by default because on_public_user_created already creates the notes.
-  onboarded_at timestamptz NULL DEFAULT now(),
+  -- The app creates starter notes for users without a value
+  onboarded_at timestamptz NULL,
   CONSTRAINT users_pkey PRIMARY KEY (id)
 );
 
@@ -220,34 +219,6 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
-
-
--- create onboarding notes trigger
-
-CREATE OR REPLACE FUNCTION create_onboarding_notes()
-  RETURNS trigger 
-  language plpgsql 
-  security definer 
-  set search_path = public
-  as $$
-    declare
-      getting_started_id uuid := extensions.uuid_generate_v4();
-      linked_note_id uuid := extensions.uuid_generate_v4();
-      stack_note_id uuid := extensions.uuid_generate_v4();
-    begin
-      insert into public.notes (id, user_id, title, content)
-      values
-        (getting_started_id, new.id, 'Getting Started', ('[{"type":"paragraph","children":[{"text":"👋 Welcome to Notabase! Here are some basics to help you get started."}]},{"type":"heading-one","children":[{"text":"Bidirectional linking"}]},{"type":"paragraph","children":[{"text":"Bidirectional linking is a fundamental idea in Notabase. You can link to other notes, and each note displays the notes that link to it (its \"backlinks\"). This lets you navigate through your notes in an associative way and helps you build connections between similar ideas."}]},{"type":"paragraph","children":[{"text":"Link to another note by using the hovering menu, pressing "},{"code":true,"text":"cmd/ctrl"},{"text":" + "},{"code":true,"text":"k"},{"text":", or enclosing its title in double brackets."}]},{"type":"paragraph","children":[{"text":"Try clicking on this link: "},{"type":"note-link","noteId":"' || linked_note_id || '","children":[{"text":"Linked Note"}],"noteTitle":"Linked Note"},{"text":"!"}]},{"type":"heading-one","children":[{"text":"Formatting text"}]},{"type":"paragraph","children":[{"text":"Notabase has a "},{"bold":true,"text":"powerful"},{"text":" editor that displays rich text in real-time. Here are just a few of the ways you can format text:"}]},{"type":"bulleted-list","children":[{"type":"list-item","children":[{"text":"Highlight text and use the hovering menu to "},{"bold":true,"text":"style"},{"text":" "},{"text":"your","italic":true},{"text":" "},{"text":"writing","underline":true}]},{"type":"list-item","children":[{"text":"Type markdown shortcuts, which get converted automatically to rich text as you type"}]},{"type":"list-item","children":[{"text":"Use keyboard shortcuts, like "},{"code":true,"text":"cmd/ctrl"},{"text":" + "},{"code":true,"text":"b"},{"text":" for "},{"bold":true,"text":"bold"},{"text":", "},{"code":true,"text":"cmd/ctrl"},{"text":" + "},{"code":true,"text":"i"},{"text":" for "},{"text":"italics","italic":true},{"text":", etc."}]}]},{"type":"heading-one","children":[{"text":"Creating or finding notes"}]},{"type":"paragraph","children":[{"text":"You can create new notes or find existing notes by clicking on \"Find or create note\" in the sidebar or by pressing "},{"code":true,"text":"cmd/ctrl"},{"text":" + "},{"code":true,"text":"p"},{"text":". Just type in the title of the note you want to create or find."}]}]')::jsonb),
-        (linked_note_id, new.id, 'Linked Note', ('[{"type":"paragraph","children":[{"text":"Clicking on a linked note will \""},{"type":"note-link","noteId":"' || stack_note_id || '","children":[{"text":"Page Stacking"}],"noteTitle":"Page Stacking","customText":"stack"},{"text":"\" the note to the side. This lets you easily reference multiple notes at once."}]},{"type":"paragraph","children":[{"text":"You can see what notes link to this note by looking at the \"Linked References\" below."}]}]')::jsonb),
-        (stack_note_id, new.id, 'Page Stacking', ('[{"type":"paragraph","children":[{"text":"One of Notabase''s unique features is its ability to \"stack\" notes next to each other. It lets you have read/edit multiple notes at once and reference them all on screen at the same time."}]},{"type":"paragraph","children":[{"text":"Try creating your own notes and linking them together! If you need help, click on \"Notabase\" in the sidebar. From there, you can visit our Help Center."}]}]')::jsonb);
-      return new;
-    end;
-  $$;
-
-drop trigger if exists on_public_user_created on public.users;
-create trigger on_public_user_created
-  after insert on public.users
-  for each row execute function create_onboarding_notes();
 
 
 -- backlink data
