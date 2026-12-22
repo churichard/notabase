@@ -62,8 +62,6 @@
     "react-dom": "^19.3.1",
     "react-highlight-words": "^1.0.0",
     "react-toastify": "^11.2.0",
-    "react-virtualized": "^10.0.2",
-    "react-virtualized-auto-sizer": "^2.0.4",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "remark-wiki-link": "^2.0.1",
