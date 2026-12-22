@@ -26,7 +26,6 @@ export type BacklinkMatch = {
 export enum BacklinkType {
   Linked = 'linked',
   Unlinked = 'unlinked',
-  Block = 'block',
 }
 
 export type Backlink = {

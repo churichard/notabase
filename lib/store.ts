@@ -8,7 +8,6 @@ import type { Note } from 'types/supabase';
 import { BillingFrequency, PlanId } from 'constants/pricing';
 import { caseInsensitiveStringEqual } from 'utils/string';
 import { capturePostHogEvent } from 'utils/posthog';
-import { Backlink } from 'editor/backlinks/useBacklinks';
 import createUserSettingsSlice, {
   UserSettings,
 } from './createUserSettingsSlice';
@@ -129,8 +128,6 @@ export type Store = {
   isUpgradeModalOpen: boolean;
   setIsUpgradeModalOpen: Setter<boolean>;
   openUpgradeModal: (source: UpgradeSource) => void;
-  blockIdToBacklinksMap: Record<string, Backlink[] | undefined>;
-  setBlockIdToBacklinksMap: Setter<Record<string, Backlink[] | undefined>>;
   sidebarTab: SidebarTab;
   setSidebarTab: Setter<SidebarTab>;
   sidebarSearchQuery: string;
@@ -295,11 +292,6 @@ export const store = createStore<Store>()(
           state.isUpgradeModalOpen = true;
         });
       },
-      /**
-       * Cache of block id to backlinks
-       */
-      blockIdToBacklinksMap: {},
-      setBlockIdToBacklinksMap: createSetter(set, 'blockIdToBacklinksMap'),
       sidebarTab: SidebarTab.Notes,
       setSidebarTab: createSetter(set, 'sidebarTab'),
       sidebarSearchQuery: '',

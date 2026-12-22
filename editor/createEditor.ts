@@ -9,7 +9,6 @@ import withCustomDeleteBackward from 'editor/plugins/withCustomDeleteBackward';
 import withImages from 'editor/plugins/withImages';
 import withVoidElements from 'editor/plugins/withVoidElements';
 import withNodeId from 'editor/plugins/withNodeId';
-import withBlockReferences from 'editor/plugins/withBlockReferences';
 import withTags from 'editor/plugins/withTags';
 import withHtml from 'editor/plugins/withHtml';
 
@@ -20,13 +19,9 @@ const createNotabaseEditor = () =>
         withHtml(
           withBlockBreakout(
             withVoidElements(
-              withBlockReferences(
-                withImages(
-                  withTags(
-                    withLinks(
-                      withNodeId(withHistory(withReact(createEditor())))
-                    )
-                  )
+              withImages(
+                withTags(
+                  withLinks(withNodeId(withHistory(withReact(createEditor()))))
                 )
               )
             )

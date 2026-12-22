@@ -2,13 +2,13 @@ import { useCallback, useMemo } from 'react';
 import { Editor, Transforms } from 'slate';
 import { ReactEditor, useSlateStatic } from 'slate-react';
 import { IconDotsVertical, IconPlus } from '@tabler/icons-react';
-import { ReferenceableBlockElement, ElementType } from 'types/slate';
+import { ContentBlock, ElementType } from 'types/slate';
 import Dropdown, { DropdownItem } from 'components/Dropdown';
 import { createNodeId } from 'editor/plugins/withNodeId';
 import ChangeBlockOptions from './ChangeBlockOptions';
 
 type BlockMenuDropdownProps = {
-  element: ReferenceableBlockElement;
+  element: ContentBlock;
   className?: string;
 };
 

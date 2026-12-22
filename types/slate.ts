@@ -20,7 +20,6 @@ export enum ElementType {
   CodeBlock = 'code-block',
   ThematicBreak = 'thematic-break',
   Image = 'image',
-  BlockReference = 'block-reference',
 }
 
 export enum Mark {
@@ -130,14 +129,7 @@ export type Image = {
   children: Descendant[];
 };
 
-export type BlockReference = {
-  id: string;
-  type: ElementType.BlockReference;
-  blockId: string;
-  children: Descendant[];
-};
-
-export type ReferenceableBlockElement =
+export type ContentBlock =
   | ParagraphElement
   | HeadingOneElement
   | HeadingTwoElement
@@ -147,17 +139,13 @@ export type ReferenceableBlockElement =
   | Blockquote
   | CodeBlock
   | ThematicBreak
-  | Image
-  | BlockReference;
+  | Image;
 
 export type InlineElement = ExternalLink | NoteLink | Tag;
 
 export type ListElement = BulletedList | NumberedList;
 
-export type NotabaseElement =
-  | ReferenceableBlockElement
-  | ListElement
-  | InlineElement;
+export type NotabaseElement = ContentBlock | ListElement | InlineElement;
 
 export type FormattedText = { text: string } & Partial<Record<Mark, boolean>>;
 

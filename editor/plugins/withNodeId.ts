@@ -71,7 +71,7 @@ const isDuplicateId = (nodeId: string): boolean => {
 };
 
 // oxlint-disable-next-line typescript/no-explicit-any
-export const isPartialElement = (node: any): node is Partial<Element> => {
+const isPartialElement = (node: any): node is Partial<Element> => {
   return node.type !== undefined;
 };
 

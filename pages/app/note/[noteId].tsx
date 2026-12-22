@@ -6,7 +6,6 @@ import Note from 'components/Note';
 import { useStore } from 'lib/store';
 import usePrevious from 'utils/usePrevious';
 import { queryParamToArray } from 'utils/url';
-import useBlockBacklinks from 'editor/backlinks/useBlockBacklinks';
 import getHighlightedPath from 'utils/getHighlightedPath';
 import NotePermissionError from 'components/NotePermissionError';
 
@@ -26,8 +25,6 @@ export default function NotePage() {
     }
     return state.notes[noteId].title;
   });
-
-  useBlockBacklinks();
 
   const [highlightedPath, setHighlightedPath] = useState<{
     index: number;
