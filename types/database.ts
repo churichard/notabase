@@ -119,17 +119,20 @@ export type Database = {
         Row: {
           id: string;
           note_tree: Json | null;
+          onboarded_at: string | null;
           subscription_id: string | null;
         };
         ComputedFields: never;
         Insert: {
           id: string;
           note_tree?: Json | null;
+          onboarded_at?: string | null;
           subscription_id?: string | null;
         };
         Update: {
           id?: string;
           note_tree?: Json | null;
+          onboarded_at?: string | null;
           subscription_id?: string | null;
         };
         Relationships: [
