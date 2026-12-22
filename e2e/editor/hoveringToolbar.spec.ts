@@ -39,6 +39,42 @@ test.describe('hovering toolbar', () => {
     await expect(page.getByLabel('Bold', { exact: true })).toHaveCount(0);
   });
 
+  // Safari on iOS doesn't send pointerup when a selection handle is dragged, or
+  // when something next to a handle is tapped
+  test('toolbar stays after a selection handle is dragged', async ({
+    page,
+  }) => {
+    const editor = await typeAndSelectText(page);
+    const bold = page.getByLabel('Bold', { exact: true });
+    await expect(bold).toBeVisible();
+
+    await editor.dispatchEvent('pointerdown', { pointerType: 'touch' });
+    await setSelection(editor, 'This is a');
+
+    await expect(bold).toBeVisible();
+  });
+
+  test('can format text with a tap next to a selection handle', async ({
+    page,
+  }) => {
+    const editor = await typeAndSelectText(page);
+    const bold = page.getByLabel('Bold', { exact: true });
+
+    await bold.dispatchEvent('pointerdown', { pointerType: 'touch' });
+    // The editor loses the focus and the selection unless this is prevented
+    const isMouseDownPrevented = await bold.evaluate(
+      (button) =>
+        !button.dispatchEvent(
+          new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+        )
+    );
+    expect(isMouseDownPrevented).toBe(true);
+    await bold.dispatchEvent('mouseup');
+    await bold.dispatchEvent('click');
+
+    await expect(editor.locator('b')).toHaveText('This is');
+  });
+
   const formats = [
     { name: 'bold', label: 'Bold', tag: 'b' },
     { name: 'italics', label: 'Italic', tag: 'em' },

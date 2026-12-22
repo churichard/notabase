@@ -38,13 +38,10 @@ const ToolbarButton = (props: ToolbarButtonProps) => {
       <span
         role="button"
         className={buttonClassName}
-        onPointerDown={(event) => event.preventDefault()}
-        onPointerUp={(event) => {
-          if (event.button === 0) {
-            event.preventDefault();
-            onClick();
-          }
-        }}
+        // Keep the focus and selection in the editor
+        onMouseDown={(event) => event.preventDefault()}
+        // Safari doesn't send pointerup for taps next to a selection handle
+        onClick={onClick}
         {...otherProps}
       >
         <Icon size={18} />
