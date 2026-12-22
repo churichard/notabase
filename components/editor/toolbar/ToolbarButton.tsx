@@ -34,7 +34,7 @@ const ToolbarButton = (props: ToolbarButtonProps) => {
   );
 
   return (
-    <Tooltip content={tooltip} placement="top" disabled={!tooltip}>
+    <Tooltip content={tooltip} disabled={!tooltip}>
       <span
         role="button"
         className={buttonClassName}

@@ -59,7 +59,7 @@ export default function BlockMenuDropdown(props: BlockMenuDropdownProps) {
       side="left"
       gap={6}
       tooltipContent={<span className="text-xs">Click to open menu</span>}
-      tooltipPlacement="bottom"
+      tooltipSide="bottom"
     >
       <DropdownItem onClick={onAddBlock}>
         <IconPlus size={18} className="mr-1" />

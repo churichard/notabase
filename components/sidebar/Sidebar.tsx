@@ -83,7 +83,7 @@ const FindOrCreateModalButton = (props: FindOrCreateModalButtonProps) => {
     <SidebarItem>
       <Tooltip
         content="Quickly jump to a note, or create a new note (Ctrl+P)"
-        placement="right"
+        side="right"
         touch={false}
       >
         <button
@@ -118,7 +118,7 @@ const GraphButton = (props: GraphButtonProps) => {
     >
       <Tooltip
         content="Visualization of all of your notes as a network (Ctrl+Shift+G)"
-        placement="right"
+        side="right"
         touch={false}
       >
         <span>

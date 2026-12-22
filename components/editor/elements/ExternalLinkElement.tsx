@@ -19,7 +19,8 @@ export default function ExternalLinkElement(props: ExternalLinkElementProps) {
   return (
     <Tooltip
       content={<span className="wrap-break-word">{element.url}</span>}
-      placement="bottom-start"
+      side="bottom"
+      align="start"
     >
       <a
         className={linkClassName}

@@ -34,7 +34,6 @@
     "@dnd-kit/collision": "^0.5.4",
     "@dnd-kit/dom": "^0.5.4",
     "@dnd-kit/react": "^0.5.4",
-    "@floating-ui/react": "^0.26.28",
     "@serwist/window": "^9.6.0",
     "@supabase/supabase-js": "^2.121.0",
     "@tabler/icons-react": "^3.61.0",

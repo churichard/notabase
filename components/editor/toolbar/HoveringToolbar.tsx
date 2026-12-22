@@ -11,7 +11,7 @@ import {
 import { Editor, Range } from 'slate';
 import { Mark } from 'types/slate';
 import { isMobile } from 'utils/device';
-import EditorPopover from '../EditorPopover';
+import EditorPopover from 'components/editor/EditorPopover';
 import type { AddLinkPopoverState } from '../Editor';
 import FormatButton from './FormatButton';
 import LinkButton from './LinkButton';
@@ -45,7 +45,7 @@ function HoveringToolbar(props: Props) {
   }
 
   return (
-    <EditorPopover placement={isMobile() ? 'bottom-start' : 'top-start'}>
+    <EditorPopover side={isMobile() ? 'bottom' : 'top'} align="start">
       <LinkButton
         setAddLinkPopoverState={setAddLinkPopoverState}
         className="border-r dark:border-gray-700"

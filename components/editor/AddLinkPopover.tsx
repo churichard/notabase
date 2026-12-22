@@ -18,7 +18,7 @@ import useFeature from 'utils/useFeature';
 import { useStore } from 'lib/store';
 import { Feature } from 'constants/pricing';
 import UpgradeButton from 'components/UpgradeButton';
-import EditorPopover from './EditorPopover';
+import EditorPopover from 'components/editor/EditorPopover';
 import type { AddLinkPopoverState } from './Editor';
 
 enum OptionType {
@@ -176,7 +176,6 @@ export default function AddLinkPopover(props: Props) {
   return (
     <EditorPopover
       selection={addLinkPopoverState.selection}
-      placement="bottom"
       className="flex w-96 flex-col pb-2 pt-4"
       onClose={hidePopover}
     >

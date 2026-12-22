@@ -56,7 +56,12 @@ export default function BlockRefElement(props: BlockRefElementProps) {
   );
 
   return (
-    <Tooltip content={noteTitle} placement="bottom-start" disabled={!noteTitle}>
+    <Tooltip
+      content={noteTitle}
+      side="bottom"
+      align="start"
+      disabled={!noteTitle}
+    >
       <div
         className={blockRefClassName}
         onClick={(e) => {

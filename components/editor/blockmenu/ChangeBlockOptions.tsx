@@ -122,7 +122,7 @@ const BlockButton = ({
   const isActive = isElementActive(editor, format, path);
 
   return (
-    <Tooltip content={tooltip} placement="top" disabled={!tooltip}>
+    <Tooltip content={tooltip} disabled={!tooltip}>
       <span>
         <DropdownItem
           className={`flex cursor-pointer items-center rounded-sm px-2 py-2 hover:bg-gray-100 active:bg-gray-200 dark:hover:bg-gray-700 dark:active:bg-gray-600 ${className}`}
@@ -185,7 +185,7 @@ const ImageButton = ({
   }, [editor, path]);
 
   return (
-    <Tooltip content={tooltip} placement="top" disabled={!tooltip}>
+    <Tooltip content={tooltip} disabled={!tooltip}>
       <span>
         <DropdownItem
           className={`flex cursor-pointer items-center rounded-sm px-2 py-2 hover:bg-gray-100 active:bg-gray-200 dark:hover:bg-gray-700 dark:active:bg-gray-600 ${className}`}

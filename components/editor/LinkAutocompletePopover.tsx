@@ -6,7 +6,7 @@ import { insertNoteLink } from 'editor/formatting';
 import { deleteText } from 'editor/transforms';
 import useNoteSearch from 'utils/useNoteSearch';
 import useDebounce from 'utils/useDebounce';
-import EditorPopover from './EditorPopover';
+import EditorPopover from 'components/editor/EditorPopover';
 
 const NOTE_LINK_REGEX = /(?:^|\s)(\[\[)(.+)/;
 const DEBOUNCE_MS = 100;
@@ -153,11 +153,7 @@ export default function LinkAutocompletePopover() {
   }, [isVisible, onKeyDown, options.length]);
 
   return isVisible && options.length > 0 ? (
-    <EditorPopover
-      placement="bottom"
-      className="flex w-96 flex-col"
-      onClose={hidePopover}
-    >
+    <EditorPopover className="flex w-96 flex-col" onClose={hidePopover}>
       {options.map((option, index) => (
         <OptionItem
           key={option.id}
