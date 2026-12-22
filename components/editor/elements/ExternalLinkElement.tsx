@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import { ExternalLink } from 'types/slate';
 import Tooltip from 'components/Tooltip';
 import useIsPublish from 'utils/useIsPublish';
+import { isSafeLinkUrl } from 'utils/url';
 
 type ExternalLinkElementProps = {
   element: ExternalLink;
@@ -15,6 +16,7 @@ type ExternalLinkElementProps = {
 export default function ExternalLinkElement(props: ExternalLinkElementProps) {
   const { element, children, attributes, className } = props;
   const isPublish = useIsPublish();
+  const isSafe = isSafeLinkUrl(element.url);
   const linkClassName = classNames('link hover:underline', className);
   return (
     <Tooltip
@@ -24,12 +26,14 @@ export default function ExternalLinkElement(props: ExternalLinkElementProps) {
     >
       <a
         className={linkClassName}
-        href={element.url}
+        href={isSafe ? element.url : undefined}
         rel={isPublish ? 'nofollow ugc noopener noreferrer' : undefined}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          window.open(element.url, '_blank', 'noopener noreferrer');
+          if (isSafe) {
+            window.open(element.url, '_blank', 'noopener noreferrer');
+          }
         }}
         {...attributes}
       >

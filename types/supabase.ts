@@ -11,6 +11,10 @@ export type NoteInsert = Tables['notes']['Insert'];
 export type Subscription = Tables['subscriptions']['Row'];
 export type Site = Tables['sites']['Row'];
 
+type Functions = Database['public']['Functions'];
+
+export type PublishedSite = Functions['get_published_site']['Returns'][number];
+
 export enum SubscriptionStatus {
   Active = 'active',
   Inactive = 'inactive',

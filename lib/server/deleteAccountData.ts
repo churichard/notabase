@@ -33,6 +33,8 @@ export const deleteAccountData = async (
   }
 
   await deleteUserAssets(supabase, userId);
+  // scripts/suspend-site.js moves a suspended user's files here
+  await deleteUserAssets(supabase, `suspended/${userId}`);
   await deleteDatabaseRows(supabase, userId);
 
   const { error } = await supabase.auth.admin.deleteUser(userId);
@@ -43,15 +45,15 @@ export const deleteAccountData = async (
 
 const deleteUserAssets = async (
   supabase: SupabaseClient<Database>,
-  userId: string
+  folder: string
 ) => {
-  // Uploads are stored flat under `<userId>/`. Always list from offset 0,
+  // Uploads are stored flat in the user's folder. Always list from offset 0,
   // since each pass removes what the previous one listed.
   const limit = 1000;
   for (;;) {
     const { data, error } = await supabase.storage
       .from('user-assets')
-      .list(userId, { limit });
+      .list(folder, { limit });
     if (error) {
       throw new Error(error.message || 'Failed to list user assets');
     }
@@ -63,7 +65,7 @@ const deleteUserAssets = async (
     }
     const { error: removeError } = await supabase.storage
       .from('user-assets')
-      .remove(files.map((file) => `${userId}/${file.name}`));
+      .remove(files.map((file) => `${folder}/${file.name}`));
     if (removeError) {
       throw new Error(removeError.message || 'Failed to delete user assets');
     }

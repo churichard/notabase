@@ -94,4 +94,25 @@ describe('uploadImage', () => {
       'Your image is over the 20 MB limit. Please upload a smaller image.'
     );
   });
+
+  it('rejects image types the bucket does not allow', async () => {
+    store.setState({
+      billingDetails: {
+        planId: PlanId.Pro,
+        frequency: BillingFrequency.Monthly,
+        currentPeriodEnd: new Date(),
+        cancelAtPeriodEnd: false,
+      },
+    });
+
+    const result = await uploadImage(
+      new File(['<svg />'], 'test.svg', { type: 'image/svg+xml' })
+    );
+
+    expect(result).toBeNull();
+    expect(upload).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith(
+      "This image type isn't supported. Please upload a PNG, JPEG, GIF or WebP."
+    );
+  });
 });

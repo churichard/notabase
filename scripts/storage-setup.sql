@@ -14,6 +14,12 @@ as $$
       and plan_id in ('pro'::public.plan_id, 'catalyst'::public.plan_id)
       and subscription_status = 'active'::public.subscription_status
       and current_period_end > now()
+  )
+  and not exists (
+    select 1
+    from public.sites
+    where user_id = (select auth.uid())
+      and suspended_at is not null
   );
 $$;
 
@@ -31,9 +37,32 @@ begin
     return;
   end if;
 
-  insert into storage.buckets (id, name)
-  values ('user-assets', 'user-assets')
-  on conflict (id) do nothing;
+  -- 20 MB, images only. SVG is left out because it can contain scripts. Keep
+  -- the list in sync with constants/uploads.ts.
+  insert into storage.buckets (id, name, file_size_limit, allowed_mime_types)
+  values (
+    'user-assets',
+    'user-assets',
+    20971520,
+    array[
+      'image/apng',
+      'image/avif',
+      'image/bmp',
+      'image/gif',
+      'image/heic',
+      'image/heif',
+      'image/jpeg',
+      'image/png',
+      'image/tiff',
+      'image/vnd.microsoft.icon',
+      'image/webp',
+      'image/x-icon'
+    ]
+  )
+  on conflict (id) do update
+  set
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
 
   drop policy if exists "Access to user's file uploads" on storage.objects;
   create policy "Access to user's file uploads"

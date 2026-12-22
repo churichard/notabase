@@ -7,6 +7,7 @@ import imageExtensions from 'utils/image-extensions';
 import supabase from 'lib/supabase';
 import { store } from 'lib/store';
 import { PlanId } from 'constants/pricing';
+import { MAX_IMAGE_SIZE, UPLOADABLE_IMAGE_TYPES } from 'constants/uploads';
 
 const withImages = (editor: Editor) => {
   const { insertData } = editor;
@@ -67,7 +68,6 @@ export const uploadImage = async (file: File): Promise<string | null> => {
   }
 
   // Enforce upload limits
-  const PRO_UPLOAD_LIMIT = 20 * 1024 * 1024; // 20 MB
   const planId = store.getState().billingDetails.planId;
 
   if (planId === PlanId.Basic) {
@@ -76,9 +76,14 @@ export const uploadImage = async (file: File): Promise<string | null> => {
     );
     store.getState().openUpgradeModal('image-upload');
     return null;
-  } else if (file.size > PRO_UPLOAD_LIMIT) {
+  } else if (file.size > MAX_IMAGE_SIZE) {
     toast.error(
       'Your image is over the 20 MB limit. Please upload a smaller image.'
+    );
+    return null;
+  } else if (!UPLOADABLE_IMAGE_TYPES.includes(file.type)) {
+    toast.error(
+      "This image type isn't supported. Please upload a PNG, JPEG, GIF or WebP."
     );
     return null;
   }
