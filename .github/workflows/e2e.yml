@@ -24,6 +24,12 @@ jobs:
       - run: supabase status --env --output-format text --override-name API_URL=NEXT_PUBLIC_SUPABASE_URL,ANON_KEY=NEXT_PUBLIC_SUPABASE_KEY,SERVICE_ROLE_KEY=SUPABASE_SERVICE_KEY,DB_URL=SEED_DB_URL | tee .env.local .env.test
 
       - run: npm ci
+
+      - name: Check that types/database.ts matches the schema
+        run: |
+          npm run db:types
+          git diff --exit-code types/database.ts
+
       - run: npx playwright install --with-deps chromium
       - run: npm run build
 

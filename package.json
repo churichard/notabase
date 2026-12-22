@@ -25,6 +25,7 @@
     "format:check": "oxfmt --check",
     "format": "oxfmt",
     "db:seed": "node ./scripts/seed.js",
+    "db:types": "supabase gen types --lang=typescript --schema public > types/database.ts && oxfmt types/database.ts",
     "analyze": "env ANALYZE=true next build --webpack",
     "prepare": "husky"
   },
