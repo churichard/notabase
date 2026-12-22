@@ -259,10 +259,13 @@ export default function ForceGraph(props: Props) {
           context.canvas.style.cursor = 'pointer';
           hoveredNode.current = node;
           renderCanvas();
-        } else if (hoveredNode.current) {
+        } else {
+          // Dragging clears the hovered node, so always reset the cursor
           context.canvas.style.cursor = 'default';
-          hoveredNode.current = null;
-          renderCanvas();
+          if (hoveredNode.current) {
+            hoveredNode.current = null;
+            renderCanvas();
+          }
         }
       })
       .on('click', (event) => {

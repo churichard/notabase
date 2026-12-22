@@ -52,7 +52,9 @@ export default function CheckListItemElement(props: Props) {
           type="checkbox"
           checked={checked}
           onChange={onInputChange}
-          className="border-2 bg-transparent text-primary-500 hover:cursor-pointer hover:bg-gray-100 hover:text-primary-600 focus:ring-0 active:bg-gray-200 active:text-primary-700 dark:hover:bg-gray-800 dark:active:bg-gray-700"
+          className={`border-2 bg-transparent text-primary-500 hover:bg-gray-100 hover:text-primary-600 focus:ring-0 active:bg-gray-200 active:text-primary-700 dark:hover:bg-gray-800 dark:active:bg-gray-700 ${
+            readOnly ? 'cursor-[inherit]' : ''
+          }`}
         />
       </div>
       <span
