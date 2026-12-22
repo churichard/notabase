@@ -31,6 +31,9 @@ export default function useNoteSearch({
   }, [searchContent]);
   const search = useCallback(
     (searchText: string) => {
+      // Fuse returns every note for a blank query
+      if (!searchText.trim()) return [];
+
       const fuse = initFuse(
         searchContent ? store.getState().backlinkNotes : store.getState().notes,
         searchContent,
