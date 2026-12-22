@@ -1,12 +1,12 @@
-import { memo, useCallback, useRef, useState } from 'react';
+import { memo, useCallback, useState } from 'react';
 import { Menu } from '@headlessui/react';
 import { IconCornerDownRight, IconDots, IconTrash } from '@tabler/icons-react';
-import { usePopper } from 'react-popper';
 import { Note } from 'types/supabase';
 import { DropdownItem } from 'components/Dropdown';
 import MoveToModal from 'components/MoveToModal';
 import NoteMetadata from 'components/NoteMetadata';
 import useDeleteNote from 'utils/useDeleteNote';
+import useAnchoredPosition from 'utils/useAnchoredPosition';
 import Portal from '../Portal';
 
 type Props = {
@@ -17,13 +17,7 @@ type Props = {
 const SidebarNoteLinkDropdown = (props: Props) => {
   const { note, className } = props;
 
-  const containerRef = useRef<HTMLButtonElement | null>(null);
-  const [popperElement, setPopperElement] = useState<HTMLElement | null>(null);
-  const { styles, attributes } = usePopper(
-    containerRef.current,
-    popperElement,
-    { placement: 'right-start' }
-  );
+  const { refs, floatingStyles } = useAnchoredPosition('right-start');
 
   const [isMoveToModalOpen, setIsMoveToModalOpen] = useState(false);
   const onMoveToClick = useCallback(() => setIsMoveToModalOpen(true), []);
@@ -36,7 +30,7 @@ const SidebarNoteLinkDropdown = (props: Props) => {
         {({ open }) => (
           <>
             <Menu.Button
-              ref={containerRef}
+              ref={refs.setReference}
               className={`rounded-sm hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-600 dark:active:bg-gray-500 ${className}`}
             >
               <span className="flex items-center justify-center p-1">
@@ -49,11 +43,10 @@ const SidebarNoteLinkDropdown = (props: Props) => {
             {open && (
               <Portal>
                 <Menu.Items
-                  ref={setPopperElement}
+                  ref={refs.setFloating}
                   className="focus:outline-hidden z-20 w-56 overflow-hidden rounded-sm bg-white shadow-popover dark:bg-gray-800"
                   static
-                  style={styles.popper}
-                  {...attributes.popper}
+                  style={floatingStyles}
                 >
                   <DropdownItem onClick={onMoveToClick}>
                     <IconCornerDownRight size={18} className="mr-1" />

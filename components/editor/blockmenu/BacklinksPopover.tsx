@@ -1,18 +1,11 @@
-import {
-  useCallback,
-  useMemo,
-  useState,
-  useEffect,
-  useRef,
-  Fragment,
-} from 'react';
+import { useCallback, useMemo, useEffect, useRef, Fragment } from 'react';
 import { Node } from 'slate';
 import { Popover } from '@headlessui/react';
-import { usePopper } from 'react-popper';
 import { ReferenceableBlockElement } from 'types/slate';
 import Portal from 'components/Portal';
 import updateBlockBacklinks from 'editor/backlinks/updateBlockBacklinks';
 import { Store, useShallow, useStore } from 'lib/store';
+import useAnchoredPosition from 'utils/useAnchoredPosition';
 import BlockBacklinks from '../backlinks/BlockBacklinks';
 import { getNumOfMatches } from '../backlinks/Backlinks';
 
@@ -25,15 +18,9 @@ type BacklinksPopoverProps = {
 export default function BacklinksPopover(props: BacklinksPopoverProps) {
   const { element } = props;
 
-  const referenceElementRef = useRef<HTMLButtonElement | null>(null);
-  const [popperElement, setPopperElement] = useState<HTMLElement | null>(null);
-  const { styles, attributes, state } = usePopper(
-    referenceElementRef.current,
-    popperElement,
-    {
-      placement: 'bottom-end',
-      modifiers: [{ name: 'offset', options: { offset: [0, 6] } }],
-    }
+  const { refs, floatingStyles, middlewareData } = useAnchoredPosition(
+    'bottom-end',
+    6
   );
 
   const blockBacklinksSelector = useCallback(
@@ -71,7 +58,7 @@ export default function BacklinksPopover(props: BacklinksPopoverProps) {
       {({ open }) => (
         <>
           <Popover.Button
-            ref={referenceElementRef}
+            ref={refs.setReference}
             className="focus:outline-hidden absolute -right-8 top-0.5 flex h-6 w-6 select-none items-center justify-center rounded-sm text-sm font-medium text-primary-700 hover:bg-gray-100 active:bg-gray-200 dark:text-primary-400 dark:hover:bg-gray-800 dark:active:bg-gray-700"
             contentEditable={false}
           >
@@ -81,15 +68,14 @@ export default function BacklinksPopover(props: BacklinksPopoverProps) {
             <Portal>
               <Popover.Panel
                 className={`z-10 max-h-128 w-64 overflow-y-auto rounded bg-white p-2 shadow-popover dark:bg-gray-800 md:w-96 lg:w-128 ${
-                  state?.modifiersData.hide?.isReferenceHidden
+                  middlewareData.hide?.referenceHidden
                     ? 'pointer-events-none invisible'
                     : ''
                 }`}
                 contentEditable={false}
                 static
-                ref={setPopperElement}
-                style={styles.popper}
-                {...attributes.popper}
+                ref={refs.setFloating}
+                style={floatingStyles}
               >
                 <BlockBacklinks backlinks={blockBacklinks} />
               </Popover.Panel>

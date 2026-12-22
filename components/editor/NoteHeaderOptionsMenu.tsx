@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback } from 'react';
 import { Menu } from '@headlessui/react';
 import {
   IconDots,
@@ -8,7 +8,6 @@ import {
   IconTrash,
   IconCornerDownRight,
 } from '@tabler/icons-react';
-import { usePopper } from 'react-popper';
 import { saveAs } from 'file-saver';
 import JSZip from 'jszip';
 import Portal from 'components/Portal';
@@ -19,6 +18,7 @@ import useImport from 'utils/useImport';
 import Tooltip from 'components/Tooltip';
 import { DropdownItem } from 'components/Dropdown';
 import useDeleteNote from 'utils/useDeleteNote';
+import useAnchoredPosition from 'utils/useAnchoredPosition';
 import NoteMetadata from 'components/NoteMetadata';
 import { useCurrentNote } from 'utils/useCurrentNote';
 
@@ -34,13 +34,7 @@ export default function NoteHeaderOptionsMenu(props: Props) {
 
   const onImport = useImport();
 
-  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
-  const [popperElement, setPopperElement] = useState<HTMLElement | null>(null);
-  const { styles, attributes } = usePopper(
-    menuButtonRef.current,
-    popperElement,
-    { placement: 'bottom-start' }
-  );
+  const { refs, floatingStyles } = useAnchoredPosition('bottom-start');
 
   const onExportClick = useCallback(async () => {
     saveAs(getNoteAsBlob(note), `${note.title}.md`);
@@ -74,7 +68,7 @@ export default function NoteHeaderOptionsMenu(props: Props) {
       {({ open }) => (
         <>
           <Menu.Button
-            ref={menuButtonRef}
+            ref={refs.setReference}
             className={buttonClassName}
             title="Options (export, import, etc.)"
             data-testid="note-menu-button"
@@ -88,12 +82,11 @@ export default function NoteHeaderOptionsMenu(props: Props) {
           {open && (
             <Portal>
               <Menu.Items
-                ref={setPopperElement}
+                ref={refs.setFloating}
                 data-testid="note-menu-button-dropdown"
                 className="focus:outline-hidden z-10 w-56 overflow-hidden rounded-sm bg-white shadow-popover dark:bg-gray-800"
                 static
-                style={styles.popper}
-                {...attributes.popper}
+                style={floatingStyles}
               >
                 <DropdownItem onClick={onImport}>
                   <IconDownload size={18} className="mr-1" />

@@ -12,7 +12,6 @@ import ServiceWorker from 'components/ServiceWorker';
 import PublishLayout from 'components/PublishLayout';
 import 'styles/styles.css';
 import 'styles/nprogress.css';
-import 'tippy.js/dist/tippy.css';
 
 const inter = Inter({
   subsets: ['latin'],
