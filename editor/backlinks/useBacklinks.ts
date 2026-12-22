@@ -85,7 +85,7 @@ export const computeLinkedBacklinks = (
  * Searches the notes array for text matches to the given noteTitle
  * and returns an array of the matches.
  */
-const computeUnlinkedBacklinks = (
+export const computeUnlinkedBacklinks = (
   notes: Notes,
   noteTitle: string | undefined
 ): Backlink[] => {
@@ -171,8 +171,8 @@ const computeUnlinkedMatches = (nodes: Descendant[], noteTitle: string) => {
       const [lineElement, linePath] = block;
       // We calculate the number of matches in the string and push for each one
       // This ensures that the calculated number of unlinked matches is accurate
-      const re = new RegExp(noteTitle.toLowerCase(), 'g');
-      const numOfMatches = (node.text.toLowerCase().match(re) ?? []).length;
+      const numOfMatches =
+        node.text.toLowerCase().split(noteTitle.toLowerCase()).length - 1;
       for (let i = 0; i < numOfMatches; i++) {
         result.push({ lineElement, linePath, path });
       }

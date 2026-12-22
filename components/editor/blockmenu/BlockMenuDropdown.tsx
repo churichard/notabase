@@ -1,10 +1,9 @@
 import { useCallback, useMemo } from 'react';
-import { Editor, Element, Transforms } from 'slate';
+import { Editor, Transforms } from 'slate';
 import { ReactEditor, useSlateStatic } from 'slate-react';
-import { IconDotsVertical, IconLink, IconPlus } from '@tabler/icons-react';
+import { IconDotsVertical, IconPlus } from '@tabler/icons-react';
 import { ReferenceableBlockElement, ElementType } from 'types/slate';
 import Dropdown, { DropdownItem } from 'components/Dropdown';
-import { isReferenceableBlockElement } from 'editor/checks';
 import { createNodeId } from 'editor/plugins/withNodeId';
 import ChangeBlockOptions from './ChangeBlockOptions';
 
@@ -30,33 +29,6 @@ export default function BlockMenuDropdown(props: BlockMenuDropdownProps) {
       },
       { at: location ?? Editor.end(editor, []) }
     );
-  }, [editor, element]);
-
-  const onCopyBlockRef = useCallback(() => {
-    let blockId;
-
-    // We still need this because there are cases where block ids might not exist
-    if (!element.id) {
-      // Generate block id if it doesn't exist
-      blockId = createNodeId();
-      const path = ReactEditor.findPath(editor, element);
-      Transforms.setNodes(
-        editor,
-        { id: blockId },
-        {
-          at: path,
-          match: (n) =>
-            Element.isElement(n) &&
-            isReferenceableBlockElement(n) &&
-            n.type === element.type,
-        }
-      );
-    } else {
-      // Use the existing block id
-      blockId = element.id;
-    }
-
-    navigator.clipboard.writeText(`((${blockId}))`);
   }, [editor, element]);
 
   const buttonChildren = useMemo(
@@ -92,10 +64,6 @@ export default function BlockMenuDropdown(props: BlockMenuDropdownProps) {
       <DropdownItem onClick={onAddBlock}>
         <IconPlus size={18} className="mr-1" />
         <span>Add block below</span>
-      </DropdownItem>
-      <DropdownItem onClick={onCopyBlockRef}>
-        <IconLink size={18} className="mr-1" />
-        <span>Copy block reference</span>
       </DropdownItem>
       <ChangeBlockOptions
         element={element}

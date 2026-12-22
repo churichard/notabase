@@ -20,7 +20,6 @@ It is inspired by note-taking apps such as Notion, Obsidian, Typora, and Roam Re
 - ☁ Your notes are **synced to the cloud** and can be **accessed on any device**
 - 🔀 Use the **graph view** to analyze your knowledge graph
 - 🔍 **Full-text search** lets you easily find relevant notes
-- 🧱 Use **block references** to embed a block of text from another note, which auto-updates when the original block changes
 - 🤝 **Import** or **export** your notes at any time
 - 🙌 **Open source** with community involvement and transparent development
 - 🚀 And much more!

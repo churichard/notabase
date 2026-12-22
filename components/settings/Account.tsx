@@ -33,9 +33,7 @@ export default function Account() {
         };
       }
 
-      const hasSubscription =
-        billingDetails.planId !== PlanId.Basic &&
-        billingDetails.frequency !== BillingFrequency.OneTime;
+      const hasSubscription = billingDetails.planId !== PlanId.Basic;
       const needsCancellation =
         hasSubscription && !billingDetails.cancelAtPeriodEnd;
 

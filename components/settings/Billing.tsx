@@ -108,36 +108,15 @@ export default function Billing() {
         </button>
       );
 
-      const catalystPlanPrices = PRICING_PLANS[PlanId.Catalyst].prices;
-      const catalystSubscribeButton = (
-        <button
-          className="btn block w-full px-4 py-2"
-          onClick={() =>
-            onSubscribe(catalystPlanPrices[BillingFrequency.OneTime].priceId)
-          }
-        >
-          Upgrade
-        </button>
-      );
-
       const currentPlanBlock = (
         <div className="block w-full rounded-sm border px-4 py-2 text-center text-gray-600 dark:text-gray-400">
           Current plan
         </div>
       );
 
-      // Current plan is pro
-      if (currentPlanId === PlanId.Pro) {
-        return [switchPlanButton, currentPlanBlock, catalystSubscribeButton];
-      }
-      // Current plan is catalyst
-      else if (currentPlanId === PlanId.Catalyst) {
-        return [switchPlanButton, switchPlanButton, currentPlanBlock];
-      }
-      // Current plan is basic
-      else {
-        return [currentPlanBlock, proSubscribeButton, catalystSubscribeButton];
-      }
+      return currentPlanId === PlanId.Pro
+        ? [switchPlanButton, currentPlanBlock]
+        : [currentPlanBlock, proSubscribeButton];
     },
     [onSubscribe, billingDetails, onChangePlan]
   );
@@ -163,10 +142,7 @@ const BillingBanner = (props: BillingBannerProps) => {
   const { billingDetails, onChangePlan } = props;
 
   const planId = billingDetails.planId;
-  const isSubscriptionPlan =
-    planId !== PlanId.Basic &&
-    billingDetails.frequency !== BillingFrequency.OneTime;
-  const isCatalystPlan = planId === PlanId.Catalyst;
+  const isSubscriptionPlan = planId !== PlanId.Basic;
   const planName = PRICING_PLANS[planId].name;
   const frequencyText = isSubscriptionPlan
     ? `, billed ${
@@ -214,15 +190,6 @@ const BillingBanner = (props: BillingBannerProps) => {
             click here
           </button>
           .
-        </p>
-      </div>
-    );
-  } else if (isCatalystPlan) {
-    return (
-      <div className="mb-6 w-full space-y-2 border-b pb-6 dark:border-gray-700">
-        <p>
-          {currentPlanText} Your 5 year plan will end on{' '}
-          {getReadableDate(billingDetails.currentPeriodEnd)}.
         </p>
       </div>
     );

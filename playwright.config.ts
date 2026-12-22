@@ -25,11 +25,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: {
-        ...devices['Desktop Chrome'],
-        // Needed to read the copied block reference in blockReference.spec.ts
-        permissions: ['clipboard-read', 'clipboard-write'],
-      },
+      use: { ...devices['Desktop Chrome'] },
     },
   ],
   webServer: {
