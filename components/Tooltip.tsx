@@ -1,5 +1,8 @@
 import {
   cloneElement,
+  useEffect,
+  useMemo,
+  useRef,
   useState,
   type HTMLProps,
   type ReactElement,
@@ -14,9 +17,12 @@ import {
   useInteractions,
   useMergeRefs,
   useRole,
+  type ElementProps,
   type Placement,
 } from '@floating-ui/react';
 import useAnchoredPosition from 'utils/useAnchoredPosition';
+
+const LONG_PRESS_MS = 500;
 
 type TooltipProps = {
   // The child receives the hover and focus handlers and the ref, so it must be
@@ -27,6 +33,8 @@ type TooltipProps = {
   disabled?: boolean;
   // Milliseconds before showing and hiding, or one value for both
   delay?: number | [number, number];
+  // Whether a long press shows the tooltip on touch screens
+  touch?: boolean;
 };
 
 export default function Tooltip(props: TooltipProps) {
@@ -36,6 +44,7 @@ export default function Tooltip(props: TooltipProps) {
     placement = 'top',
     disabled = false,
     delay = 0,
+    touch = true,
   } = props;
 
   const [isOpen, setIsOpen] = useState(false);
@@ -45,6 +54,34 @@ export default function Tooltip(props: TooltipProps) {
     open: isVisible,
     onOpenChange: setIsOpen,
   });
+
+  const longPressTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(longPressTimer.current), []);
+  const longPress = useMemo<ElementProps>(() => {
+    if (!touch || disabled) {
+      return {};
+    }
+    const cancelPress = () => window.clearTimeout(longPressTimer.current);
+    const endPress = () => {
+      cancelPress();
+      setIsOpen(false);
+    };
+    return {
+      reference: {
+        onTouchStart: () => {
+          cancelPress();
+          longPressTimer.current = window.setTimeout(
+            () => setIsOpen(true),
+            LONG_PRESS_MS
+          );
+        },
+        // Moving the finger means the user is scrolling, not pressing
+        onTouchMove: cancelPress,
+        onTouchEnd: endPress,
+        onTouchCancel: endPress,
+      },
+    };
+  }, [touch, disabled]);
 
   const [openDelay, closeDelay] = Array.isArray(delay) ? delay : [delay, delay];
   const { getReferenceProps, getFloatingProps } = useInteractions([
@@ -56,6 +93,7 @@ export default function Tooltip(props: TooltipProps) {
     useFocus(context, { enabled: !disabled }),
     useDismiss(context, { referencePress: true }),
     useRole(context, { role: 'tooltip' }),
+    longPress,
   ]);
 
   const ref = useMergeRefs([refs.setReference, children.props.ref]);

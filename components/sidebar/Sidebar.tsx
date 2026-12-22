@@ -125,6 +125,7 @@ const FindOrCreateModalButton = (props: FindOrCreateModalButtonProps) => {
       <Tooltip
         content="Quickly jump to a note, or create a new note (Ctrl+P)"
         placement="right"
+        touch={false}
       >
         <button
           className="flex h-8 w-full items-center px-6 py-1 text-left"
@@ -159,6 +160,7 @@ const GraphButton = (props: GraphButtonProps) => {
       <Tooltip
         content="Visualization of all of your notes as a network (Ctrl+Shift+G)"
         placement="right"
+        touch={false}
       >
         <span>
           <Link href="/app/graph" className="flex h-8 items-center px-6 py-1">
