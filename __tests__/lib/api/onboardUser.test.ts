@@ -47,6 +47,20 @@ describe('onboardUser', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('shares one request between overlapping calls', async () => {
+    mockUserData({ onboarded_at: null });
+    fetchMock.mockResolvedValue({ ok: true });
+
+    await expect(
+      Promise.all([onboardUser('1'), onboardUser('1')])
+    ).resolves.toEqual([true, true]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    // A later call checks the user again
+    mockUserData({ onboarded_at: '2026-01-01T00:00:00Z' });
+    await expect(onboardUser('1')).resolves.toBe(false);
+  });
+
   it('does not throw if the request fails', async () => {
     mockUserData({ onboarded_at: null });
     fetchMock.mockResolvedValueOnce({ ok: false, status: 500 });
