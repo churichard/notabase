@@ -1,15 +1,12 @@
 import { Editor, Element, Transforms, Range, Text, Node, Path } from 'slate';
-import { store } from 'lib/store';
 import type {
   ExternalLink,
   NoteLink,
   ListElement,
   Image,
-  BlockReference,
   Tag,
 } from 'types/slate';
 import { ElementType, Mark } from 'types/slate';
-import { computeBlockReference } from './backlinks/useBlockReference';
 import { createNodeId } from './plugins/withNodeId';
 import { isTextType } from './checks';
 
@@ -271,41 +268,4 @@ export const insertImage = (editor: Editor, url: string, path?: Path) => {
     // Insert a new image node
     Transforms.insertNodes(editor, image);
   }
-};
-
-export const insertBlockReference = (
-  editor: Editor,
-  blockId: string,
-  onOwnLine: boolean
-) => {
-  if (!editor.selection) {
-    return;
-  }
-
-  const blockReference = computeBlockReference(store.getState().notes, blockId);
-  const blockText = blockReference ? Node.string(blockReference.element) : '';
-
-  const blockRef: BlockReference = {
-    id: createNodeId(),
-    type: ElementType.BlockReference,
-    blockId,
-    children: [{ text: blockText }],
-  };
-
-  if (onOwnLine) {
-    // The block ref is on its own line
-    Transforms.setNodes(editor, blockRef);
-    Transforms.insertText(editor, blockText, {
-      at: editor.selection.anchor.path,
-      voids: true,
-    }); // Children are not set with setNodes, so we need to insert the text manually
-  } else {
-    // There's other content on the same line
-    Editor.insertNode(editor, blockRef);
-  }
-  // This fixes a bug where you can't change your selection after adding a block ref
-  Transforms.setSelection(editor, {
-    anchor: { ...editor.selection.anchor, offset: 0 },
-    focus: { ...editor.selection.focus, offset: 0 },
-  });
 };

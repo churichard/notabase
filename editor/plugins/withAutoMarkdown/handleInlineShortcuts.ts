@@ -12,14 +12,12 @@ import handleMark from './handleMark';
 import handleExternalLink from './handleExternalLink';
 import handleNoteLink from './handleNoteLink';
 import handleCustomNoteLink from './handleCustomNoteLink';
-import handleBlockReference from './handleBlockReference';
 import handleTag from './handleTag';
 
 enum CustomInlineShortcuts {
   CustomNoteLink = 'custom-note-link',
 }
 
-export const BLOCK_REFERENCE_REGEX = /(?:^|\s)(\(\()(.+)(\)\))/;
 const INLINE_SHORTCUTS: Array<{
   match: RegExp;
   type:
@@ -27,8 +25,7 @@ const INLINE_SHORTCUTS: Array<{
     | CustomInlineShortcuts
     | ElementType.ExternalLink
     | ElementType.NoteLink
-    | ElementType.Tag
-    | ElementType.BlockReference;
+    | ElementType.Tag;
 }> = [
   { match: /(?:^|\s)(\*\*)([^*]+)(\*\*)/, type: Mark.Bold },
   { match: /(?:^|\s)(__)([^_]+)(__)/, type: Mark.Bold },
@@ -49,7 +46,6 @@ const INLINE_SHORTCUTS: Array<{
     match: /(?:^|\s)(#[^\s]+)(\s)/,
     type: ElementType.Tag,
   },
-  { match: BLOCK_REFERENCE_REGEX, type: ElementType.BlockReference },
 ];
 
 // Handle inline shortcuts
@@ -105,14 +101,6 @@ const handleInlineShortcuts = (editor: Editor, text: string): boolean => {
       );
     } else if (type === ElementType.Tag) {
       handled = handleTag(editor, result, endOfMatchPoint, text.length);
-    } else if (type === ElementType.BlockReference) {
-      handled = handleBlockReference(
-        editor,
-        result,
-        endOfMatchPoint,
-        elementText === wholeMatch,
-        text.length
-      );
     }
 
     if (handled) {
