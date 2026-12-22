@@ -6,20 +6,13 @@ import {
 } from '@tanstack/react-virtual';
 import { useRouter } from 'next/router';
 import {
-  DndContext,
-  closestCenter,
-  useSensor,
-  useSensors,
+  DragDropProvider,
   DragOverlay,
-  DragStartEvent,
-  DragEndEvent,
-  MouseSensor,
-  TouchSensor,
-} from '@dnd-kit/core';
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
+  PointerSensor,
+  type DragEndEvent,
+  type DragStartEvent,
+} from '@dnd-kit/react';
+import { PointerActivationConstraints } from '@dnd-kit/dom';
 import { toast } from 'react-toastify';
 import { NoteTreeItem, store, useStore } from 'lib/store';
 import Portal from 'components/Portal';
@@ -29,6 +22,16 @@ import SidebarNoteLink from './SidebarNoteLink';
 import DraggableSidebarNoteLink from './DraggableSidebarNoteLink';
 
 const ROW_HEIGHT = 32;
+
+const SENSORS = [
+  PointerSensor.configure({
+    // Touch needs a long press, so that swiping still scrolls the list
+    activationConstraints: (event) =>
+      event.pointerType === 'touch'
+        ? [new PointerActivationConstraints.Delay({ value: 250, tolerance: 5 })]
+        : [new PointerActivationConstraints.Distance({ value: 10 })],
+  }),
+];
 
 export type FlattenedNoteTreeItem = {
   id: string;
@@ -55,19 +58,6 @@ function SidebarNotesTree(props: Props) {
   const moveNoteTreeItem = useStore((state) => state.moveNoteTreeItem);
 
   const [activeId, setActiveId] = useState<string | null>(null);
-  const sensors = useSensors(
-    useSensor(MouseSensor, {
-      activationConstraint: {
-        distance: 10,
-      },
-    }),
-    useSensor(TouchSensor, {
-      activationConstraint: {
-        delay: 250,
-        tolerance: 5,
-      },
-    })
-  );
 
   const flattenNode = useCallback(
     (node: NoteTreeItem, depth: number, result: FlattenedNoteTreeItem[]) => {
@@ -97,22 +87,24 @@ function SidebarNotesTree(props: Props) {
     return result;
   }, [data, flattenNode]);
 
-  const resetState = useCallback(() => {
-    setActiveId(null);
-  }, []);
-
   const handleDragStart = useCallback((event: DragStartEvent) => {
-    const { active } = event;
+    const { source } = event.operation;
     // Note ids are strings, though dnd-kit allows numbers too
-    setActiveId(String(active.id));
+    setActiveId(source ? String(source.id) : null);
   }, []);
 
   const handleDragEnd = useCallback(
     async (event: DragEndEvent) => {
-      const { active, over } = event;
+      setActiveId(null);
 
-      if (over && user) {
-        moveNoteTreeItem(String(active.id), String(over.id));
+      if (event.canceled) {
+        return;
+      }
+
+      const { source, target } = event.operation;
+
+      if (source && target && user) {
+        moveNoteTreeItem(String(source.id), String(target.id));
         await supabase
           .from('users')
           .update({ note_tree: store.getState().noteTree })
@@ -122,10 +114,8 @@ function SidebarNotesTree(props: Props) {
           'There was an unexpected error: you are not logged in and your changes could not be saved.'
         );
       }
-
-      resetState();
     },
-    [resetState, moveNoteTreeItem, user]
+    [moveNoteTreeItem, user]
   );
 
   const getItemKey = useCallback(
@@ -159,38 +149,32 @@ function SidebarNotesTree(props: Props) {
 
   return (
     <div ref={parentRef} className={className}>
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
+      <DragDropProvider
+        sensors={SENSORS}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >
-        <SortableContext
-          items={flattenedData}
-          strategy={verticalListSortingStrategy}
+        <div
+          className="relative w-full"
+          style={{ height: rowVirtualizer.getTotalSize() }}
         >
-          <div
-            className="relative w-full"
-            style={{ height: rowVirtualizer.getTotalSize() }}
-          >
-            {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-              const node = flattenedData[virtualRow.index];
-              return (
-                <DraggableSidebarNoteLink
-                  key={node.id}
-                  node={node}
-                  isHighlighted={node.id === currentNoteId}
-                  style={{
-                    position: 'absolute',
-                    top: virtualRow.start,
-                    left: 0,
-                    height: ROW_HEIGHT,
-                  }}
-                />
-              );
-            })}
-          </div>
-        </SortableContext>
+          {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+            const node = flattenedData[virtualRow.index];
+            return (
+              <DraggableSidebarNoteLink
+                key={node.id}
+                node={node}
+                isHighlighted={node.id === currentNoteId}
+                style={{
+                  position: 'absolute',
+                  top: virtualRow.start,
+                  left: 0,
+                  height: ROW_HEIGHT,
+                }}
+              />
+            );
+          })}
+        </div>
         <Portal>
           <DragOverlay>
             {activeId ? (
@@ -208,7 +192,7 @@ function SidebarNotesTree(props: Props) {
             ) : null}
           </DragOverlay>
         </Portal>
-      </DndContext>
+      </DragDropProvider>
     </div>
   );
 }

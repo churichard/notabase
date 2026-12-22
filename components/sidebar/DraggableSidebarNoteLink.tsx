@@ -1,11 +1,6 @@
-import {
-  CSSProperties,
-  ForwardedRef,
-  forwardRef,
-  memo,
-  useCallback,
-} from 'react';
-import { useSortable } from '@dnd-kit/sortable';
+import { CSSProperties, memo, useCallback } from 'react';
+import { useDraggable, useDroppable } from '@dnd-kit/react';
+import { closestCenter } from '@dnd-kit/collision';
 import classNames from 'classnames';
 import SidebarNoteLink from './SidebarNoteLink';
 import { FlattenedNoteTreeItem } from './SidebarNotesTree';
@@ -16,41 +11,26 @@ type Props = {
   style?: CSSProperties;
 };
 
-const DraggableSidebarNoteLink = (
-  props: Props,
-  forwardedRef: ForwardedRef<HTMLDivElement>
-) => {
+const DraggableSidebarNoteLink = (props: Props) => {
   const { node, isHighlighted, style } = props;
 
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transition,
-    over,
-    isSorting,
-    isDragging,
-  } = useSortable({
+  const { ref: draggableRef, isDragSource } = useDraggable({ id: node.id });
+  const { ref: droppableRef, isDropTarget } = useDroppable({
     id: node.id,
+    collisionDetector: closestCenter,
   });
 
   const ref = useCallback(
-    (node: HTMLDivElement) => {
-      if (typeof forwardedRef === 'function') {
-        forwardedRef(node);
-      } else if (forwardedRef) {
-        forwardedRef.current = node;
-      }
-      setNodeRef(node);
+    (element: HTMLDivElement | null) => {
+      draggableRef(element);
+      droppableRef(element);
     },
-    [forwardedRef, setNodeRef]
+    [draggableRef, droppableRef]
   );
 
   const className = classNames(
-    { invisible: isDragging },
-    {
-      'bg-primary-100! dark:bg-primary-900!': isSorting && over?.id === node.id,
-    }
+    { invisible: isDragSource },
+    { 'bg-primary-100! dark:bg-primary-900!': isDropTarget }
   );
 
   return (
@@ -59,11 +39,9 @@ const DraggableSidebarNoteLink = (
       className={className}
       node={node}
       isHighlighted={isHighlighted}
-      style={{ ...style, transition }}
-      {...attributes}
-      {...listeners}
+      style={style}
     />
   );
 };
 
-export default memo(forwardRef(DraggableSidebarNoteLink));
+export default memo(DraggableSidebarNoteLink);

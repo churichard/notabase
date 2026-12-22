@@ -50,13 +50,13 @@ test.describe('sidebar', () => {
     page,
   }) => {
     const source = getSidebarNoteLink(page, '112');
-    const target = getSidebarNoteLink(page, '421');
+    const target = getSidebarNoteLink(page, '111');
 
     await dragOnto(page, source, target);
     await page.mouse.up();
 
     await expect
-      .poll(() => getSavedChildIds(getNoteId('421')))
+      .poll(() => getSavedChildIds(getNoteId('111')))
       .toEqual([getNoteId('112')]);
 
     // The target is collapsed, so its new child is hidden until it's expanded
@@ -70,7 +70,7 @@ test.describe('sidebar', () => {
   }) => {
     const source = getSidebarNoteLink(page, '112');
 
-    await dragOnto(page, source, getSidebarNoteLink(page, '421'));
+    await dragOnto(page, source, getSidebarNoteLink(page, '111'));
     await page.keyboard.press('Escape');
     await page.mouse.up();
 
