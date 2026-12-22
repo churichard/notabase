@@ -1,7 +1,7 @@
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
 import { createJSONStorage, persist, StateStorage } from 'zustand/middleware';
-import localforage from 'localforage';
+import { createStore as createIdbStore, del, get, set } from 'idb-keyval';
 import type { Draft } from 'immer';
 import { immer } from 'zustand/middleware/immer';
 import type { Note } from 'types/supabase';
@@ -29,21 +29,30 @@ export type UpgradeSource =
   | 'publish'
   | 'image-upload';
 
-localforage.config({
-  name: 'notabase',
-  version: 1.0,
-  storeName: 'user_data',
-});
+// localforage created this database for existing users, so keep both names
+const idbStore = createIdbStore('notabase', 'user_data');
 
+/**
+ * Only settings are stored here, so the app keeps working without them if
+ * IndexedDB isn't available.
+ */
 const storage: StateStorage = {
   getItem: async (name: string): Promise<string | null> => {
-    return await localforage.getItem(name);
+    return (await get<string>(name, idbStore)) ?? null;
   },
   setItem: async (name: string, value: string): Promise<void> => {
-    await localforage.setItem(name, value);
+    try {
+      await set(name, value, idbStore);
+    } catch {
+      // IndexedDB isn't available
+    }
   },
   removeItem: async (name: string): Promise<void> => {
-    await localforage.removeItem(name);
+    try {
+      await del(name, idbStore);
+    } catch {
+      // IndexedDB isn't available
+    }
   },
 };
 
