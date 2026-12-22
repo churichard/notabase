@@ -57,6 +57,13 @@
       groupSlug: 'slate',
     },
     {
+      // The dnd-kit packages are released together, and a minor version can
+      // have breaking changes while they are on 0.x.
+      matchPackageNames: ['@dnd-kit/**'],
+      groupName: 'dnd-kit',
+      groupSlug: 'dnd-kit',
+    },
+    {
       // Headless UI depends on 0.26. A newer version here would bundle a second
       // copy, so raise this limit when Headless UI moves.
       matchPackageNames: ['@floating-ui/react'],

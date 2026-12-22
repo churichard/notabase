@@ -17,8 +17,9 @@ const config = (phase) => {
     agentRules: false,
     experimental: { esmExternals: true, agentUpgrade: false },
     trailingSlash: true,
-    // uuid is ESM-only; listing it here also makes next/jest transform it
-    transpilePackages: ['uuid'],
+    // uuid and dnd-kit's signals library load as ES modules; listing them here
+    // also makes next/jest transform them
+    transpilePackages: ['uuid', '@preact/signals-core'],
     i18n: {
       locales: ['en-US'],
       defaultLocale: 'en-US',
