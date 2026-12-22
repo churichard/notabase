@@ -246,7 +246,13 @@ function Editor(props: Props) {
         renderLeaf={EditorLeaf}
         placeholder="Start typing here…"
         onKeyDown={onKeyDown}
-        onPointerDown={() => setToolbarCanBeVisible(false)}
+        onPointerDown={(event) => {
+          // Safari doesn't send pointerup after dragging a selection handle, so
+          // hiding the toolbar on touch would leave it hidden
+          if (event.pointerType === 'mouse') {
+            setToolbarCanBeVisible(false);
+          }
+        }}
         onPointerUp={() =>
           setTimeout(() => {
             if (isMounted()) setToolbarCanBeVisible(true);
