@@ -1,11 +1,10 @@
-import { useCallback, useMemo, useEffect, useRef, Fragment } from 'react';
+import { useCallback, useMemo, useEffect, useRef } from 'react';
 import { Node } from 'slate';
-import { Popover } from '@headlessui/react';
+import { Popover } from '@base-ui/react/popover';
 import { ReferenceableBlockElement } from 'types/slate';
-import Portal from 'components/Portal';
+import { appContainerRef } from 'components/Portal';
 import updateBlockBacklinks from 'editor/backlinks/updateBlockBacklinks';
 import { Store, useShallow, useStore } from 'lib/store';
-import useAnchoredPosition from 'utils/useAnchoredPosition';
 import BlockBacklinks from '../backlinks/BlockBacklinks';
 import { getNumOfMatches } from '../backlinks/Backlinks';
 
@@ -17,11 +16,6 @@ type BacklinksPopoverProps = {
 
 export default function BacklinksPopover(props: BacklinksPopoverProps) {
   const { element } = props;
-
-  const { refs, floatingStyles, middlewareData } = useAnchoredPosition(
-    'bottom-end',
-    6
-  );
 
   const blockBacklinksSelector = useCallback(
     (state: Store) => state.blockIdToBacklinksMap[element.id] ?? [],
@@ -54,35 +48,28 @@ export default function BacklinksPopover(props: BacklinksPopoverProps) {
   }, [numOfMatches, currentElementText, blockBacklinks, element.id]);
 
   return numOfMatches > 0 ? (
-    <Popover as={Fragment}>
-      {({ open }) => (
-        <>
-          <Popover.Button
-            ref={refs.setReference}
-            className="focus:outline-hidden absolute -right-8 top-0.5 flex h-6 w-6 select-none items-center justify-center rounded-sm text-sm font-medium text-primary-700 hover:bg-gray-100 active:bg-gray-200 dark:text-primary-400 dark:hover:bg-gray-800 dark:active:bg-gray-700"
+    <Popover.Root>
+      <Popover.Trigger
+        className="focus:outline-hidden absolute -right-8 top-0.5 flex h-6 w-6 select-none items-center justify-center rounded-sm text-sm font-medium text-primary-700 hover:bg-gray-100 active:bg-gray-200 dark:text-primary-400 dark:hover:bg-gray-800 dark:active:bg-gray-700"
+        contentEditable={false}
+      >
+        {numOfMatches}
+      </Popover.Trigger>
+      <Popover.Portal container={appContainerRef}>
+        <Popover.Positioner
+          className="data-anchor-hidden:pointer-events-none data-anchor-hidden:invisible z-10"
+          align="end"
+          sideOffset={6}
+        >
+          <Popover.Popup
+            className="outline-hidden max-h-128 w-64 overflow-y-auto rounded bg-white p-2 shadow-popover dark:bg-gray-800 md:w-96 lg:w-128"
             contentEditable={false}
+            aria-label="Block references"
           >
-            {numOfMatches}
-          </Popover.Button>
-          {open && (
-            <Portal>
-              <Popover.Panel
-                className={`z-10 max-h-128 w-64 overflow-y-auto rounded bg-white p-2 shadow-popover dark:bg-gray-800 md:w-96 lg:w-128 ${
-                  middlewareData.hide?.referenceHidden
-                    ? 'pointer-events-none invisible'
-                    : ''
-                }`}
-                contentEditable={false}
-                static
-                ref={refs.setFloating}
-                style={floatingStyles}
-              >
-                <BlockBacklinks backlinks={blockBacklinks} />
-              </Popover.Panel>
-            </Portal>
-          )}
-        </>
-      )}
-    </Popover>
+            <BlockBacklinks backlinks={blockBacklinks} />
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   ) : null;
 }

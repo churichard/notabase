@@ -1,16 +1,15 @@
-import type { JSX } from 'react';
-import { Menu } from '@headlessui/react';
+import { useRef, type JSX } from 'react';
+import { Popover } from '@base-ui/react/popover';
 import {
   IconAlertCircle,
   IconCircleCheck,
   IconWorldUpload,
 } from '@tabler/icons-react';
-import Portal from 'components/Portal';
+import { appContainerRef } from 'components/Portal';
 import { useCurrentNote } from 'utils/useCurrentNote';
 import { Visibility } from 'types/supabase';
 import { useStore } from 'lib/store';
 import useFeature from 'utils/useFeature';
-import useAnchoredPosition from 'utils/useAnchoredPosition';
 import { Feature } from 'constants/pricing';
 import PublishMenuContent from './PublishMenuContent';
 
@@ -24,7 +23,7 @@ export default function PublishMenu() {
 
   const hasPublishingFeature = useFeature(Feature.Publish);
 
-  const { refs, floatingStyles } = useAnchoredPosition('bottom-start');
+  const popupRef = useRef<HTMLDivElement>(null);
 
   const buttonClassName =
     'rounded-sm hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-700 dark:active:bg-gray-600';
@@ -61,35 +60,31 @@ export default function PublishMenu() {
   }
 
   return (
-    <Menu>
-      {({ open }) => (
-        <>
-          <Menu.Button
-            ref={refs.setReference}
-            className={buttonClassName}
-            data-testid="publish-menu-button"
+    <Popover.Root>
+      <Popover.Trigger
+        className={buttonClassName}
+        data-testid="publish-menu-button"
+      >
+        <span className="flex items-center px-2 py-1">{publishButton}</span>
+      </Popover.Trigger>
+      <Popover.Portal container={appContainerRef}>
+        <Popover.Positioner className="z-10" align="start">
+          <Popover.Popup
+            ref={popupRef}
+            // Focus the popup so the checkbox doesn't open with a focus ring
+            initialFocus={popupRef}
+            data-testid="publish-menu"
+            aria-label="Publish to the web"
+            className="outline-hidden max-w-(--available-width) w-128 overflow-hidden rounded-sm bg-white p-6 shadow-popover dark:bg-gray-800"
           >
-            <span className="flex items-center px-2 py-1">{publishButton}</span>
-          </Menu.Button>
-          {open && (
-            <Portal>
-              <Menu.Items
-                ref={refs.setFloating}
-                data-testid="publish-menu"
-                className="focus:outline-hidden z-10 w-128 overflow-hidden rounded-sm bg-white p-6 shadow-popover dark:bg-gray-800"
-                static
-                style={floatingStyles}
-              >
-                <PublishMenuContent
-                  hasPublishingFeature={hasPublishingFeature}
-                  noteId={currentNote.id}
-                  isNotePrivate={isNotePrivate}
-                />
-              </Menu.Items>
-            </Portal>
-          )}
-        </>
-      )}
-    </Menu>
+            <PublishMenuContent
+              hasPublishingFeature={hasPublishingFeature}
+              noteId={currentNote.id}
+              isNotePrivate={isNotePrivate}
+            />
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

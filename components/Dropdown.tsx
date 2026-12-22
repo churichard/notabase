@@ -1,16 +1,14 @@
-import { ReactNode, MouseEventHandler, useCallback } from 'react';
-import { Menu } from '@headlessui/react';
+import type { ReactNode } from 'react';
+import { Menu, type MenuPositionerProps } from '@base-ui/react/menu';
 import type { Placement } from '@floating-ui/react';
-import useAnchoredPosition from 'utils/useAnchoredPosition';
-import Portal from './Portal';
+import { appContainerRef } from './Portal';
 import Tooltip from './Tooltip';
 
 type Props = {
   buttonChildren: ReactNode;
   children: ReactNode;
   buttonClassName?: string;
-  itemsClassName?: string;
-  placement?: Placement;
+  side?: MenuPositionerProps['side'];
   // Distance between the button and the menu
   gap?: number;
   tooltipContent?: ReactNode;
@@ -22,56 +20,79 @@ export default function Dropdown(props: Props) {
     buttonChildren,
     children,
     buttonClassName = '',
-    itemsClassName = '',
-    placement,
+    side,
     gap,
     tooltipContent,
     tooltipPlacement,
   } = props;
 
-  const { refs, floatingStyles } = useAnchoredPosition(placement, gap);
-
   return (
-    <Menu>
-      {({ open }) => (
-        <>
-          <Menu.Button
-            data-testid="dropdown-button"
-            ref={refs.setReference}
-            className={buttonClassName}
-            contentEditable={false}
-          >
-            <Tooltip
-              disabled={!tooltipContent}
-              content={tooltipContent}
-              delay={[200, 0]}
-              placement={tooltipPlacement}
-            >
-              <span>{buttonChildren}</span>
-            </Tooltip>
-          </Menu.Button>
-          {open && (
-            <Portal>
-              <Menu.Items
-                ref={refs.setFloating}
-                className={`focus:outline-hidden z-20 w-52 overflow-hidden rounded-sm bg-white text-sm shadow-popover dark:bg-gray-800 ${itemsClassName}`}
-                static
-                style={floatingStyles}
-              >
-                {children}
-              </Menu.Items>
-            </Portal>
-          )}
-        </>
-      )}
-    </Menu>
+    <Menu.Root>
+      <Menu.Trigger
+        data-testid="dropdown-button"
+        className={buttonClassName}
+        contentEditable={false}
+      >
+        <Tooltip
+          disabled={!tooltipContent}
+          content={tooltipContent}
+          delay={[200, 0]}
+          placement={tooltipPlacement}
+        >
+          <span>{buttonChildren}</span>
+        </Tooltip>
+      </Menu.Trigger>
+      <DropdownPopup side={side} sideOffset={gap} className="w-52">
+        {children}
+      </DropdownPopup>
+    </Menu.Root>
   );
 }
+
+type DropdownPopupProps = Pick<
+  MenuPositionerProps,
+  'side' | 'sideOffset' | 'alignOffset'
+> & {
+  children: ReactNode;
+  className?: string;
+  'data-testid'?: string;
+};
+
+/** The popup of a menu. Goes inside a `Menu.Root`, after its trigger. */
+export function DropdownPopup(props: DropdownPopupProps) {
+  const {
+    children,
+    className = 'w-56',
+    'data-testid': testId,
+    ...positionerProps
+  } = props;
+
+  return (
+    // The portal also holds the backdrop that blocks clicks outside the menu, so
+    // the z-index goes here to put both above the sidebar
+    <Menu.Portal
+      container={appContainerRef}
+      className="absolute left-0 top-0 z-20"
+    >
+      <Menu.Positioner align="start" {...positionerProps}>
+        <Menu.Popup
+          data-testid={testId}
+          className={`outline-hidden overflow-hidden rounded-sm bg-white text-sm shadow-popover dark:bg-gray-800 ${className}`}
+        >
+          {children}
+        </Menu.Popup>
+      </Menu.Positioner>
+    </Menu.Portal>
+  );
+}
+
+export const dropdownItemClassName =
+  'outline-hidden flex w-full cursor-pointer select-none items-center px-4 py-2 text-left text-sm text-gray-800 data-highlighted:bg-gray-100 dark:text-gray-200 dark:data-highlighted:bg-gray-700';
 
 type DropdownItemProps =
   | {
       children: ReactNode;
-      onClick: MouseEventHandler<HTMLButtonElement>;
+      onClick: () => void;
       as?: 'button';
       className?: string;
     }
@@ -84,33 +105,21 @@ type DropdownItemProps =
 
 export function DropdownItem(props: DropdownItemProps) {
   const { children, className = '' } = props;
+  const itemClassName = `${dropdownItemClassName} ${className}`;
 
-  const itemClassName = useCallback(
-    (focus: boolean) =>
-      `flex w-full items-center px-4 py-2 text-left text-sm text-gray-800 dark:text-gray-200 select-none ${
-        focus ? 'bg-gray-100 dark:bg-gray-700' : ''
-      } ${className}`,
-    [className]
-  );
-
-  return (
-    <Menu.Item>
-      {({ focus }) =>
-        props.as === 'a' ? (
-          <a
-            className={itemClassName(focus)}
-            href={props.href}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {children}
-          </a>
-        ) : (
-          <button className={itemClassName(focus)} onClick={props.onClick}>
-            {children}
-          </button>
-        )
-      }
+  return props.as === 'a' ? (
+    <Menu.LinkItem
+      className={itemClassName}
+      href={props.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      closeOnClick
+    >
+      {children}
+    </Menu.LinkItem>
+  ) : (
+    <Menu.Item className={itemClassName} onClick={props.onClick}>
+      {children}
     </Menu.Item>
   );
 }
