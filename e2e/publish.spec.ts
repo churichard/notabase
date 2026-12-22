@@ -174,32 +174,22 @@ test.describe('published pages', () => {
   test('public notes can only be read while the site is live', async () => {
     const visitor = createSupabaseClient();
     const readNoteIds = async () => {
-      const { data: published } = await visitor.rpc('get_published_notes', {
+      const { data } = await visitor.rpc('get_published_notes', {
         site_id: siteId,
       });
-      const { data: notes } = await visitor
-        .from('notes')
-        .select('id')
-        .eq('user_id', ownerId);
-      return {
-        published: published?.map((note: { id: string }) => note.id),
-        notes: notes?.map((note) => note.id),
-      };
+      return data?.map((note: { id: string }) => note.id);
     };
 
-    expect(await readNoteIds()).toEqual({
-      published: [PUBLIC_NOTE_ID],
-      notes: [PUBLIC_NOTE_ID],
-    });
+    expect(await readNoteIds()).toEqual([PUBLIC_NOTE_ID]);
 
     await updateSite({ is_active: false });
-    expect(await readNoteIds()).toEqual({ published: [], notes: [] });
+    expect(await readNoteIds()).toEqual([]);
 
     await updateSite({
       is_active: true,
       suspended_at: new Date().toISOString(),
     });
-    expect(await readNoteIds()).toEqual({ published: [], notes: [] });
+    expect(await readNoteIds()).toEqual([]);
 
     // The owner can still read their notes, but can't lift the suspension
     const { data: ownNotes } = await owner
@@ -218,7 +208,20 @@ test.describe('published pages', () => {
       .from('subscriptions')
       .update({ cancel_at_period_end: true })
       .eq('user_id', ownerId);
-    expect(await readNoteIds()).toEqual({ published: [], notes: [] });
+    expect(await readNoteIds()).toEqual([]);
+  });
+
+  test('published notes and sites cannot be listed', async () => {
+    const visitor = createSupabaseClient();
+    for (const table of ['notes', 'sites']) {
+      const { data, error } = await visitor.from(table).select('id');
+      expect(error).toBeNull();
+      expect(data).toEqual([]);
+    }
+
+    // The publish menu reads the owner's own site
+    const { data: ownSites } = await owner.from('sites').select('id');
+    expect(ownSites).toEqual([{ id: siteId }]);
   });
 
   test('suspending a site hides its page and images', async ({ page }) => {

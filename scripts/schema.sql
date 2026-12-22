@@ -255,18 +255,6 @@ ALTER TABLE public.sites ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Allows users to operate on their own records" ON public.notes
   USING (auth.uid() = user_id);
--- Public notes can only be read while their site is live
-CREATE POLICY "Enable select for public notes" ON public.notes
-  FOR SELECT USING (
-    visibility = 'public'::visibility
-    AND EXISTS (
-      SELECT 1
-      FROM public.sites
-      WHERE sites.user_id = notes.user_id
-        AND sites.is_active
-        AND sites.suspended_at IS NULL
-    )
-  );
 
 CREATE POLICY "Allow anyone to insert a new user" ON public.users
   FOR INSERT WITH CHECK (true);
@@ -276,8 +264,6 @@ CREATE POLICY "Allows users to operate on their own records" ON public.users
 CREATE POLICY "Enable select for users based on user_id" ON public.subscriptions
   FOR SELECT USING (auth.uid() = user_id);
 
-CREATE POLICY "Enable read access to the public" ON public.sites
-  FOR SELECT USING (true);
 CREATE POLICY "Users can read their own site" ON public.sites
   FOR SELECT USING ((select auth.uid()) = user_id);
 
