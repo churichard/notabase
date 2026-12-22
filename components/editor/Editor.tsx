@@ -3,6 +3,7 @@ import {
   useCallback,
   useMemo,
   useState,
+  ClipboardEvent,
   KeyboardEvent,
   memo,
   useSyncExternalStore,
@@ -18,6 +19,7 @@ import {
   toggleElement,
   toggleMark,
 } from 'editor/formatting';
+import insertPlainText from 'editor/insertPlainText';
 import { getDefaultEditorValue } from 'editor/constants';
 import { store, useStore } from 'lib/store';
 import { ElementType, Mark } from 'types/slate';
@@ -38,6 +40,9 @@ export type AddLinkPopoverState = {
   selection?: Range;
   isLink?: boolean;
 };
+
+// Safari uses the second one
+const isPlainTextPasteHotkey = isHotkey(['mod+shift+v', 'mod+alt+shift+v']);
 
 type Props = {
   noteId: string;
@@ -194,8 +199,26 @@ function Editor(props: Props) {
     [editor, setAddLinkPopoverState]
   );
 
+  // The paste event is the same for every way to paste, so remember whether the
+  // key press right before it was the shortcut for pasting plain text
+  const isPlainTextPasteRef = useRef(false);
+
+  const onPaste = useCallback(
+    (event: ClipboardEvent<HTMLDivElement>) => {
+      const isPlainTextPaste = isPlainTextPasteRef.current;
+      isPlainTextPasteRef.current = false;
+      if (isPlainTextPaste && event.clipboardData.getData('text/plain')) {
+        event.preventDefault();
+        insertPlainText(editor, event.clipboardData);
+      }
+    },
+    [editor]
+  );
+
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
+      isPlainTextPasteRef.current = isPlainTextPasteHotkey(event.nativeEvent);
+
       // Handle keyboard shortcuts for adding marks
       for (const { hotkey, callback } of hotkeys) {
         if (isHotkey(hotkey, event.nativeEvent)) {
@@ -246,7 +269,9 @@ function Editor(props: Props) {
         renderLeaf={EditorLeaf}
         placeholder="Start typing here…"
         onKeyDown={onKeyDown}
+        onPaste={onPaste}
         onPointerDown={(event) => {
+          isPlainTextPasteRef.current = false;
           // Safari doesn't send pointerup after dragging a selection handle, so
           // hiding the toolbar on touch would leave it hidden
           if (event.pointerType === 'mouse') {

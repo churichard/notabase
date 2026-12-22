@@ -223,8 +223,9 @@ export async function setSelection(locator: Locator, text: string) {
 }
 
 /**
- * Dispatches a paste event with `data` as the clipboard contents.
- * See https://developer.mozilla.org/en-US/docs/Web/API/Element/paste_event
+ * Pastes `data` into the element, by firing the events that a browser fires.
+ * If the paste event isn't canceled, the browser follows it with a beforeinput
+ * event, which is where Slate handles everything except for plain text.
  */
 export async function paste(
   locator: Locator,
@@ -233,11 +234,21 @@ export async function paste(
 ) {
   await locator.evaluate(
     (el, { data, type }) => {
-      const pasteEvent = Object.assign(
-        new Event('paste', { bubbles: true, cancelable: true }),
-        { clipboardData: { getData: () => data, types: [type] } }
+      const dataTransfer = new DataTransfer();
+      dataTransfer.setData(type, data);
+      const init = { bubbles: true, cancelable: true };
+      const shouldInsert = el.dispatchEvent(
+        new ClipboardEvent('paste', { ...init, clipboardData: dataTransfer })
       );
-      el.dispatchEvent(pasteEvent);
+      if (shouldInsert) {
+        el.dispatchEvent(
+          new InputEvent('beforeinput', {
+            ...init,
+            inputType: 'insertFromPaste',
+            dataTransfer,
+          })
+        );
+      }
     },
     { data, type }
   );

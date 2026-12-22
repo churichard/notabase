@@ -104,22 +104,26 @@ test.describe('with html', () => {
     );
 
     // Unordered list
+    const bulletedItems = editor.locator('ul li');
+    await expect(bulletedItems).toHaveCount(3);
     await expectExactText(
-      paragraphs.nth(3),
+      bulletedItems.nth(0),
       'Non enim iam stirpis bonum quaeret, sed animalis.'
     );
     await expectExactText(
-      paragraphs.nth(4),
+      bulletedItems.nth(1),
       'In qua si nihil est praeter rationem, sit in una virtute finis bonorum;'
     );
     await expectExactText(
-      paragraphs.nth(5),
+      bulletedItems.nth(2),
       'Quid de Platone aut de Democrito loquar?'
     );
 
     // Ordered list
+    const numberedItems = editor.locator('ol li');
+    await expect(numberedItems).toHaveCount(5);
     await expectExactText(
-      paragraphs.nth(7),
+      numberedItems.nth(0),
       'Atque ut ceteri dicere existimantur melius quam facere, sic hi mihi videntur facere melius quam dicere.'
     );
 
@@ -207,5 +211,58 @@ test.describe('with html', () => {
       editor.getByTestId('paragraph'),
       'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.'
     );
+  });
+
+  test('keeps multi-line code in the same code block', async ({ page }) => {
+    await visitNote(page, NOTE_ID);
+    const editor = getEditor(page);
+
+    await moveCursorToStart(editor);
+    await page.keyboard.press('ControlOrMeta+Shift+8');
+    await paste(editor, 'if (a) {\n  b();\n}');
+
+    await expect(editor.locator('code')).toHaveCount(1);
+    await expectExactText(editor.locator('code'), 'if (a) {\n  b();\n}');
+  });
+
+  test('formats pasted Markdown', async ({ page }) => {
+    await visitNote(page, NOTE_ID);
+    const editor = getEditor(page);
+
+    await moveCursorToStart(editor);
+    await paste(editor, '1. **One**\n- Two\n- Three\n2. **Four**');
+
+    await expect(editor.locator('ol')).toHaveCount(1);
+    await expect(editor.locator('ol ul li')).toHaveCount(2);
+    await expectExactText(editor.locator('b').nth(1), 'Four');
+  });
+
+  test('pastes Markdown as it is with the plain text shortcut', async ({
+    page,
+  }) => {
+    await visitNote(page, NOTE_ID);
+    const editor = getEditor(page);
+    const paragraphs = editor.getByTestId('paragraph');
+
+    await moveCursorToStart(editor);
+    // Playwright can't press this shortcut in every OS, so fire its events
+    const isMac = process.platform === 'darwin';
+    await editor.dispatchEvent('keydown', {
+      key: 'V',
+      keyCode: 86,
+      shiftKey: true,
+      metaKey: isMac,
+      ctrlKey: !isMac,
+    });
+    await paste(editor, '- One\n- **Two**');
+
+    await expectExactText(paragraphs.nth(0), '- One');
+    await expectExactText(paragraphs.nth(1), '- **Two**');
+
+    await expect(editor.locator('li')).toHaveCount(0);
+
+    // The next paste is formatted again
+    await paste(editor, '\n- One\n- **Two**');
+    await expect(editor.locator('ul li')).toHaveCount(2);
   });
 });

@@ -21,4 +21,38 @@ const customJestConfig = {
   testEnvironment: 'jest-environment-jsdom',
 };
 
-module.exports = createJestConfig(customJestConfig);
+// The Markdown parser's packages only ship ES modules, so Jest has to transform
+// them. They're added to the packages that next/jest already transforms, which
+// can't be done through the config above.
+const ESM_PACKAGES = [
+  'bail',
+  'ccount',
+  'character-entities.*',
+  'decode-named-character-reference',
+  'devlop',
+  'escape-string-regexp',
+  'is-plain-obj',
+  'longest-streak',
+  'markdown-table',
+  'mdast-util-.*',
+  'micromark.*',
+  'remark-.*',
+  'trough',
+  'unified',
+  'unist-util-.*',
+  'vfile.*',
+  'zwitch',
+];
+
+module.exports = async () => {
+  const config = await createJestConfig(customJestConfig)();
+  return {
+    ...config,
+    transformIgnorePatterns: config.transformIgnorePatterns.map((pattern) =>
+      pattern.replace(
+        '/node_modules/(?!.pnpm)(?!(',
+        `$&${ESM_PACKAGES.join('|')}|`
+      )
+    ),
+  };
+};

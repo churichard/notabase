@@ -7,15 +7,14 @@ export default function handleMark(
   type: Mark,
   result: RegExpMatchArray,
   endOfMatchPoint: Point,
-  textToInsertLength: number
+  textToInsert: string
 ): boolean {
   const [, startMark, textToFormat, endMark] = result;
 
-  const textRange = deleteMarkup(editor, endOfMatchPoint, {
+  const textRange = deleteMarkup(editor, endOfMatchPoint, textToInsert, {
     startMark: startMark.length,
     text: textToFormat.length,
     endMark: endMark.length,
-    textToInsert: textToInsertLength,
   });
 
   // Add formatting mark to the text to format
