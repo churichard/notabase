@@ -22,8 +22,8 @@ describe('ReadOnlyEditor', () => {
     const sharedNode = value[1];
     const editor = withReact(createEditor());
 
-    // A note editor, then a block reference to its second paragraph that
-    // renders the same node object, as the block reference element does
+    // A note editor, then a backlink preview of its second paragraph that
+    // renders the same node object
     render(
       <>
         <Slate editor={editor} initialValue={value}>

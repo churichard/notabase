@@ -380,39 +380,5 @@
         ]
       }
     ]
-  },
-  {
-    "id": "c5e7a286-5ee7-40fa-bd36-5df278ba9575",
-    "title": "Block Reference Test",
-    "content": [
-      {
-        "id": "d8e6d490-f103-4857-b672-9c568d121941",
-        "type": "paragraph",
-        "children": [
-          {
-            "text": ""
-          }
-        ]
-      },
-      {
-        "id": "67d12e1d-3347-4a94-8533-ace2798b69bb",
-        "type": "paragraph",
-        "children": [
-          {
-            "text": "This paragraph will be referenced."
-          }
-        ]
-      },
-      {
-        "id": "e78da8ce-0a78-4ba2-bd62-d26bd099d9e2",
-        "type": "block-reference",
-        "blockId": "67d12e1d-3347-4a94-8533-ace2798b69bb",
-        "children": [
-          {
-            "text": "This paragraph will be referenced."
-          }
-        ]
-      }
-    ]
   }
 ]

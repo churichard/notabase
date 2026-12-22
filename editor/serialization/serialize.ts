@@ -23,7 +23,6 @@ THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 import { Element, Text } from 'slate';
 import {
-  BlockReference,
   CheckListItem,
   ElementType,
   ExternalLink,
@@ -33,8 +32,6 @@ import {
   Tag,
 } from 'types/slate';
 import { isVoid } from 'editor/plugins/withVoidElements';
-import { computeBlockReference } from 'editor/backlinks/useBlockReference';
-import { store } from 'lib/store';
 import { isListType } from 'editor/formatting';
 
 type LeafType = FormattedText & { parentType?: ElementType };
@@ -192,19 +189,6 @@ export default function serialize(
 
     case ElementType.ThematicBreak:
       return `---\n\n`;
-
-    case ElementType.BlockReference: {
-      const blockRef = chunk as BlockReference;
-      const reference = computeBlockReference(
-        store.getState().notes,
-        blockRef.blockId
-      );
-      if (reference) {
-        return serialize(reference.element);
-      } else {
-        return children;
-      }
-    }
 
     default:
       return children;

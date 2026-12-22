@@ -6,7 +6,6 @@ const VOID_ELEMENTS: Array<ElementType> = [
   ElementType.Tag,
   ElementType.ThematicBreak,
   ElementType.Image,
-  ElementType.BlockReference,
 ];
 
 const withVoidElements = (editor: Editor) => {
