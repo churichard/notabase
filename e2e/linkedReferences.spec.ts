@@ -185,8 +185,7 @@ test.describe('linked references', () => {
     // click on the delete dropdown-menu-item
     await page
       .getByTestId('note-menu-button-dropdown')
-      .locator('button')
-      .filter({ hasText: 'Delete' })
+      .getByRole('menuitem', { name: 'Delete' })
       .click();
 
     // wait for the note to be deleted
