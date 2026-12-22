@@ -1,6 +1,7 @@
 export interface MdastNode {
   type?: string;
   ordered?: boolean;
+  start?: number | null;
   value?: string;
   text?: string;
   children?: Array<MdastNode>;
@@ -11,9 +12,9 @@ export interface MdastNode {
   data?: {
     alias?: string;
   };
-  parentType?: string; // custom attribute specifying the parent type
+  source?: string; // custom attribute with the Markdown source of a wiki link
   // mdast metadata
-  position?: unknown;
+  position?: { start: { offset?: number }; end: { offset?: number } };
   spread?: unknown;
   checked?: unknown;
   indent?: unknown;

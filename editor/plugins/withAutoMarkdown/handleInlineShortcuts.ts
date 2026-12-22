@@ -1,4 +1,4 @@
-import { Editor, Range, Point } from 'slate';
+import { Editor, Range, Point, Transforms } from 'slate';
 import { v4 as uuidv4 } from 'uuid';
 import { toast } from 'react-toastify';
 import { ElementType, Mark } from 'types/slate';
@@ -82,25 +82,15 @@ const handleInlineShortcuts = (editor: Editor, text: string): boolean => {
 
     let handled = false;
     if (isMark(type)) {
-      handled = handleMark(editor, type, result, endOfMatchPoint, text.length);
+      handled = handleMark(editor, type, result, endOfMatchPoint, text);
     } else if (type === ElementType.ExternalLink) {
-      handled = handleExternalLink(
-        editor,
-        result,
-        endOfMatchPoint,
-        text.length
-      );
+      handled = handleExternalLink(editor, result, endOfMatchPoint, text);
     } else if (type === ElementType.NoteLink) {
-      handled = handleNoteLink(editor, result, endOfMatchPoint, text.length);
+      handled = handleNoteLink(editor, result, endOfMatchPoint, text);
     } else if (type === CustomInlineShortcuts.CustomNoteLink) {
-      handled = handleCustomNoteLink(
-        editor,
-        result,
-        endOfMatchPoint,
-        text.length
-      );
+      handled = handleCustomNoteLink(editor, result, endOfMatchPoint, text);
     } else if (type === ElementType.Tag) {
-      handled = handleTag(editor, result, endOfMatchPoint, text.length);
+      handled = handleTag(editor, result, endOfMatchPoint, text);
     }
 
     if (handled) {
@@ -143,76 +133,31 @@ export const getOrCreateNoteId = (noteTitle: string): string | null => {
 };
 
 type MarkupLengths = { startMark: number; text: number; endMark: number };
-type MarkupLengthsWithTextToInsert = MarkupLengths & { textToInsert: number };
 
-// Gets the markup lengths to remove, given that the textToInsertLength is the length
-// of the text that has not been inserted into the editor
-const getMarkupLengths = (
-  markupLengths: MarkupLengthsWithTextToInsert
-): MarkupLengths => {
-  let currTextToInsertLength = markupLengths.textToInsert;
-  let currStartMarkLength = markupLengths.startMark;
-  let currTextLength = markupLengths.text;
-  let currEndMarkLength = markupLengths.endMark;
-
-  // Subtract textToInsertLength from the end mark
-  if (currTextToInsertLength > 0 && currEndMarkLength > 0) {
-    currEndMarkLength = Math.max(currEndMarkLength - currTextToInsertLength, 0);
-    currTextToInsertLength -= markupLengths.endMark - currEndMarkLength;
-  }
-
-  // Subtract textToInsertLength from the text
-  if (currTextToInsertLength > 0 && currTextLength > 0) {
-    currTextLength = Math.max(currTextLength - currTextToInsertLength, 0);
-    currTextToInsertLength -= markupLengths.text - currTextLength;
-  }
-
-  // Subtract textToInsertLength from the start mark
-  if (currTextToInsertLength > 0 && currStartMarkLength > 0) {
-    currStartMarkLength = Math.max(
-      currStartMarkLength - currTextToInsertLength,
-      0
-    );
-    currTextToInsertLength -= markupLengths.startMark - currStartMarkLength;
-  }
-
-  return {
-    startMark: currStartMarkLength,
-    text: currTextLength,
-    endMark: currEndMarkLength,
-  };
-};
-
-// Deletes beginning and ending markup and returns the range of the text in the middle
+// Inserts the text that triggered the shortcut, deletes the beginning and ending
+// markup, and returns the range of the text in the middle
 export const deleteMarkup = (
   editor: Editor,
-  point: Point,
-  lengths: MarkupLengthsWithTextToInsert
+  endOfMatchPoint: Point,
+  textToInsert: string,
+  lengths: MarkupLengths
 ): Range => {
-  const {
-    startMark: startMarkLength,
-    text: textLength,
-    endMark: endMarkLength,
-  } = getMarkupLengths(lengths);
+  // The text can have more than the ending mark in it if it was pasted, so it
+  // needs to be in the editor before the marks are deleted
+  Transforms.insertText(editor, textToInsert);
 
-  const pointPath = point.path;
-  let pointOffset = point.offset;
+  const { path } = endOfMatchPoint;
+  const textEnd =
+    endOfMatchPoint.offset + textToInsert.length - lengths.endMark;
+  const textStart = textEnd - lengths.text;
 
-  // Delete the ending mark
-  deleteText(editor, pointPath, pointOffset, endMarkLength);
-  pointOffset -= endMarkLength;
-
-  // Delete the start mark
-  deleteText(editor, pointPath, pointOffset - textLength, startMarkLength);
-  pointOffset -= startMarkLength;
+  deleteText(editor, path, textEnd + lengths.endMark, lengths.endMark);
+  deleteText(editor, path, textStart, lengths.startMark);
 
   // Return range of the text to format
   return {
-    anchor: { path: pointPath, offset: pointOffset },
-    focus: {
-      path: pointPath,
-      offset: pointOffset - textLength,
-    },
+    anchor: { path, offset: textEnd - lengths.startMark },
+    focus: { path, offset: textStart - lengths.startMark },
   };
 };
 

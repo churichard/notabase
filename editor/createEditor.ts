@@ -11,17 +11,28 @@ import withVoidElements from 'editor/plugins/withVoidElements';
 import withNodeId from 'editor/plugins/withNodeId';
 import withTags from 'editor/plugins/withTags';
 import withHtml from 'editor/plugins/withHtml';
+import withLists from 'editor/plugins/withLists';
+import withMarkdown from 'editor/plugins/withMarkdown';
+import withCodeBlocks from 'editor/plugins/withCodeBlocks';
 
 const createNotabaseEditor = () =>
   withNormalization(
     withCustomDeleteBackward(
       withAutoMarkdown(
-        withHtml(
-          withBlockBreakout(
-            withVoidElements(
-              withImages(
-                withTags(
-                  withLinks(withNodeId(withHistory(withReact(createEditor()))))
+        withCodeBlocks(
+          withMarkdown(
+            withHtml(
+              withLists(
+                withBlockBreakout(
+                  withVoidElements(
+                    withImages(
+                      withTags(
+                        withLinks(
+                          withNodeId(withHistory(withReact(createEditor())))
+                        )
+                      )
+                    )
+                  )
                 )
               )
             )

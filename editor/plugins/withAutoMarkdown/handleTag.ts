@@ -7,16 +7,15 @@ export default function handleTag(
   editor: Editor,
   result: RegExpMatchArray,
   endOfMatchPoint: Point,
-  textToInsertLength: number
+  textToInsert: string
 ): boolean {
   const [, tagName, endMark] = result;
 
   // Convert the tag name to a tag
-  const tagRange = deleteMarkup(editor, endOfMatchPoint, {
+  const tagRange = deleteMarkup(editor, endOfMatchPoint, textToInsert, {
     startMark: 0,
     text: tagName.length,
     endMark: endMark.length,
-    textToInsert: textToInsertLength,
   });
 
   const tag: Tag = {

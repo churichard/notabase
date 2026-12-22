@@ -7,7 +7,7 @@ export default function handleCustomNoteLink(
   editor: Editor,
   result: RegExpMatchArray,
   endOfMatchPoint: Point,
-  textToInsertLength: number
+  textToInsert: string
 ): boolean {
   const [, startMark, linkText, middleMark, noteTitle, endMark] = result;
 
@@ -19,11 +19,10 @@ export default function handleCustomNoteLink(
   }
 
   // Wrap text in a link
-  const linkTextRange = deleteMarkup(editor, endOfMatchPoint, {
+  const linkTextRange = deleteMarkup(editor, endOfMatchPoint, textToInsert, {
     startMark: startMark.length,
     text: linkText.length,
     endMark: middleMark.length + noteTitle.length + endMark.length,
-    textToInsert: textToInsertLength,
   });
   const link: NoteLink = {
     id: createNodeId(),

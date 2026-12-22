@@ -60,6 +60,18 @@ describe('normalizeInlineImages', () => {
       expect(result.numOfStrippedImages).toBe(1);
     });
 
+    it('removes a list when stripping empties it', async () => {
+      const list = {
+        id: 'list-1',
+        type: ElementType.BulletedList,
+        children: [imageNode(DATA_URL)],
+      } as Descendant;
+      const result = await normalizeInlineImages([list]);
+
+      expect(result.content).toEqual([]);
+      expect(result.numOfStrippedImages).toBe(1);
+    });
+
     it('keeps images with regular urls', async () => {
       const image = imageNode('https://example.com/image.png');
       const result = await normalizeInlineImages([image]);

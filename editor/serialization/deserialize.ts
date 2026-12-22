@@ -21,37 +21,37 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
-import { Descendant } from 'slate';
+import { Descendant, Text } from 'slate';
 import { ElementType, Mark } from 'types/slate';
 import { createNodeId } from 'editor/plugins/withNodeId';
 import { MdastNode } from './types';
 
-export type OptionType = Record<string, never>;
+export type OptionType = {
+  /**
+   * Returns the id of the note that a wiki link links to. If there isn't one, then
+   * the link is kept as text. By default, all links are kept without a note id.
+   */
+  getNoteId?: (noteTitle: string) => string | undefined;
+};
 
+/** Converts a Markdown node to Slate nodes. */
 export default function deserialize(
   node: MdastNode,
   opts?: OptionType
-): Descendant {
-  let children = [{ text: '' }];
+): Descendant[] {
+  const nodes = toSlate(node, opts);
+  return Array.isArray(nodes) ? nodes : [nodes];
+}
 
-  if (
-    node.children &&
-    Array.isArray(node.children) &&
-    node.children.length > 0
-  ) {
-    // oxlint-disable-next-line typescript/ban-ts-comment
-    // @ts-ignore
-    children = node.children.map((c: MdastNode) =>
-      deserialize(
-        {
-          ...c,
-          ordered: node.ordered || false,
-          parentType: node.type,
-        },
-        opts
-      )
-    );
-  }
+const toSlate = (
+  node: MdastNode,
+  opts?: OptionType
+): Descendant | Descendant[] => {
+  const deserializedChildren = (node.children ?? []).flatMap((child) =>
+    deserialize(child, opts)
+  );
+  const children: Descendant[] =
+    deserializedChildren.length > 0 ? deserializedChildren : [{ text: '' }];
 
   switch (node.type) {
     case 'heading':
@@ -98,13 +98,18 @@ export default function deserialize(
       };
     case 'wikiLink': {
       const noteTitle = node.value?.split('/').pop() ?? ''; // Handle pathnames by removing the last slash and everything before it
-      // Note ids are omitted and are added later
+      const noteId = opts?.getNoteId?.(noteTitle);
+      if (opts?.getNoteId && !noteId) {
+        return { text: node.source ?? '' };
+      }
+      // Note ids are added later if there isn't a getNoteId option
       // oxlint-disable-next-line typescript/ban-ts-comment
       // @ts-ignore
       return {
         id: createNodeId(),
         type: ElementType.NoteLink,
         noteTitle,
+        ...(noteId ? { noteId } : {}),
         ...(node.data?.alias && node.data.alias !== node.value
           ? { customText: node.data.alias }
           : {}),
@@ -133,30 +138,17 @@ export default function deserialize(
     case 'html':
       return { text: node.value?.replace(/<br>|<br\/>/g, '\n') || '' };
 
+    case 'break':
+      return { text: '\n' };
+
     case 'emphasis':
-      return {
-        [Mark.Italic]: true,
-        ...forceLeafNode(children),
-        ...persistLeafFormats(children),
-      };
+      return addMark(children, Mark.Italic);
     case 'strong':
-      return {
-        [Mark.Bold]: true,
-        ...forceLeafNode(children),
-        ...persistLeafFormats(children),
-      };
+      return addMark(children, Mark.Bold);
     case 'delete':
-      return {
-        [Mark.Strikethrough]: true,
-        ...forceLeafNode(children),
-        ...persistLeafFormats(children),
-      };
+      return addMark(children, Mark.Strikethrough);
     case 'inlineCode':
-      return {
-        [Mark.Code]: true,
-        text: node.value ?? '',
-        ...persistLeafFormats(children),
-      };
+      return { [Mark.Code]: true, text: node.value ?? '' };
     case 'thematicBreak':
       return {
         id: createNodeId(),
@@ -168,25 +160,12 @@ export default function deserialize(
     default:
       return { text: node.value || '' };
   }
-}
+};
 
-const forceLeafNode = (children: Array<{ text?: string }>) => ({
-  text: children.map((k) => k?.text).join(''),
-});
-
-// This function is will take any unknown keys, and bring them up a level
-// allowing leaf nodes to have many different formats at once
-// for example, bold and italic on the same node
-function persistLeafFormats(children: Array<MdastNode>) {
-  return children.reduce((acc, node) => {
-    Object.keys(node).forEach(function (key) {
-      if (key === 'children' || key === 'type' || key === 'text') return;
-
-      // oxlint-disable-next-line typescript/ban-ts-comment
-      // @ts-ignore
-      acc[key] = node[key];
-    });
-
-    return acc;
-  }, {});
-}
+/** Adds a mark to all of the text in the nodes, including the text of links. */
+const addMark = (nodes: Descendant[], mark: Mark): Descendant[] =>
+  nodes.map((node) =>
+    Text.isText(node)
+      ? { ...node, [mark]: true }
+      : ({ ...node, children: addMark(node.children, mark) } as Descendant)
+  );

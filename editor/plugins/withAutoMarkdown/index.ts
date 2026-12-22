@@ -16,7 +16,9 @@ const withAutoMarkdown = (editor: Editor) => {
 
   editor.insertData = (data) => {
     const text = data.getData('text/plain');
-    const handled = handleAutoMarkdown(editor, text);
+    // Pasted lines become separate blocks, which shortcuts can't handle
+    const isSingleLine = !!text && !/[\r\n]/.test(text);
+    const handled = isSingleLine && handleAutoMarkdown(editor, text);
     if (!handled) {
       insertData(data);
     }

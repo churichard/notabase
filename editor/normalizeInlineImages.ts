@@ -2,6 +2,7 @@ import { Element, type Descendant } from 'slate';
 import { ElementType, type Image } from 'types/slate';
 import { store } from 'lib/store';
 import { PlanId } from 'constants/pricing';
+import { isListType } from './formatting';
 import { uploadImage } from './plugins/withImages';
 
 const DATA_IMAGE_PATTERN = /^data:(image\/[a-z0-9.+-]+);base64,/i;
@@ -48,6 +49,8 @@ export const normalizeInlineImages = async (
         }
 
         const children = await normalizeNodes(normalized.children);
+        // Lists cannot contain text, so remove a list that only had images
+        if (children.length === 0 && isListType(normalized.type)) return null;
         return {
           ...normalized,
           // Slate elements must have at least one child
