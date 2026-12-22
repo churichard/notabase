@@ -22,6 +22,7 @@ Notabase is a note-taking app built with Next.js (pages router), Supabase (auth,
 - Unit tests live in `__tests__/`, mirroring the source path. Shared mocks are in `__mocks__/`.
 - In API routes, get the user from `getAuthenticatedUser` in `lib/server/getAuthenticatedUser.ts`, never from the request body.
 - `next.config.js` sets `trailingSlash: true`, so API URLs end in `/`.
+- For UI changes, take screenshots before and after, and record a video of anything that moves or responds to input. Playwright can do both. Show them to the user, and don't commit them.
 
 ## Database changes
 

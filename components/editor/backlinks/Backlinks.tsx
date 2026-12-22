@@ -37,7 +37,7 @@ export default function Backlinks(props: Props) {
   );
 }
 
-export const getNumOfMatches = (backlinks: Backlink[]) =>
+const getNumOfMatches = (backlinks: Backlink[]) =>
   backlinks.reduce(
     (numOfMatches, backlink) => numOfMatches + backlink.matches.length,
     0

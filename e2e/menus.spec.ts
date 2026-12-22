@@ -170,19 +170,4 @@ test.describe('menus', () => {
     await page.keyboard.press('Space');
     await expect(checkbox).not.toBeChecked();
   });
-
-  test('should list the references to a block', async ({ page }) => {
-    await visitNote(page, getNoteId('Block Reference Test'));
-
-    const button = getEditor(page).getByRole('button', {
-      name: '1',
-      exact: true,
-    });
-    await button.click();
-    const references = page.getByText('1 Block References');
-    await expect(references).toBeVisible();
-
-    await page.keyboard.press('Escape');
-    await expect(references).toHaveCount(0);
-  });
 });

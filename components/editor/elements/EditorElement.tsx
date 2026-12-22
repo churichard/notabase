@@ -1,7 +1,6 @@
 import { RenderElementProps } from 'slate-react';
 import { ElementType } from 'types/slate';
 import ParagraphElement from './ParagraphElement';
-import BlockRefElement from './BlockRefElement';
 import ImageElement from './ImageElement';
 import ThematicBreakElement from './ThematicBreakElement';
 import ExternalLinkElement from './ExternalLinkElement';
@@ -124,16 +123,6 @@ export default function EditorElement(props: EditorElementProps) {
         >
           {children}
         </ImageElement>
-      );
-    case ElementType.BlockReference:
-      return (
-        <BlockRefElement
-          className={className}
-          element={element}
-          attributes={attributes}
-        >
-          {children}
-        </BlockRefElement>
       );
     default:
       return (

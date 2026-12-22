@@ -1,10 +1,8 @@
 import { Element } from 'slate';
-import { ReferenceableBlockElement, ElementType } from 'types/slate';
+import { ContentBlock, ElementType } from 'types/slate';
 
-// Returns true if the element is of type ReferenceableBlockElement, false otherwise
-export const isReferenceableBlockElement = (
-  element: Element
-): element is ReferenceableBlockElement => {
+// Returns true if the element is of type ContentBlock, false otherwise
+export const isContentBlock = (element: Element): element is ContentBlock => {
   return (
     element.type === ElementType.Paragraph ||
     element.type === ElementType.HeadingOne ||
@@ -15,7 +13,6 @@ export const isReferenceableBlockElement = (
     element.type === ElementType.CodeBlock ||
     element.type === ElementType.ThematicBreak ||
     element.type === ElementType.Image ||
-    element.type === ElementType.BlockReference ||
     element.type === ElementType.CheckListItem
   );
 };

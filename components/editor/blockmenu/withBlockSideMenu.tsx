@@ -1,7 +1,6 @@
 import { ComponentType } from 'react';
-import { isReferenceableBlockElement } from 'editor/checks';
+import { isContentBlock } from 'editor/checks';
 import { EditorElementProps } from '../elements/EditorElement';
-import BacklinksPopover from './BacklinksPopover';
 import BlockMenuDropdown from './BlockMenuDropdown';
 
 export default function withBlockSideMenu(
@@ -10,7 +9,7 @@ export default function withBlockSideMenu(
   const ElementWithSideMenu = (props: EditorElementProps) => {
     const { element } = props;
 
-    if (!isReferenceableBlockElement(element)) {
+    if (!isContentBlock(element)) {
       return <EditorElement {...props} />;
     }
 
@@ -26,7 +25,6 @@ export default function withBlockSideMenu(
            */
           className="opacity-0.1 group-hover:opacity-100"
         />
-        <BacklinksPopover element={element} />
       </div>
     );
   };
