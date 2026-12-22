@@ -23,7 +23,7 @@ export default function SelectMenu<V>(props: Props<V>) {
     <div className="w-72">
       <Listbox value={value} onChange={onChange}>
         <div className="relative mt-1">
-          <Listbox.Button className="focus:outline-hidden relative w-full cursor-default rounded-lg bg-white py-2 pl-3 pr-10 text-left shadow-md focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-white/75 focus-visible:ring-offset-2 focus-visible:ring-offset-orange-300 sm:text-sm">
+          <Listbox.Button className="focus:outline-hidden relative w-full rounded-lg bg-white py-2 pl-3 pr-10 text-left shadow-md focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-white/75 focus-visible:ring-offset-2 focus-visible:ring-offset-orange-300 sm:text-sm">
             <span className="block truncate">{currItem?.name}</span>
             <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
               <IconSelector
@@ -44,7 +44,7 @@ export default function SelectMenu<V>(props: Props<V>) {
                   key={item.id}
                   value={item.value}
                   className={({ focus }) =>
-                    `relative cursor-default select-none py-2 pl-10 pr-4 ${
+                    `relative cursor-pointer select-none py-2 pl-10 pr-4 ${
                       focus
                         ? 'bg-primary-100 text-primary-500'
                         : 'text-gray-900'

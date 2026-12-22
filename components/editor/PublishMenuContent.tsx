@@ -96,7 +96,9 @@ export default function PublishMenuContent(props: Props) {
             onChange={(e) => setIsNestedNotesInputChecked(e.target.checked)}
             className="mr-2 rounded-sm text-primary-500"
           />
-          <label htmlFor="nestedNotesInput">Include all nested notes</label>
+          <label htmlFor="nestedNotesInput" className="cursor-pointer">
+            Include all nested notes
+          </label>
         </span>
         <Tooltip
           content="Get Notabase Pro to publish your notes on the web."

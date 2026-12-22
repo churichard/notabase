@@ -18,6 +18,13 @@
   ::file-selector-button {
     border-color: theme(colors.gray.200);
   }
+
+  /* Tailwind CSS v4 gives buttons the default cursor instead of a pointer. */
+  button:not(:disabled),
+  [role='button'],
+  input[type='checkbox']:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 @utility btn {
