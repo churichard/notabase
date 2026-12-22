@@ -137,7 +137,15 @@ function Note(props: Props) {
     if (note.title) {
       await updateBacklinks(note.title, note.id);
     }
-    setSyncState({ isTitleSynced: true, isContentSynced: true });
+    // The note can be edited while it's being saved, so only mark what was saved
+    // as synced. Returning a new object schedules another save for the rest.
+    const currentNote = store.getState().notes[note.id];
+    setSyncState((syncState) => ({
+      isTitleSynced:
+        syncState.isTitleSynced || currentNote?.title === note.title,
+      isContentSynced:
+        syncState.isContentSynced || currentNote?.content === note.content,
+    }));
   }, []);
 
   // Save the note in the database if it changes and it hasn't been saved yet
