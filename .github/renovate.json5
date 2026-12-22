@@ -48,6 +48,7 @@
       // Slate is still on 0.x, where a minor version can break the editor.
       matchPackageNames: [
         'slate',
+        'slate-dom',
         'slate-history',
         'slate-hyperscript',
         'slate-react',
