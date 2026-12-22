@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Menu, type MenuPositionerProps } from '@base-ui/react/menu';
 import type { Placement } from '@floating-ui/react';
-import { appContainerRef } from './Portal';
+import { appContainerRef } from 'components/Portal';
 import Tooltip from './Tooltip';
 
 type Props = {

@@ -1,4 +1,4 @@
-import { useRef, type JSX } from 'react';
+import { useRef, useState, type JSX } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import {
   IconAlertCircle,
@@ -23,6 +23,7 @@ export default function PublishMenu() {
 
   const hasPublishingFeature = useFeature(Feature.Publish);
 
+  const [isOpen, setIsOpen] = useState(false);
   const popupRef = useRef<HTMLDivElement>(null);
 
   const buttonClassName =
@@ -60,7 +61,7 @@ export default function PublishMenu() {
   }
 
   return (
-    <Popover.Root>
+    <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
       <Popover.Trigger
         className={buttonClassName}
         data-testid="publish-menu-button"
@@ -81,6 +82,7 @@ export default function PublishMenu() {
               hasPublishingFeature={hasPublishingFeature}
               noteId={currentNote.id}
               isNotePrivate={isNotePrivate}
+              onClose={() => setIsOpen(false)}
             />
           </Popover.Popup>
         </Popover.Positioner>

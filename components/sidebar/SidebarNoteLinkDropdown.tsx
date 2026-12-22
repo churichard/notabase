@@ -6,7 +6,6 @@ import { DropdownItem, DropdownPopup } from 'components/Dropdown';
 import MoveToModal from 'components/MoveToModal';
 import NoteMetadata from 'components/NoteMetadata';
 import useDeleteNote from 'utils/useDeleteNote';
-import Portal from '../Portal';
 
 type Props = {
   note: Note;
@@ -44,9 +43,7 @@ const SidebarNoteLinkDropdown = (props: Props) => {
         </DropdownPopup>
       </Menu.Root>
       {isMoveToModalOpen ? (
-        <Portal>
-          <MoveToModal noteId={note.id} setIsOpen={setIsMoveToModalOpen} />
-        </Portal>
+        <MoveToModal noteId={note.id} setIsOpen={setIsMoveToModalOpen} />
       ) : null}
     </>
   );
