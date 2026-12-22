@@ -6,12 +6,13 @@ import {
 } from '@tabler/icons-react';
 import publishNestedNotes from 'lib/api/publishNestedNotes';
 import updateNote from 'lib/api/updateNote';
-import { Visibility } from 'types/supabase';
+import { Visibility, type Site } from 'types/supabase';
 import { useStore } from 'lib/store';
 import { useAuth } from 'utils/useAuth';
 import Tooltip from 'components/Tooltip';
 import supabase from 'lib/supabase';
 import Spinner from 'components/Spinner';
+import { CONTACT_EMAIL } from 'constants/contact';
 
 type Props = {
   hasPublishingFeature: boolean;
@@ -49,30 +50,54 @@ export default function PublishMenuContent(props: Props) {
     await updateNote({ id: noteId, visibility: Visibility.Private });
   }, [noteId]);
 
-  const [siteId, setSiteId] = useState<string | null>(null);
+  const [site, setSite] = useState<Pick<Site, 'id' | 'suspended_at'> | null>(
+    null
+  );
   useEffect(() => {
-    const fetchSiteId = async (userId: string) => {
+    const fetchSite = async (userId: string) => {
       const { data } = await supabase
         .from('sites')
-        .select('id, user_id')
+        .select('id, suspended_at')
         .eq('user_id', userId)
         .maybeSingle();
 
       if (data) {
-        setSiteId(data.id);
+        setSite(data);
       }
     };
     if (user?.id) {
-      fetchSiteId(user.id);
+      fetchSite(user.id);
     }
   }, [user?.id]);
 
-  const publicUrl = `${window.location.protocol}//${window.location.host}/publish/${siteId}/note/${noteId}`;
+  const publicUrl = `${window.location.protocol}//${window.location.host}/publish/${site?.id}/note/${noteId}`;
 
-  if (hasPublishingFeature && !isNotePrivate && siteId === null) {
+  if (hasPublishingFeature && !isNotePrivate && site === null) {
     return (
       <div className="flex items-center justify-center">
         <Spinner />
+      </div>
+    );
+  }
+
+  if (site?.suspended_at) {
+    return (
+      <div className="dark:text-white">
+        <h1 className="text-center text-lg font-medium">Publish to the web</h1>
+        <p className="mt-4 flex items-center">
+          <IconAlertCircle
+            size={20}
+            className="shrink-0 text-yellow-600 dark:text-yellow-300"
+          />
+          <span className="ml-2">
+            We suspended your published site, so nobody can see your published
+            notes. If you think this is a mistake, email{' '}
+            <a className="link" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
+            </a>
+            .
+          </span>
+        </p>
       </div>
     );
   }

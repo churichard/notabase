@@ -26,8 +26,8 @@ const createDeps = () => {
     })),
     storage: {
       from: jest.fn(() => ({
-        list: jest.fn(() => {
-          calls.push('list assets');
+        list: jest.fn((folder: string) => {
+          calls.push(`list ${folder}`);
           return Promise.resolve(
             listResults.shift() ?? { data: [], error: null }
           );
@@ -86,9 +86,10 @@ describe('deleteAccountData', () => {
 
     expect(calls).toEqual([
       'remove email person@example.com',
-      'list assets',
+      'list user-1',
       'remove assets user-1/one.png,user-1/two.png',
-      'list assets',
+      'list user-1',
+      'list suspended/user-1',
       'update users id=user-1',
       'delete subscriptions user_id=user-1',
       'delete sites user_id=user-1',
@@ -126,6 +127,18 @@ describe('deleteAccountData', () => {
       'notes failed'
     );
     expect(supabase.auth.admin.deleteUser).not.toHaveBeenCalled();
+  });
+
+  it("deletes a suspended user's files", async () => {
+    const { calls, listResults, deps } = createDeps();
+    listResults.push(
+      { data: [], error: null },
+      { data: [{ id: 'a', name: 'one.png' }], error: null }
+    );
+
+    await deleteAccountData(account, deps);
+
+    expect(calls).toContain('remove assets suspended/user-1/one.png');
   });
 
   it('ignores folder entries when deleting files', async () => {

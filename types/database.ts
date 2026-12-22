@@ -45,6 +45,7 @@ export type Database = {
           created_at: string;
           id: string;
           is_active: boolean;
+          suspended_at: string | null;
           user_id: string;
         };
         ComputedFields: never;
@@ -52,12 +53,14 @@ export type Database = {
           created_at?: string;
           id?: string;
           is_active?: boolean;
+          suspended_at?: string | null;
           user_id: string;
         };
         Update: {
           created_at?: string;
           id?: string;
           is_active?: boolean;
+          suspended_at?: string | null;
           user_id?: string;
         };
         Relationships: [
@@ -177,6 +180,23 @@ export type Database = {
       can_upload_user_asset: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
+      };
+      get_published_notes: {
+        Args: { site_id: string };
+        Returns: {
+          content: Json;
+          created_at: string;
+          id: string;
+          title: string;
+          updated_at: string;
+        }[];
+      };
+      get_published_site: {
+        Args: { site_id: string };
+        Returns: {
+          created_at: string;
+          id: string;
+        }[];
       };
     };
     Enums: {

@@ -90,6 +90,9 @@ CREATE TABLE public.sites (
   user_id uuid NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   is_active bool NOT NULL DEFAULT false,
+  -- Set by an admin to take a site offline. is_active can't be used for this
+  -- because the subscription trigger overwrites it.
+  suspended_at timestamptz NULL,
   CONSTRAINT sites_pkey PRIMARY KEY (id),
   CONSTRAINT sites_user_id_key UNIQUE (user_id)
 );
@@ -240,6 +243,7 @@ GRANT SELECT ON public.note_backlink_index TO authenticated;
 GRANT ALL ON public.notes, public.users, public.subscriptions TO authenticated;
 GRANT SELECT ON public.notes, public.users TO anon;
 GRANT SELECT ON public.sites TO anon, authenticated;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.sites FROM anon, authenticated;
 
 
 -- row-level security
@@ -251,8 +255,18 @@ ALTER TABLE public.sites ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Allows users to operate on their own records" ON public.notes
   USING (auth.uid() = user_id);
+-- Public notes can only be read while their site is live
 CREATE POLICY "Enable select for public notes" ON public.notes
-  FOR SELECT USING (visibility = 'public'::visibility);
+  FOR SELECT USING (
+    visibility = 'public'::visibility
+    AND EXISTS (
+      SELECT 1
+      FROM public.sites
+      WHERE sites.user_id = notes.user_id
+        AND sites.is_active
+        AND sites.suspended_at IS NULL
+    )
+  );
 
 CREATE POLICY "Allow anyone to insert a new user" ON public.users
   FOR INSERT WITH CHECK (true);
@@ -264,3 +278,58 @@ CREATE POLICY "Enable select for users based on user_id" ON public.subscriptions
 
 CREATE POLICY "Enable read access to the public" ON public.sites
   FOR SELECT USING (true);
+CREATE POLICY "Users can read their own site" ON public.sites
+  FOR SELECT USING ((select auth.uid()) = user_id);
+
+
+-- published pages
+
+-- Published pages read through these functions, so a visitor needs a site's id
+-- to see its notes
+create or replace function public.get_published_site(site_id uuid)
+returns table (id uuid, created_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select sites.id, sites.created_at
+  from public.sites
+  where sites.id = site_id
+    and sites.is_active
+    and sites.suspended_at is null;
+$$;
+
+create or replace function public.get_published_notes(site_id uuid)
+returns table (
+  id uuid,
+  title text,
+  content jsonb,
+  created_at timestamptz,
+  updated_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select
+    notes.id,
+    notes.title::text,
+    notes.content,
+    notes.created_at,
+    notes.updated_at
+  from public.sites
+  join public.notes on notes.user_id = sites.user_id
+  where sites.id = site_id
+    and sites.is_active
+    and sites.suspended_at is null
+    and notes.visibility = 'public'::public.visibility;
+$$;
+
+revoke all on function public.get_published_site(uuid) from public;
+revoke all on function public.get_published_notes(uuid) from public;
+grant execute on function public.get_published_site(uuid)
+  to anon, authenticated;
+grant execute on function public.get_published_notes(uuid)
+  to anon, authenticated;

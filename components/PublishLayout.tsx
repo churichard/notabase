@@ -1,17 +1,20 @@
 import classNames from 'classnames';
 import Head from 'next/head';
-import { useEffect, useState, cloneElement, ReactElement, useRef } from 'react';
+import { useEffect, useState, cloneElement, ReactElement } from 'react';
 import colors from 'tailwindcss/colors';
 import { useRouter } from 'next/router';
 import { useStore } from 'lib/store';
 import supabase from 'lib/supabase';
+import type { PublishedSite } from 'types/supabase';
 import PageLoading from './PageLoading';
+
+// Postgres's invalid_text_representation, for a site id that isn't a uuid
+const INVALID_ID_ERROR_CODE = '22P02';
 
 type Props = {
   // The publish page, which receives these props through cloneElement
   children: ReactElement<{
-    userId: string | null;
-    isPublishActive: boolean | null;
+    site: PublishedSite | null;
   }>;
 };
 
@@ -25,25 +28,28 @@ export default function PublishLayout(props: Props) {
     query: { siteId },
   } = router;
 
-  const [isPublishActive, setIsPublishActive] = useState<boolean | null>(null);
-  const userIdRef = useRef<string | null>(null);
+  // Undefined while loading, null if the site doesn't exist or isn't live
+  const [site, setSite] = useState<PublishedSite | null | undefined>();
 
   useEffect(() => {
-    const fetchBillingDetails = async (siteIdValue: string) => {
-      const { data } = await supabase
-        .from('sites')
-        .select('id, user_id, is_active')
-        .eq('id', siteIdValue)
+    if (typeof siteId !== 'string') {
+      return;
+    }
+    let isCurrent = true;
+    const fetchSite = async () => {
+      const { data, error } = await supabase
+        .rpc('get_published_site', { site_id: siteId })
         .maybeSingle();
-
-      if (data) {
-        userIdRef.current = data.user_id;
-        setIsPublishActive(data.is_active);
+      // Keep loading on an outage, so search engines don't see a missing page.
+      // An invalid id is an error too, but that page really doesn't exist.
+      if (isCurrent && (!error || error.code === INVALID_ID_ERROR_CODE)) {
+        setSite(data);
       }
     };
-    if (typeof siteId === 'string') {
-      fetchBillingDetails(siteId);
-    }
+    fetchSite();
+    return () => {
+      isCurrent = false;
+    };
   }, [siteId]);
 
   const head = (
@@ -55,7 +61,7 @@ export default function PublishLayout(props: Props) {
     </Head>
   );
 
-  if (isPublishActive === null) {
+  if (site === undefined) {
     return (
       <>
         {head}
@@ -69,10 +75,7 @@ export default function PublishLayout(props: Props) {
         <div id="app-container" className={appContainerClassName}>
           <div className="flex h-full w-full dark:bg-gray-900">
             <div className="relative flex flex-1 flex-col overflow-y-hidden">
-              {cloneElement(children, {
-                userId: userIdRef.current,
-                isPublishActive,
-              })}
+              {cloneElement(children, { site })}
             </div>
           </div>
         </div>
