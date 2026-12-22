@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import notes from './fixtures/notes.json';
+import notes from 'e2e/fixtures/notes.json';
 import {
   getEditor,
   getSidebarNoteLink,
   moveCursorToStart,
   setup,
   visitNote,
-} from './support/helpers';
+} from 'e2e/support/helpers';
 
 const getNoteId = (title: string) =>
   notes.find((note) => note.title === title)?.id ?? '';
