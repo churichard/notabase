@@ -79,7 +79,7 @@ export default function EditorPopover(props: Props) {
             role={undefined}
             initialFocus={false}
             finalFocus={false}
-            className={`outline-hidden flex items-stretch overflow-hidden rounded-sm border bg-white shadow-popover dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 ${className}`}
+            className={`outline-hidden max-h-(--available-height) flex items-stretch overflow-hidden rounded-sm border bg-white shadow-popover dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 ${className}`}
           >
             {children}
           </Popover.Popup>

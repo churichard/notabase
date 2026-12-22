@@ -15,6 +15,7 @@ import { useAuth } from 'utils/useAuth';
 import useNoteSearch from 'utils/useNoteSearch';
 import { caseInsensitiveStringEqual } from 'utils/string';
 import useFeature from 'utils/useFeature';
+import useScrollToSelected from 'utils/useScrollToSelected';
 import { useStore } from 'lib/store';
 import { Feature } from 'constants/pricing';
 import UpgradeButton from 'components/UpgradeButton';
@@ -182,14 +183,18 @@ export default function AddLinkPopover(props: Props) {
       <input
         ref={inputRef}
         type="text"
-        className="input mx-4 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-200"
+        className="input mx-4 shrink-0 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-200"
         value={linkText}
         onChange={(e) => setLinkText(e.target.value)}
         placeholder="Search for a note or enter web page link"
         onKeyDown={onKeyDown}
         autoFocus
       />
-      <div className="mt-2">
+      <div
+        className="mt-2 min-h-0 overflow-y-auto"
+        // Keep the focus in the input
+        onMouseDown={(event) => event.preventDefault()}
+      >
         {options.map((option, index) => (
           <OptionItem
             key={option.id}
@@ -211,6 +216,7 @@ type OptionProps = {
 
 const OptionItem = (props: OptionProps) => {
   const { option, isSelected, onClick } = props;
+  const ref = useScrollToSelected(isSelected);
   const canCreateNote = useFeature(Feature.NumOfNotes);
 
   const isDisabled = useMemo(
@@ -220,15 +226,14 @@ const OptionItem = (props: OptionProps) => {
 
   return (
     <div
+      ref={ref}
       className={`flex cursor-pointer flex-row items-center px-4 py-1 text-gray-800 hover:bg-gray-100 active:bg-gray-200 dark:text-gray-200 dark:hover:bg-gray-700 dark:active:bg-gray-600 ${
         isSelected ? 'bg-gray-100 dark:bg-gray-700' : ''
       } ${isDisabled ? 'text-gray-400 dark:text-gray-600' : ''}`}
-      onPointerDown={(event) => event.preventDefault()}
-      onPointerUp={(event) => {
-        if (event.button === 0) {
-          event.preventDefault();
-          onClick();
-        }
+      // Capture the click so that the upgrade button doesn't handle it as well
+      onClickCapture={(event) => {
+        event.stopPropagation();
+        onClick();
       }}
     >
       {isDisabled ? (

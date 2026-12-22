@@ -6,6 +6,7 @@ import { insertNoteLink } from 'editor/formatting';
 import { deleteText } from 'editor/transforms';
 import useNoteSearch from 'utils/useNoteSearch';
 import useDebounce from 'utils/useDebounce';
+import useScrollToSelected from 'utils/useScrollToSelected';
 import EditorPopover from 'components/editor/EditorPopover';
 
 const NOTE_LINK_REGEX = /(?:^|\s)(\[\[)(.+)/;
@@ -153,15 +154,21 @@ export default function LinkAutocompletePopover() {
   }, [isVisible, onKeyDown, options.length]);
 
   return isVisible && options.length > 0 ? (
-    <EditorPopover className="flex w-96 flex-col" onClose={hidePopover}>
-      {options.map((option, index) => (
-        <OptionItem
-          key={option.id}
-          option={option}
-          isSelected={index === selectedOptionIndex}
-          onClick={() => onOptionClick(option)}
-        />
-      ))}
+    <EditorPopover className="w-96" onClose={hidePopover}>
+      <div
+        className="min-w-0 flex-1 overflow-y-auto"
+        // Keep the focus in the editor
+        onMouseDown={(event) => event.preventDefault()}
+      >
+        {options.map((option, index) => (
+          <OptionItem
+            key={option.id}
+            option={option}
+            isSelected={index === selectedOptionIndex}
+            onClick={() => onOptionClick(option)}
+          />
+        ))}
+      </div>
     </EditorPopover>
   ) : null;
 }
@@ -174,18 +181,15 @@ type OptionProps = {
 
 const OptionItem = (props: OptionProps) => {
   const { option, isSelected, onClick } = props;
+  const ref = useScrollToSelected(isSelected);
   return (
     <div
+      ref={ref}
       className={`flex cursor-pointer flex-row items-center px-4 py-1 text-gray-800 hover:bg-gray-100 active:bg-gray-200 dark:text-gray-200 dark:hover:bg-gray-700 dark:active:bg-gray-600 ${
         isSelected ? 'bg-gray-100 dark:bg-gray-700' : ''
       }`}
-      onPointerDown={(event) => event.preventDefault()}
-      onPointerUp={(event) => {
-        if (event.button === 0) {
-          event.preventDefault();
-          onClick();
-        }
-      }}
+      // Safari doesn't send pointerup for taps next to the cursor
+      onClick={onClick}
     >
       {option.icon ? <option.icon size={18} className="mr-1 shrink-0" /> : null}
       <span className="overflow-hidden text-ellipsis whitespace-nowrap">

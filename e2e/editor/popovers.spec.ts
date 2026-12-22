@@ -75,6 +75,63 @@ test.describe('editor popovers', () => {
     await expect(editor).toContainText('done');
   });
 
+  // Safari on iOS doesn't send pointerup for a tap next to the cursor
+  test('should pick a note with a tap next to the cursor', async ({ page }) => {
+    const editor = getEditor(page);
+
+    await page.keyboard.type('[[11');
+    const option = popover(page).getByText('112', { exact: true });
+    await option.dispatchEvent('pointerdown', { pointerType: 'touch' });
+    // The editor loses the focus unless this is prevented
+    const isMouseDownPrevented = await option.evaluate(
+      (element) =>
+        !element.dispatchEvent(
+          new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+        )
+    );
+    expect(isMouseDownPrevented).toBe(true);
+    await option.dispatchEvent('mouseup');
+    await option.dispatchEvent('click');
+
+    await expect(editor.getByTestId('note-link-element')).toHaveText('112');
+  });
+
+  test('should fit suggestions on a short screen', async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 400 });
+    await page.keyboard.type('[[1');
+    const options = popover(page).locator('.cursor-pointer');
+
+    await expect(options.first()).toBeInViewport({ ratio: 0.9 });
+    await expect(options.last()).not.toBeInViewport();
+
+    // Goes from the first option to the last one
+    await page.keyboard.press('ArrowUp');
+    await expect(options.last()).toBeInViewport({ ratio: 0.9 });
+    await page.keyboard.press('ArrowDown');
+    await expect(options.first()).toBeInViewport({ ratio: 0.9 });
+  });
+
+  test('should fit the link popover on a short screen', async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 400 });
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('This is a test');
+    await setSelection(getEditor(page), 'This is');
+    await expect(popover(page).getByLabel('Bold')).toBeVisible();
+    await page.keyboard.press('ControlOrMeta+k');
+    const input = popover(page).getByRole('textbox');
+    const options = popover(page).locator('.cursor-pointer');
+
+    await input.fill('1');
+    await expect(input).toBeInViewport({ ratio: 1 });
+    await expect(options.first()).toBeInViewport({ ratio: 0.9 });
+    await expect(options.last()).not.toBeInViewport();
+
+    await page.keyboard.press('ArrowUp');
+    await expect(options.last()).toBeInViewport({ ratio: 0.9 });
+    await expect(input).toBeInViewport({ ratio: 1 });
+  });
+
   test('should link the selected text to a web page', async ({ page }) => {
     const editor = getEditor(page);
     const input = popover(page).getByRole('textbox');
