@@ -77,6 +77,9 @@ CREATE TABLE public.users (
   id uuid NOT NULL,
   subscription_id uuid NULL,
   note_tree jsonb NULL,
+  -- The app creates starter notes for users without a value. New users get one
+  -- by default because on_public_user_created already creates the notes.
+  onboarded_at timestamptz NULL DEFAULT now(),
   CONSTRAINT users_pkey PRIMARY KEY (id)
 );
 

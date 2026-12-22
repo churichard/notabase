@@ -14,6 +14,7 @@ import { PlanId, PRICING_PLANS } from 'constants/pricing';
 import { isMobile } from 'utils/device';
 import { getNoteTreeItem } from 'lib/storeUtils';
 import { refreshBacklinkNote } from 'lib/api/loadBacklinkIndex';
+import onboardUser from 'lib/api/onboardUser';
 import Sidebar from './sidebar/Sidebar';
 import FindOrCreateModal from './FindOrCreateModal';
 import PageLoading from './PageLoading';
@@ -82,11 +83,21 @@ export default function AppLayout(props: Props) {
       return;
     }
 
-    const { data: notes } = await supabase
-      .from('notes')
-      .select('id, user_id, title, created_at, updated_at, visibility')
-      .eq('user_id', user.id)
-      .order('title');
+    const loadNotes = async () => {
+      const { data } = await supabase
+        .from('notes')
+        .select('id, user_id, title, created_at, updated_at, visibility')
+        .eq('user_id', user.id)
+        .order('title');
+      return data;
+    };
+    // Few users need onboarding, so load the notes alongside the check and only
+    // load them again if starter notes were created
+    const [loadedNotes, wasOnboarded] = await Promise.all([
+      loadNotes(),
+      onboardUser(user.id),
+    ]);
+    const notes = wasOnboarded ? await loadNotes() : loadedNotes;
 
     // Redirect to most recent note or first note in database
     if (router.pathname === '/app') {
