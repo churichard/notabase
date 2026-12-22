@@ -13,7 +13,9 @@ const config = (phase) => {
    * @type {import('next').NextConfig}
    */
   let config = withBundleAnalyzer({
-    experimental: { esmExternals: true },
+    // Stop `next dev` from adding its own instructions to AGENTS.md
+    agentRules: false,
+    experimental: { esmExternals: true, agentUpgrade: false },
     trailingSlash: true,
     // uuid is ESM-only; listing it here also makes next/jest transform it
     transpilePackages: ['uuid'],
