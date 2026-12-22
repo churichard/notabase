@@ -3,10 +3,10 @@ import type { Dispatch, SetStateAction } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { IconAffiliate, IconSearch } from '@tabler/icons-react';
-import { Transition, TransitionChild } from '@headlessui/react';
 import Tooltip from 'components/Tooltip';
 import { isMobile } from 'utils/device';
 import { useStore } from 'lib/store';
+import usePresence from 'utils/usePresence';
 import SidebarItem from './SidebarItem';
 import SidebarContent from './SidebarContent';
 import SidebarHeader from './SidebarHeader';
@@ -28,18 +28,29 @@ function Sidebar(props: Props) {
     }
   }, [setIsSidebarOpen]);
 
+  const { ref, isPresent, hasClosed } =
+    usePresence<HTMLDivElement>(isSidebarOpen);
+  if (!isPresent) {
+    return null;
+  }
+
   return (
-    <Transition show={isSidebarOpen}>
+    <>
       {isMobile() ? (
-        <TransitionChild
-          as="div"
-          className="data-closed:opacity-0 fixed inset-0 z-10 bg-black opacity-30 transition-opacity duration-150"
+        <div
+          data-closed={isSidebarOpen ? undefined : ''}
+          className={`data-closed:opacity-0 fixed inset-0 z-10 bg-black opacity-30 transition-opacity duration-150 ${
+            hasClosed ? 'starting:opacity-0' : ''
+          }`}
           onClick={() => setIsSidebarOpen(false)}
         />
       ) : null}
-      <TransitionChild
-        as="div"
-        className="data-closed:-translate-x-full fixed bottom-0 left-0 top-0 z-20 w-64 shadow-popover transition-transform duration-150 md:static md:z-0 md:shadow-none"
+      <div
+        ref={ref}
+        data-closed={isSidebarOpen ? undefined : ''}
+        className={`data-closed:-translate-x-full fixed bottom-0 left-0 top-0 z-20 w-64 shadow-popover transition-transform duration-150 md:static md:z-0 md:shadow-none ${
+          hasClosed ? 'starting:-translate-x-full' : ''
+        }`}
       >
         <div
           className={`flex h-full flex-none flex-col border-r bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 ${className}`}
@@ -57,8 +68,8 @@ function Sidebar(props: Props) {
             setIsFindOrCreateModalOpen={setIsFindOrCreateModalOpen}
           />
         </div>
-      </TransitionChild>
-    </Transition>
+      </div>
+    </>
   );
 }
 

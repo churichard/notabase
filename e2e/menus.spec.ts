@@ -49,12 +49,26 @@ test.describe('menus', () => {
     await expect(menuItem(page, 'Export All')).toHaveCount(0);
   });
 
+  test('should only close the menu when the page behind it is clicked on mobile', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 700 });
+    await visitNote(page, BLANK_NOTE_ID);
+    await page.getByLabel('Open sidebar').click();
+    await accountMenuButton(page).click();
+    await expect(menuItem(page, 'Sign out')).toBeVisible();
+
+    await page.mouse.click(350, 600);
+    await expect(menuItem(page, 'Sign out')).toHaveCount(0);
+    await expect(getSidebarNoteLink(page, '221')).toBeInViewport();
+  });
+
   test('should move focus to the dialog that a menu item opens', async ({
     page,
   }) => {
     await optionsMenuButton(page).focus();
     await page.keyboard.press('Enter');
-    await expect(menuItem(page, 'Import')).toBeVisible();
+    await expect(menuItem(page, 'Import')).toBeFocused();
     await page.keyboard.press('End');
     await page.keyboard.press('Enter');
 
@@ -152,7 +166,8 @@ test.describe('menus', () => {
 
     await menu.getByText('Include all nested notes').click();
     await expect(checkbox).toBeChecked();
-    await menu.getByText('Include all nested notes').click();
+    await checkbox.focus();
+    await page.keyboard.press('Space');
     await expect(checkbox).not.toBeChecked();
   });
 
