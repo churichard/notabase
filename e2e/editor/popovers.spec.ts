@@ -119,6 +119,29 @@ test.describe('editor popovers', () => {
     await expect(editor).toContainText('This is a test');
   });
 
+  test('should keep the toolbar in place as the selection grows on mobile', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 412, height: 800 });
+    await page.keyboard.type(
+      'One line\nAnother line\nA line that is much longer'
+    );
+    await moveCursorToStart(getEditor(page));
+    await page.keyboard.press('ArrowRight');
+
+    await page.keyboard.press('Shift+ArrowDown');
+    await expect(popover(page)).toBeVisible();
+    const before = await popover(page).boundingBox();
+    await page.keyboard.press('Shift+ArrowDown');
+    await page.keyboard.press('Shift+End');
+
+    // It moves down with the selection, but not sideways
+    await expect
+      .poll(async () => (await popover(page).boundingBox())?.y)
+      .toBeGreaterThan(before?.y ?? 0);
+    expect((await popover(page).boundingBox())?.x).toBe(before?.x);
+  });
+
   test('should keep the toolbar next to the selection while scrolling', async ({
     page,
   }) => {

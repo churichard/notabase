@@ -70,7 +70,7 @@ export default function EditorPopover(props: Props) {
           align={align}
           sideOffset={12}
           collisionPadding={0}
-          collisionAvoidance={{ fallbackAxisSide: 'none' }}
+          collisionAvoidance={{ align: 'shift', fallbackAxisSide: 'none' }}
           className="z-10"
         >
           <Popover.Popup
