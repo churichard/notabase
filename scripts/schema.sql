@@ -54,7 +54,7 @@ CREATE TABLE public.notes (
 DROP TABLE IF EXISTS public.subscriptions CASCADE;
 CREATE TABLE public.subscriptions (
   id uuid NOT NULL DEFAULT extensions.uuid_generate_v4(),
-  user_id uuid NULL,
+  user_id uuid NOT NULL,
   stripe_customer_id text NOT NULL,
   stripe_subscription_id text,
   plan_id plan_id NOT NULL,
@@ -95,18 +95,18 @@ CREATE TABLE public.sites (
 
 -- public.notes foreign keys
 
-ALTER TABLE public.notes ADD CONSTRAINT note_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id);
+ALTER TABLE public.notes ADD CONSTRAINT notes_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 
 -- public.subscriptions foreign keys
 
-ALTER TABLE public.subscriptions ADD CONSTRAINT subscriptions_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id);
+ALTER TABLE public.subscriptions ADD CONSTRAINT subscriptions_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
 
 
 -- public.users foreign keys
 
-ALTER TABLE public.users ADD CONSTRAINT users_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id);
-ALTER TABLE public.users ADD CONSTRAINT users_subscription_id_fkey FOREIGN KEY (subscription_id) REFERENCES public.subscriptions(id);
+ALTER TABLE public.users ADD CONSTRAINT users_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE;
+ALTER TABLE public.users ADD CONSTRAINT users_subscription_id_fkey FOREIGN KEY (subscription_id) REFERENCES public.subscriptions(id) ON DELETE CASCADE;
 
 
 -- public.sites foreign keys
@@ -132,6 +132,45 @@ drop trigger if exists set_timestamp on public.notes;
 create trigger set_timestamp
   before update on public.notes
   for each row execute function trigger_set_timestamp();
+
+
+-- reject notes with inline images, and notes over 5 MB unless an already
+-- oversized note is shrinking
+
+CREATE OR REPLACE FUNCTION public.validate_note_content_size()
+  RETURNS trigger
+  language plpgsql
+  set search_path = public
+  as $$
+    declare
+      new_size bigint := octet_length(new.content::text);
+      old_size bigint := case
+        when tg_op = 'UPDATE' then octet_length(old.content::text)
+        else 0
+      end;
+    begin
+      if new.content::text ~* '"data:image/[a-z0-9.+-]+;base64,' then
+        raise exception using
+          errcode = 'P0001',
+          message = 'NOTE_CONTAINS_INLINE_IMAGE';
+      end if;
+
+      if new_size > 5 * 1024 * 1024
+        and (tg_op = 'INSERT' or old_size <= 5 * 1024 * 1024 or new_size > old_size)
+      then
+        raise exception using
+          errcode = 'P0001',
+          message = 'NOTE_CONTENT_TOO_LARGE';
+      end if;
+
+      return new;
+    end;
+  $$;
+
+drop trigger if exists validate_note_content on public.notes;
+create trigger validate_note_content
+  before insert or update of content on public.notes
+  for each row execute function public.validate_note_content_size();
 
 
 -- keep a user's site in step with their subscription

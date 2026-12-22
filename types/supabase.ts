@@ -63,7 +63,7 @@ export interface Database {
           stripe_customer_id: string;
           stripe_subscription_id: string | null;
           subscription_status: Database['public']['Enums']['subscription_status'];
-          user_id: string | null;
+          user_id: string;
         };
         Insert: {
           cancel_at_period_end?: boolean;
@@ -74,7 +74,7 @@ export interface Database {
           stripe_customer_id: string;
           stripe_subscription_id?: string | null;
           subscription_status: Database['public']['Enums']['subscription_status'];
-          user_id?: string | null;
+          user_id: string;
         };
         Update: {
           cancel_at_period_end?: boolean;
@@ -85,7 +85,7 @@ export interface Database {
           stripe_customer_id?: string;
           stripe_subscription_id?: string | null;
           subscription_status?: Database['public']['Enums']['subscription_status'];
-          user_id?: string | null;
+          user_id?: string;
         };
         Relationships: [];
       };
