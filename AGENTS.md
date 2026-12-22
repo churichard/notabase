@@ -22,7 +22,18 @@ Notabase is a note-taking app built with Next.js (pages router), Supabase (auth,
 - Unit tests live in `__tests__/`, mirroring the source path. Shared mocks are in `__mocks__/`.
 - In API routes, get the user from `getAuthenticatedUser` in `lib/server/getAuthenticatedUser.ts`, never from the request body.
 - `next.config.js` sets `trailingSlash: true`, so API URLs end in `/`.
-- When the database schema changes, add a migration in `supabase/migrations/` and update `scripts/schema.sql` (the full schema for self-hosting) and `types/supabase.ts` (maintained by hand). Local Supabase builds its database from `scripts/schema.sql` and skips migrations; `[remotes.production]` in `supabase/config.toml` keeps them on for `supabase db push` to production. Production deploys apply pending migrations before the build (`scripts/migrate.js`, run from `vercel.json`), so a migration goes live before the code that needs it: keep migrations compatible with the code already running.
+
+## Database changes
+
+Every change to the production database goes through a migration in `supabase/migrations/`. Don't change tables, functions, policies or storage settings in the Supabase dashboard: those edits never reach the repo, and later migrations get written against a schema that isn't really there.
+
+- Create the file with `supabase migration new <name>` so it gets a real timestamp. Migrations run in filename order.
+- Update the full-schema files in the same change: `scripts/schema.sql` for tables and functions, `scripts/storage-setup.sql` for the storage bucket and its policies, and `types/supabase.ts` (maintained by hand). Self-hosters set up their database from these files, not from the migrations.
+- Production deploys apply pending migrations before the build (`scripts/migrate.js`, run from `vercel.json`). A failed migration fails the deploy and the previous version stays live.
+- A migration goes live before the code that uses it, while the old code is still serving requests. Keep each one compatible with the running code: add columns, tables and functions first, and drop or rename them in a later change once nothing uses them.
+- Write migrations so they can run more than once: `create or replace function`, `create table if not exists`, `drop policy if exists` before `create policy`. A migration can then be applied to a database that already has part of the change.
+- Local Supabase builds its database from `scripts/schema.sql` and `scripts/seed.sql` and skips migrations (`[db.migrations]` in `supabase/config.toml`; `[remotes.production]` turns them back on for production). So `supabase start` never runs your migration. To check it, run it against the local database, then run it again to confirm it can rerun: `eval "$(supabase status --env --output-format text)" && psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/<file>.sql`.
+- Don't edit a migration that has already been merged. Production has recorded it as applied and won't run it again. Write a new one instead.
 
 ## Public repository
 
