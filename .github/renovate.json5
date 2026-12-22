@@ -56,6 +56,12 @@
       groupSlug: 'slate',
     },
     {
+      // Headless UI depends on 0.26. A newer version here would bundle a second
+      // copy, so raise this limit when Headless UI moves.
+      matchPackageNames: ['@floating-ui/react'],
+      allowedVersions: '<0.27',
+    },
+    {
       // CI runs oxlint with --deny-warnings and checks oxfmt's formatting, so
       // a new version can fail on code that passed before. Its own pull
       // request keeps that from holding up every other update.
