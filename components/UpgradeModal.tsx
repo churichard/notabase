@@ -1,5 +1,5 @@
 import { useStore } from 'lib/store';
-import Modal from './Modal';
+import Modal from 'components/Modal';
 import Billing from './settings/Billing';
 
 export default function UpgradeModal() {

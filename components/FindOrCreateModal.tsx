@@ -1,5 +1,5 @@
 import FindOrCreateInput from './FindOrCreateInput';
-import Modal from './Modal';
+import Modal from 'components/Modal';
 
 type Props = {
   setIsOpen: (isOpen: boolean) => void;

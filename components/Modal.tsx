@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { appContainerRef } from './Portal';
+import { appContainerRef } from 'components/Portal';
 
 type Props = {
   children: ReactNode;

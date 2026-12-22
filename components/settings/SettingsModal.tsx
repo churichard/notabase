@@ -5,7 +5,7 @@ import {
   IconPencil,
   IconUser,
 } from '@tabler/icons-react';
-import Modal from '../Modal';
+import Modal from 'components/Modal';
 import SidebarItem from '../sidebar/SidebarItem';
 import Billing from './Billing';
 import Appearance from './Appearance';

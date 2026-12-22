@@ -1,4 +1,4 @@
-import Modal from './Modal';
+import Modal from 'components/Modal';
 import MoveToInput from './MoveToInput';
 
 type Props = {
