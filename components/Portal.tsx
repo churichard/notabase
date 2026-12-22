@@ -2,6 +2,13 @@ import type { ReactNode } from 'react';
 import { useRef, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+/** For portals that take a container. Popups need to be inside it for dark mode. */
+export const appContainerRef = {
+  get current() {
+    return document.querySelector<HTMLElement>('#app-container');
+  },
+};
+
 type Props = {
   children: ReactNode;
   selector?: string;

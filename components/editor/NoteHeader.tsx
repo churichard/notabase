@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { IconX } from '@tabler/icons-react';
-import Portal from 'components/Portal';
 import { useCurrentNote } from 'utils/useCurrentNote';
 import { useStore } from 'lib/store';
 import Tooltip from 'components/Tooltip';
@@ -49,12 +48,7 @@ export default function NoteHeader() {
         ) : null}
       </div>
       {isMoveToModalOpen ? (
-        <Portal>
-          <MoveToModal
-            noteId={currentNote.id}
-            setIsOpen={setIsMoveToModalOpen}
-          />
-        </Portal>
+        <MoveToModal noteId={currentNote.id} setIsOpen={setIsMoveToModalOpen} />
       ) : null}
     </div>
   );

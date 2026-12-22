@@ -56,7 +56,7 @@ export default function BlockMenuDropdown(props: BlockMenuDropdownProps) {
     <Dropdown
       buttonChildren={buttonChildren}
       buttonClassName={buttonClassName}
-      placement="left-start"
+      side="left"
       gap={6}
       tooltipContent={<span className="text-xs">Click to open menu</span>}
       tooltipPlacement="bottom"

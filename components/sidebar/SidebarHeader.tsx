@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { Menu } from '@headlessui/react';
+import { Menu } from '@base-ui/react/menu';
 import {
   IconLogout,
   IconSelector,
@@ -13,7 +13,7 @@ import { useAuth } from 'utils/useAuth';
 import { useStore } from 'lib/store';
 import Tooltip from 'components/Tooltip';
 import { isMobile } from 'utils/device';
-import { DropdownItem } from 'components/Dropdown';
+import { DropdownItem, DropdownPopup } from 'components/Dropdown';
 
 type Props = {
   setIsSettingsOpen: Dispatch<SetStateAction<boolean>>;
@@ -25,29 +25,16 @@ export default function Header(props: Props) {
   const setIsSidebarOpen = useStore((state) => state.setIsSidebarOpen);
 
   return (
-    <div className="relative">
-      <Menu>
-        <Menu.Button className="focus:outline-hidden flex w-full items-center justify-between overflow-x-hidden text-ellipsis whitespace-nowrap py-2 pl-6 text-left text-gray-800 hover:bg-gray-200 active:bg-gray-300 dark:text-gray-200 dark:hover:bg-gray-700 dark:active:bg-gray-600">
-          <div className="flex flex-1 items-center">
-            <span className="mr-1 select-none font-semibold">Notabase</span>
-            <IconSelector
-              size={18}
-              className="text-gray-500 dark:text-gray-400"
-            />
-          </div>
-          <Tooltip content="Collapse sidebar (Ctrl+\)" placement="right">
-            <span
-              className="mr-2 rounded-sm p-1 hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-600 dark:active:bg-gray-500"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsSidebarOpen(false);
-              }}
-            >
-              <IconChevronsLeft className="text-gray-500 dark:text-gray-400" />
-            </span>
-          </Tooltip>
-        </Menu.Button>
-        <Menu.Items className="focus:outline-hidden absolute left-6 top-full z-20 w-56 overflow-hidden rounded-sm bg-white shadow-popover dark:bg-gray-800">
+    <div className="flex items-center text-gray-800 hover:bg-gray-200 active:bg-gray-300 dark:text-gray-200 dark:hover:bg-gray-700 dark:active:bg-gray-600">
+      <Menu.Root>
+        <Menu.Trigger className="focus:outline-hidden flex flex-1 items-center overflow-x-hidden whitespace-nowrap py-3 pl-6 text-left">
+          <span className="mr-1 select-none font-semibold">Notabase</span>
+          <IconSelector
+            size={18}
+            className="text-gray-500 dark:text-gray-400"
+          />
+        </Menu.Trigger>
+        <DropdownPopup alignOffset={24}>
           <p className="overflow-hidden text-ellipsis px-4 pb-1 pt-2 text-xs text-gray-600 dark:text-gray-400">
             {user?.email}
           </p>
@@ -88,8 +75,17 @@ export default function Header(props: Props) {
             <IconLogout size={18} className="mr-1" />
             <span>Sign out</span>
           </DropdownItem>
-        </Menu.Items>
-      </Menu>
+        </DropdownPopup>
+      </Menu.Root>
+      <Tooltip content="Collapse sidebar (Ctrl+\)" placement="right">
+        <button
+          className="mr-2 rounded-sm p-1 hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-600 dark:active:bg-gray-500"
+          onClick={() => setIsSidebarOpen(false)}
+          aria-label="Collapse sidebar"
+        >
+          <IconChevronsLeft className="text-gray-500 dark:text-gray-400" />
+        </button>
+      </Tooltip>
     </div>
   );
 }

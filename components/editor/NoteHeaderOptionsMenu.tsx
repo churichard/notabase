@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Menu } from '@headlessui/react';
+import { Menu } from '@base-ui/react/menu';
 import {
   IconDots,
   IconDownload,
@@ -10,15 +10,13 @@ import {
 } from '@tabler/icons-react';
 import { saveAs } from 'file-saver';
 import { toast } from 'react-toastify';
-import Portal from 'components/Portal';
 import { store, useStore } from 'lib/store';
 import serialize from 'editor/serialization/serialize';
 import { Note } from 'types/supabase';
 import useImport from 'utils/useImport';
 import Tooltip from 'components/Tooltip';
-import { DropdownItem } from 'components/Dropdown';
+import { DropdownItem, DropdownPopup } from 'components/Dropdown';
 import useDeleteNote from 'utils/useDeleteNote';
-import useAnchoredPosition from 'utils/useAnchoredPosition';
 import NoteMetadata from 'components/NoteMetadata';
 import { useCurrentNote } from 'utils/useCurrentNote';
 
@@ -33,8 +31,6 @@ export default function NoteHeaderOptionsMenu(props: Props) {
   const note = useStore((state) => state.notes[currentNote.id]);
 
   const onImport = useImport();
-
-  const { refs, floatingStyles } = useAnchoredPosition('bottom-start');
 
   const onExportClick = useCallback(async () => {
     saveAs(getNoteAsBlob(note), `${note.title}.md`);
@@ -71,60 +67,45 @@ export default function NoteHeaderOptionsMenu(props: Props) {
   const iconClassName = 'text-gray-600 dark:text-gray-300';
 
   return (
-    <Menu>
-      {({ open }) => (
-        <>
-          <Menu.Button
-            ref={refs.setReference}
-            className={buttonClassName}
-            title="Options (export, import, etc.)"
-            data-testid="note-menu-button"
-          >
-            <Tooltip content="Options (export, import, etc.)">
-              <span className="flex h-8 w-8 items-center justify-center">
-                <IconDots className={iconClassName} />
-              </span>
-            </Tooltip>
-          </Menu.Button>
-          {open && (
-            <Portal>
-              <Menu.Items
-                ref={refs.setFloating}
-                data-testid="note-menu-button-dropdown"
-                className="focus:outline-hidden z-10 w-56 overflow-hidden rounded-sm bg-white shadow-popover dark:bg-gray-800"
-                static
-                style={floatingStyles}
-              >
-                <DropdownItem onClick={onImport}>
-                  <IconDownload size={18} className="mr-1" />
-                  <span>Import</span>
-                </DropdownItem>
-                <DropdownItem onClick={onExportClick}>
-                  <IconUpload size={18} className="mr-1" />
-                  <span>Export</span>
-                </DropdownItem>
-                <DropdownItem onClick={onExportAllClick}>
-                  <IconCloudDownload size={18} className="mr-1" />
-                  <span>Export All</span>
-                </DropdownItem>
-                <DropdownItem
-                  onClick={onDeleteClick}
-                  className="border-t dark:border-gray-700"
-                >
-                  <IconTrash size={18} className="mr-1" />
-                  <span>Delete</span>
-                </DropdownItem>
-                <DropdownItem onClick={onMoveToClick}>
-                  <IconCornerDownRight size={18} className="mr-1" />
-                  <span>Move to</span>
-                </DropdownItem>
-                <NoteMetadata note={note} />
-              </Menu.Items>
-            </Portal>
-          )}
-        </>
-      )}
-    </Menu>
+    <Menu.Root>
+      <Menu.Trigger
+        className={buttonClassName}
+        title="Options (export, import, etc.)"
+        data-testid="note-menu-button"
+      >
+        <Tooltip content="Options (export, import, etc.)">
+          <span className="flex h-8 w-8 items-center justify-center">
+            <IconDots className={iconClassName} />
+          </span>
+        </Tooltip>
+      </Menu.Trigger>
+      <DropdownPopup data-testid="note-menu-button-dropdown">
+        <DropdownItem onClick={onImport}>
+          <IconDownload size={18} className="mr-1" />
+          <span>Import</span>
+        </DropdownItem>
+        <DropdownItem onClick={onExportClick}>
+          <IconUpload size={18} className="mr-1" />
+          <span>Export</span>
+        </DropdownItem>
+        <DropdownItem onClick={onExportAllClick}>
+          <IconCloudDownload size={18} className="mr-1" />
+          <span>Export All</span>
+        </DropdownItem>
+        <DropdownItem
+          onClick={onDeleteClick}
+          className="border-t dark:border-gray-700"
+        >
+          <IconTrash size={18} className="mr-1" />
+          <span>Delete</span>
+        </DropdownItem>
+        <DropdownItem onClick={onMoveToClick}>
+          <IconCornerDownRight size={18} className="mr-1" />
+          <span>Move to</span>
+        </DropdownItem>
+        <NoteMetadata note={note} />
+      </DropdownPopup>
+    </Menu.Root>
   );
 }
 

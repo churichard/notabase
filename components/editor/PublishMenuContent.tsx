@@ -17,12 +17,18 @@ type Props = {
   hasPublishingFeature: boolean;
   noteId: string;
   isNotePrivate: boolean;
+  onClose: () => void;
 };
 
 export default function PublishMenuContent(props: Props) {
-  const { hasPublishingFeature, noteId, isNotePrivate } = props;
+  const { hasPublishingFeature, noteId, isNotePrivate, onClose } = props;
   const { user } = useAuth();
   const openUpgradeModal = useStore((state) => state.openUpgradeModal);
+  const onUpgradeClick = useCallback(() => {
+    // Otherwise the popover would stay open under the modal
+    onClose();
+    openUpgradeModal('publish');
+  }, [onClose, openUpgradeModal]);
 
   const [isNestedNotesInputChecked, setIsNestedNotesInputChecked] =
     useState<boolean>(false);
@@ -35,14 +41,9 @@ export default function PublishMenuContent(props: Props) {
         await updateNote({ id: noteId, visibility: Visibility.Public });
       }
     } else {
-      openUpgradeModal('publish');
+      onUpgradeClick();
     }
-  }, [
-    noteId,
-    hasPublishingFeature,
-    openUpgradeModal,
-    isNestedNotesInputChecked,
-  ]);
+  }, [noteId, hasPublishingFeature, onUpgradeClick, isNestedNotesInputChecked]);
 
   const onUnpublishClick = useCallback(async () => {
     await updateNote({ id: noteId, visibility: Visibility.Private });
@@ -163,10 +164,7 @@ export default function PublishMenuContent(props: Props) {
             note is{' '}
             <span className="font-medium">not live on the web anymore</span>.
             Please{' '}
-            <button
-              className="link"
-              onClick={() => openUpgradeModal('publish')}
-            >
+            <button className="link" onClick={onUpgradeClick}>
               renew your subscription
             </button>{' '}
             to fix this.
