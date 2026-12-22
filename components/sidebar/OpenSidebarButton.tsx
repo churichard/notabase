@@ -12,7 +12,7 @@ function OpenSidebarButton(props: Props) {
   const setIsSidebarOpen = useStore((state) => state.setIsSidebarOpen);
 
   return (
-    <Tooltip content="Open sidebar (Ctrl+\)" placement="right">
+    <Tooltip content="Open sidebar (Ctrl+\)" side="right">
       <button
         aria-label="Open sidebar"
         className={`rounded-sm p-1 hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-700 dark:active:bg-gray-600 ${className}`}

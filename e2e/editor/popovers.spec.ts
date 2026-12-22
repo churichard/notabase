@@ -1,0 +1,147 @@
+import { expect, test, type Page } from '@playwright/test';
+import {
+  getEditor,
+  moveCursorToStart,
+  setSelection,
+  setup,
+  visitNote,
+} from 'e2e/support/helpers';
+
+const NOTE_ID = '2c1f8ccd-42ad-4f94-ab7d-c36abb1328ca';
+
+const popover = (page: Page) => page.getByTestId('editor-popover');
+
+test.describe('editor popovers', () => {
+  test.beforeEach(async ({ page }) => {
+    await setup(page);
+    await visitNote(page, NOTE_ID);
+    await moveCursorToStart(getEditor(page));
+  });
+
+  test('should link to a note while typing', async ({ page }) => {
+    const editor = getEditor(page);
+
+    await page.keyboard.type('see [[11');
+    await expect(popover(page).getByText('111', { exact: true })).toBeVisible();
+    // The popover follows the text without taking the focus
+    await expect(editor).toBeFocused();
+    await page.keyboard.type('2');
+    await expect(popover(page).getByText('111', { exact: true })).toHaveCount(
+      0
+    );
+
+    await page.keyboard.press('Enter');
+    await expect(popover(page)).toHaveCount(0);
+    await expect(editor.getByTestId('note-link-element')).toHaveText('112');
+
+    await page.keyboard.type(' again');
+    await expect(editor).toContainText(/see .*112.* again/);
+  });
+
+  test('should close on Escape and leave the typed text alone', async ({
+    page,
+  }) => {
+    const editor = getEditor(page);
+
+    await page.keyboard.type('[[11');
+    await expect(popover(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    await expect(popover(page)).toHaveCount(0);
+    await expect(editor).toBeFocused();
+    await page.keyboard.type('x');
+    await expect(editor).toContainText('[[11x');
+  });
+
+  test('should close as soon as the page is pressed', async ({ page }) => {
+    await page.keyboard.type('[[11');
+    await expect(popover(page)).toBeVisible();
+
+    // Before the mouse is released, so that dragging selects the page's text
+    await page.getByText('Linked References').first().hover();
+    await page.mouse.down();
+    await expect(popover(page)).toHaveCount(0);
+    await page.mouse.up();
+  });
+
+  test('should pick a note with the mouse', async ({ page }) => {
+    const editor = getEditor(page);
+
+    await page.keyboard.type('[[11');
+    await popover(page).getByText('112', { exact: true }).click();
+
+    await expect(editor.getByTestId('note-link-element')).toHaveText('112');
+    await page.keyboard.type(' done');
+    await expect(editor).toContainText('done');
+  });
+
+  test('should link the selected text to a web page', async ({ page }) => {
+    const editor = getEditor(page);
+    const input = popover(page).getByRole('textbox');
+
+    await page.keyboard.type('This is a test');
+    await setSelection(editor, 'This is');
+    await expect(popover(page).getByLabel('Bold')).toBeVisible();
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(input).toBeFocused();
+
+    // Closing it puts the selection back
+    await page.keyboard.press('Escape');
+    await expect(input).toHaveCount(0);
+    await expect(editor).toBeFocused();
+    await expect
+      .poll(() => page.evaluate(() => window.getSelection()?.toString()))
+      .toBe('This is');
+
+    await page.keyboard.press('ControlOrMeta+k');
+    await input.fill('https://example.com');
+    await page.keyboard.press('Enter');
+    await expect(popover(page).getByRole('textbox')).toHaveCount(0);
+    await expect(editor.locator('a')).toHaveAttribute(
+      'href',
+      'https://example.com'
+    );
+    await expect(editor.locator('a')).toContainText('This is');
+  });
+
+  test('should go back to the editor when tabbing out', async ({ page }) => {
+    const editor = getEditor(page);
+
+    await page.keyboard.type('This is a test');
+    await setSelection(editor, 'This is');
+    await expect(popover(page).getByLabel('Bold')).toBeVisible();
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(popover(page).getByRole('textbox')).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(popover(page).getByRole('textbox')).toHaveCount(0);
+    await expect(editor).toBeFocused();
+    await expect(editor).toContainText('This is a test');
+  });
+
+  test('should keep the toolbar next to the selection while scrolling', async ({
+    page,
+  }) => {
+    const editor = getEditor(page);
+    await page.setViewportSize({ width: 1280, height: 400 });
+    for (let line = 0; line < 12; line++) {
+      await page.keyboard.press('Enter');
+    }
+    await page.keyboard.type('Select me');
+    await setSelection(editor, 'Select me');
+
+    const gap = async () => {
+      const text = await editor.getByText('Select me').boundingBox();
+      const toolbar = await popover(page).boundingBox();
+      return text && toolbar
+        ? Math.round(text.y - (toolbar.y + toolbar.height))
+        : null;
+    };
+    await expect.poll(gap).toBeGreaterThan(0);
+    const before = await gap();
+
+    await editor.hover();
+    await page.mouse.wheel(0, 40);
+    await expect.poll(gap).toBe(before);
+  });
+});

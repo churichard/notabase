@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { Menu, type MenuPositionerProps } from '@base-ui/react/menu';
-import type { Placement } from '@floating-ui/react';
 import { appContainerRef } from 'components/Portal';
-import Tooltip from './Tooltip';
+import Tooltip from 'components/Tooltip';
 
 type Props = {
   buttonChildren: ReactNode;
@@ -12,7 +11,7 @@ type Props = {
   // Distance between the button and the menu
   gap?: number;
   tooltipContent?: ReactNode;
-  tooltipPlacement?: Placement;
+  tooltipSide?: MenuPositionerProps['side'];
 };
 
 export default function Dropdown(props: Props) {
@@ -23,7 +22,7 @@ export default function Dropdown(props: Props) {
     side,
     gap,
     tooltipContent,
-    tooltipPlacement,
+    tooltipSide,
   } = props;
 
   return (
@@ -36,8 +35,8 @@ export default function Dropdown(props: Props) {
         <Tooltip
           disabled={!tooltipContent}
           content={tooltipContent}
-          delay={[200, 0]}
-          placement={tooltipPlacement}
+          delay={200}
+          side={tooltipSide}
         >
           <span>{buttonChildren}</span>
         </Tooltip>

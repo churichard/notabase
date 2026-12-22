@@ -77,7 +77,7 @@ export default function Header(props: Props) {
           </DropdownItem>
         </DropdownPopup>
       </Menu.Root>
-      <Tooltip content="Collapse sidebar (Ctrl+\)" placement="right">
+      <Tooltip content="Collapse sidebar (Ctrl+\)" side="right">
         <button
           className="mr-2 rounded-sm p-1 hover:bg-gray-300 active:bg-gray-400 dark:hover:bg-gray-600 dark:active:bg-gray-500"
           onClick={() => setIsSidebarOpen(false)}
