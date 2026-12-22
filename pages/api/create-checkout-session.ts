@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { Database } from 'types/supabase';
-import { BillingFrequency, getPriceDetails, PlanId } from 'constants/pricing';
+import { getPriceDetails, PlanId } from 'constants/pricing';
 import { getSafeRedirectUrl } from 'utils/url';
 import getAuthenticatedUser from 'lib/server/getAuthenticatedUser';
 import { stripe } from 'lib/server/stripe';
@@ -49,8 +49,6 @@ export default async function handler(
     .maybeSingle();
   const stripeCustomerId = data?.stripe_customer_id;
 
-  const isSubscription = priceDetails.frequency !== BillingFrequency.OneTime;
-
   try {
     const baseUrl = process.env.BASE_URL ?? 'https://notabase.io';
     const redirectUrl = getSafeRedirectUrl(baseUrl, redirectPath);
@@ -62,16 +60,11 @@ export default async function handler(
       ...(stripeCustomerId
         ? { customer: stripeCustomerId }
         : { customer_email: user.email }),
-      // One-time payments only get a customer when asked for one, and the
-      // webhook needs it to record the purchase.
-      ...(!isSubscription && !stripeCustomerId
-        ? { customer_creation: 'always' as const }
-        : {}),
       // Cards only, as before. Delayed methods such as bank debits would
       // finish after checkout, which the webhook doesn't handle.
       allowed_payment_method_types: ['card'],
       line_items: [{ price: priceId, quantity: 1 }],
-      mode: isSubscription ? 'subscription' : 'payment',
+      mode: 'subscription',
       // Appended by hand: searchParams would encode the braces, and Stripe
       // only fills in {CHECKOUT_SESSION_ID} when they're left as-is
       success_url: `${successUrl}&checkout_session_id={CHECKOUT_SESSION_ID}`,

@@ -32,7 +32,8 @@ type MatchingEnum<
 > = `${Enum}` extends Values ? Enum : never;
 
 // Columns that need a more specific type than the generated one. Nullability
-// and optionality still come from the generated types.
+// and optionality still come from the generated types. The excluded enum values
+// belonged to a one-time plan that has been removed.
 type ColumnTypes = {
   notes: {
     content: Descendant[];
@@ -44,9 +45,12 @@ type ColumnTypes = {
   subscriptions: {
     frequency: MatchingEnum<
       BillingFrequency,
-      GeneratedEnums['billing_frequency']
+      Exclude<GeneratedEnums['billing_frequency'], 'one_time'>
     >;
-    plan_id: MatchingEnum<PlanId, GeneratedEnums['plan_id']>;
+    plan_id: MatchingEnum<
+      PlanId,
+      Exclude<GeneratedEnums['plan_id'], 'catalyst'>
+    >;
     subscription_status: MatchingEnum<
       SubscriptionStatus,
       GeneratedEnums['subscription_status']

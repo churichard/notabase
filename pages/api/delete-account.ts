@@ -1,6 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@supabase/supabase-js';
-import { BillingFrequency } from 'constants/pricing';
 import { deleteAccountData } from 'lib/server/deleteAccountData';
 import getAuthenticatedUser from 'lib/server/getAuthenticatedUser';
 import { Database, SubscriptionStatus } from 'types/supabase';
@@ -31,7 +30,7 @@ export default async function handler(
 
   const { data: subscription, error: subscriptionError } = await supabase
     .from('subscriptions')
-    .select('id, subscription_status, cancel_at_period_end, frequency')
+    .select('id, subscription_status, cancel_at_period_end')
     .eq('user_id', user.id)
     .maybeSingle();
 
@@ -45,7 +44,6 @@ export default async function handler(
   const hasActiveSubscription =
     subscription &&
     subscription.subscription_status === SubscriptionStatus.Active &&
-    subscription.frequency !== BillingFrequency.OneTime &&
     !subscription.cancel_at_period_end;
 
   if (hasActiveSubscription) {

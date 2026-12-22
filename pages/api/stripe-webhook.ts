@@ -3,7 +3,6 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import type Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import { Database, SubscriptionStatus } from 'types/supabase';
-import { BillingFrequency, getPlanIdByProductId } from 'constants/pricing';
 import { capturePostHogServerEvent } from 'lib/server/posthog';
 import { stripe } from 'lib/server/stripe';
 import {
@@ -71,19 +70,6 @@ const webhookHandler = async (req: NextApiRequest, res: NextApiResponse) => {
         userId,
         customerId,
         subscriptionId
-      );
-    } else if (
-      session.mode === 'payment' &&
-      session.payment_status === 'paid'
-    ) {
-      const lineItemsResult = await stripe.checkout.sessions.listLineItems(
-        session.id
-      );
-      await handlePaymentCompleted(
-        event,
-        userId,
-        customerId,
-        lineItemsResult.data
       );
     }
   } else if (
@@ -186,60 +172,4 @@ const handleSubscriptionCompleted = async (
     timestamp: new Date(event.created * 1000),
     dedupeKey: event.id,
   });
-};
-
-const handlePaymentCompleted = async (
-  event: Stripe.Event,
-  userId: string,
-  customerId: string,
-  lineItems: Stripe.LineItem[]
-) => {
-  for (const item of lineItems) {
-    if (!item.price) {
-      continue;
-    }
-
-    const planId = getPlanIdByProductId(getStripeId(item.price.product));
-    const currentPeriodEnd = new Date();
-    currentPeriodEnd.setFullYear(currentPeriodEnd.getFullYear() + 5);
-
-    // Create new subscription
-    const { data: subscriptionData, error } = await supabase
-      .from('subscriptions')
-      .upsert(
-        {
-          user_id: userId,
-          stripe_customer_id: customerId,
-          plan_id: planId,
-          subscription_status: SubscriptionStatus.Active,
-          frequency: BillingFrequency.OneTime,
-          current_period_end: currentPeriodEnd.toISOString(),
-          cancel_at_period_end: true,
-        },
-        { onConflict: 'user_id' }
-      )
-      .select()
-      .single();
-
-    if (error) {
-      console.error(error);
-      return;
-    }
-
-    // Add subscription id to user
-    await supabase
-      .from('users')
-      .update({ subscription_id: subscriptionData?.id })
-      .eq('id', userId);
-
-    await capturePostHogServerEvent({
-      event: 'Subscription Started',
-      distinctId: userId,
-      properties: { plan: planId, frequency: BillingFrequency.OneTime },
-      timestamp: new Date(event.created * 1000),
-      dedupeKey: event.id,
-    });
-
-    return;
-  }
 };

@@ -8,22 +8,14 @@ const PRO_PROD_PRODUCT_ID = 'prod_JuGvuo7cLr1UF7';
 const PRO_MONTHLY_PROD_PRICE_ID = 'price_1MQy2MCXZdSttUYjUGfCB1Z4';
 const PRO_ANNUAL_PROD_PRICE_ID = 'price_1MQy1xCXZdSttUYjLbsUOwPn';
 
-const CATALYST_DEV_PRODUCT_ID = 'prod_KOcUXd1Nhw26xb';
-const CATALYST_DEV_PRICE_ID = 'price_1JjpFYCXZdSttUYj0xNwhxnR';
-
-const CATALYST_PROD_PRODUCT_ID = 'prod_KP0b9KmLK40Zqg';
-const CATALYST_PROD_PRICE_ID = 'price_1JkCaYCXZdSttUYj45twL98c';
-
 export enum PlanId {
   Basic = 'basic',
   Pro = 'pro',
-  Catalyst = 'catalyst',
 }
 
 export enum BillingFrequency {
   Monthly = 'monthly',
   Annual = 'annual',
-  OneTime = 'one_time',
 }
 
 export enum Feature {
@@ -37,20 +29,18 @@ export type Price = {
   priceId?: string;
 };
 
-type PlanPrices = SubscriptionPrices | OneTimePrices;
-type SubscriptionPrices = {
+type PlanPrices = {
   [BillingFrequency.Monthly]: Price;
   [BillingFrequency.Annual]: Price;
 };
-type OneTimePrices = { [BillingFrequency.OneTime]: Price };
 
 type PlanFeature = { name: Feature; amount: number };
 
-export type Plan<Prices extends PlanPrices> = {
+export type Plan = {
   id: PlanId;
   name: string;
   productId: string | null;
-  prices: Prices;
+  prices: PlanPrices;
   features: readonly PlanFeature[];
 };
 
@@ -65,13 +55,7 @@ const PRO_FEATURES: PlanFeature[] = [
   { name: Feature.Publish, amount: 1 },
 ];
 
-type Plans = {
-  [PlanId.Basic]: Plan<SubscriptionPrices>;
-  [PlanId.Pro]: Plan<SubscriptionPrices>;
-  [PlanId.Catalyst]: Plan<OneTimePrices>;
-};
-
-export const PRICING_PLANS: Plans = {
+export const PRICING_PLANS: Record<PlanId, Plan> = {
   [PlanId.Basic]: {
     id: PlanId.Basic,
     name: 'Basic',
@@ -102,19 +86,6 @@ export const PRICING_PLANS: Plans = {
         frequency: BillingFrequency.Annual,
         amount: 8000,
         priceId: isDev ? PRO_ANNUAL_DEV_PRICE_ID : PRO_ANNUAL_PROD_PRICE_ID,
-      },
-    },
-    features: PRO_FEATURES,
-  },
-  [PlanId.Catalyst]: {
-    id: PlanId.Catalyst,
-    name: 'Catalyst',
-    productId: isDev ? CATALYST_DEV_PRODUCT_ID : CATALYST_PROD_PRODUCT_ID,
-    prices: {
-      [BillingFrequency.OneTime]: {
-        frequency: BillingFrequency.OneTime,
-        amount: 30000,
-        priceId: isDev ? CATALYST_DEV_PRICE_ID : CATALYST_PROD_PRICE_ID,
       },
     },
     features: PRO_FEATURES,
@@ -153,11 +124,4 @@ export const getPriceDetails = (
     }
   }
   return null;
-};
-
-export const isSubscription = (
-  prices: PlanPrices
-): prices is SubscriptionPrices => {
-  // oxlint-disable-next-line typescript/no-explicit-any
-  return !!(prices as any).monthly && !!(prices as any).annual;
 };

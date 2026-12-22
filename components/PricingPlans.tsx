@@ -1,7 +1,6 @@
 import { ReactNode, useCallback, useState } from 'react';
 import {
   BillingFrequency,
-  isSubscription,
   MAX_NUM_OF_BASIC_NOTES,
   PlanId,
   PRICING_PLANS,
@@ -38,19 +37,10 @@ export default function PricingPlans(props: Props) {
 
   const getBillingPeriodPrice = useCallback(
     (planId: PlanId, showAnnual: boolean) => {
-      const plan = PRICING_PLANS[planId];
-      let price;
-      if (isSubscription(plan.prices)) {
-        price = showAnnual
-          ? plan.prices[BillingFrequency.Annual]
-          : plan.prices[BillingFrequency.Monthly];
-      } else {
-        price = plan.prices[BillingFrequency.OneTime];
-      }
-      const amount =
-        showAnnual && isSubscription(plan.prices)
-          ? price.amount / 12
-          : price.amount;
+      const { prices } = PRICING_PLANS[planId];
+      const amount = showAnnual
+        ? prices[BillingFrequency.Annual].amount / 12
+        : prices[BillingFrequency.Monthly].amount;
       return +(amount / 100).toFixed(2);
     },
     []
