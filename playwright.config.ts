@@ -1,8 +1,11 @@
+import fs from 'fs';
 import path from 'path';
 import { defineConfig, devices } from '@playwright/test';
-import dotenv from 'dotenv';
 
-dotenv.config({ path: path.resolve(__dirname, '.env.test'), quiet: true });
+const envPath = path.resolve(__dirname, '.env.test');
+if (fs.existsSync(envPath)) {
+  process.loadEnvFile(envPath);
+}
 
 const baseURL = 'http://localhost:3000';
 

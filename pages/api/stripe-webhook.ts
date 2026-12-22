@@ -1,6 +1,5 @@
+import { buffer } from 'node:stream/consumers';
 import { NextApiRequest, NextApiResponse } from 'next';
-import { buffer } from 'micro';
-import Cors from 'micro-cors';
 import type Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import { Database, SubscriptionStatus } from 'types/supabase';
@@ -20,10 +19,6 @@ const supabase = createClient<Database>(
 );
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET ?? '';
-
-const cors = Cors({
-  allowMethods: ['POST', 'HEAD'],
-});
 
 /**
  * Webhook payloads use the API version set on the endpoint in the Stripe
@@ -138,8 +133,7 @@ const webhookHandler = async (req: NextApiRequest, res: NextApiResponse) => {
   res.json({ received: true });
 };
 
-// oxlint-disable-next-line typescript/no-explicit-any
-export default cors(webhookHandler as any);
+export default webhookHandler;
 
 export const config = {
   api: {
