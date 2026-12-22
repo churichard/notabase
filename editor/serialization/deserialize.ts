@@ -26,7 +26,13 @@ import { ElementType, Mark } from 'types/slate';
 import { createNodeId } from 'editor/plugins/withNodeId';
 import { MdastNode } from './types';
 
-export type OptionType = Record<string, never>;
+export type OptionType = {
+  /**
+   * Returns the id of the note that a wiki link links to. If there isn't one, then
+   * the link is kept as text. By default, all links are kept without a note id.
+   */
+  getNoteId?: (noteTitle: string) => string | undefined;
+};
 
 /** Converts a Markdown node to Slate nodes. */
 export default function deserialize(
@@ -92,13 +98,18 @@ const toSlate = (
       };
     case 'wikiLink': {
       const noteTitle = node.value?.split('/').pop() ?? ''; // Handle pathnames by removing the last slash and everything before it
-      // Note ids are omitted and are added later
+      const noteId = opts?.getNoteId?.(noteTitle);
+      if (opts?.getNoteId && !noteId) {
+        return { text: node.source ?? '' };
+      }
+      // Note ids are added later if there isn't a getNoteId option
       // oxlint-disable-next-line typescript/ban-ts-comment
       // @ts-ignore
       return {
         id: createNodeId(),
         type: ElementType.NoteLink,
         noteTitle,
+        ...(noteId ? { noteId } : {}),
         ...(node.data?.alias && node.data.alias !== node.value
           ? { customText: node.data.alias }
           : {}),

@@ -21,7 +21,8 @@ const UNSUPPORTED_INLINES = [
 
 /**
  * Replaces nodes that Notabase doesn't have an element for, such as tables, with
- * their Markdown source, so that their content isn't lost.
+ * their Markdown source, so that their content isn't lost. Wiki links keep their
+ * source too, in case they don't link to a note.
  */
 const keepUnsupportedNodes = (node: MdastNode, source: string): MdastNode => {
   if (!node.children) {
@@ -30,18 +31,18 @@ const keepUnsupportedNodes = (node: MdastNode, source: string): MdastNode => {
 
   const newChildren = node.children.map((child): MdastNode => {
     const type = child.type ?? '';
-    const text: MdastNode = {
-      type: 'text',
-      value: source.slice(
-        child.position?.start.offset,
-        child.position?.end.offset
-      ),
-    };
+    const childSource = source.slice(
+      child.position?.start.offset,
+      child.position?.end.offset
+    );
+    const text: MdastNode = { type: 'text', value: childSource };
 
     if (UNSUPPORTED_BLOCKS.includes(type)) {
       return { type: 'paragraph', children: [text] };
     } else if (UNSUPPORTED_INLINES.includes(type)) {
       return text;
+    } else if (type === 'wikiLink') {
+      return { ...child, source: childSource };
     } else if (type === 'html' && FLOW_PARENTS.includes(node.type ?? '')) {
       return { type: 'paragraph', children: [child] };
     } else {

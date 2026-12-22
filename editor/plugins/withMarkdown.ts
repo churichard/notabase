@@ -1,4 +1,4 @@
-import { Descendant, Editor, Element, Transforms } from 'slate';
+import { Descendant, Editor, Transforms } from 'slate';
 import { toast } from 'react-toastify';
 import isMarkdown from 'editor/isMarkdown';
 import { normalizeInlineImages } from 'editor/normalizeInlineImages';
@@ -88,7 +88,8 @@ const insertMarkdown = async (editor: Editor, markdown: string) => {
 const parseNodes = async (markdown: string): Promise<Descendant[]> => {
   try {
     const { default: parseMarkdown } = await import('utils/parseMarkdown');
-    return resolveNoteLinks(parseMarkdown(markdown));
+    // Links to missing notes are kept as text, so that pasting doesn't create notes
+    return parseMarkdown(markdown, { getNoteId });
   } catch {
     // The parser couldn't be loaded, so paste the text without formatting it
     return markdown.split('\n').map((line) => ({
@@ -99,30 +100,9 @@ const parseNodes = async (markdown: string): Promise<Descendant[]> => {
   }
 };
 
-/**
- * Links [[wiki links]] to the notes with those titles. The others are kept as
- * text, so that pasting doesn't create notes.
- */
-const resolveNoteLinks = (nodes: Descendant[]): Descendant[] => {
-  const notes = Object.values(store.getState().notes);
-
-  const resolve = (node: Descendant): Descendant => {
-    if (!Element.isElement(node)) return node;
-
-    if (node.type === ElementType.NoteLink) {
-      const { noteTitle, customText } = node;
-      const note = notes.find((note) =>
-        caseInsensitiveStringEqual(note.title, noteTitle)
-      );
-      return note
-        ? { ...node, noteId: note.id }
-        : { text: `[[${noteTitle}${customText ? `|${customText}` : ''}]]` };
-    }
-
-    return { ...node, children: node.children.map(resolve) } as Descendant;
-  };
-
-  return nodes.map(resolve);
-};
+const getNoteId = (noteTitle: string): string | undefined =>
+  Object.values(store.getState().notes).find((note) =>
+    caseInsensitiveStringEqual(note.title, noteTitle)
+  )?.id;
 
 export default withMarkdown;

@@ -320,6 +320,22 @@ describe('pasting Markdown', () => {
     );
   });
 
+  it.each(['[[Folder/Missing]]', '[[Missing|Missing]]', '[[a/Missing|Text]]'])(
+    'keeps the text of a link to a missing note: %s',
+    async (link) => {
+      const editor = emptyNote();
+      await pasteText(editor, `- ${link}\n- **${link}**`);
+      expect(editor.children).toMatchObject([
+        {
+          children: [
+            { children: [{ text: link }] },
+            { children: [{ text: link, bold: true }] },
+          ],
+        },
+      ]);
+    }
+  );
+
   it('pastes where the cursor was, even if text is typed after', async () => {
     const editor = createEditorWith([p('Before'), p('After')], {
       path: [0, 0],

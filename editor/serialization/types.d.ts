@@ -12,6 +12,7 @@ export interface MdastNode {
   data?: {
     alias?: string;
   };
+  source?: string; // custom attribute with the Markdown source of a wiki link
   // mdast metadata
   position?: { start: { offset?: number }; end: { offset?: number } };
   spread?: unknown;
