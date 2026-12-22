@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import notes from './fixtures/notes.json';
+import notes from 'e2e/fixtures/notes.json';
 import {
   getEditor,
   getToastByContent,
   setup,
   visitNote,
-} from './support/helpers';
+} from 'e2e/support/helpers';
 
 const NOTE_ID = notes.find((note) => note.title === 'Test')?.id ?? '';
 
