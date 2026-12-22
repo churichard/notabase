@@ -3,11 +3,10 @@ import type { Dispatch, SetStateAction } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { IconAffiliate, IconSearch } from '@tabler/icons-react';
-import { useTransition, animated } from '@react-spring/web';
+import { Transition, TransitionChild } from '@headlessui/react';
 import Tooltip from 'components/Tooltip';
 import { isMobile } from 'utils/device';
 import { useStore } from 'lib/store';
-import { SPRING_CONFIG } from 'constants/spring';
 import SidebarItem from './SidebarItem';
 import SidebarContent from './SidebarContent';
 import SidebarHeader from './SidebarHeader';
@@ -29,88 +28,37 @@ function Sidebar(props: Props) {
     }
   }, [setIsSidebarOpen]);
 
-  const transition = useTransition<
-    boolean,
-    {
-      transform: string;
-      dspl: number;
-      backgroundOpacity: number;
-      backgroundColor: string;
-    }
-  >(isSidebarOpen, {
-    initial: {
-      transform: 'translateX(0%)',
-      dspl: 1,
-      backgroundOpacity: 0.3,
-      backgroundColor: 'black',
-    },
-    from: {
-      transform: 'translateX(-100%)',
-      dspl: 0,
-      backgroundOpacity: 0,
-      backgroundColor: 'transparent',
-    },
-    enter: {
-      transform: 'translateX(0%)',
-      dspl: 1,
-      backgroundOpacity: 0.3,
-      backgroundColor: 'black',
-    },
-    leave: {
-      transform: 'translateX(-100%)',
-      dspl: 0,
-      backgroundOpacity: 0,
-      backgroundColor: 'transparent',
-    },
-    config: SPRING_CONFIG,
-    expires: (item) => !item,
-  });
-
-  return transition(
-    (styles, item) =>
-      item && (
-        <>
-          {isMobile() ? (
-            <animated.div
-              className="fixed inset-0 z-10"
-              style={{
-                backgroundColor: styles.backgroundColor,
-                opacity: styles.backgroundOpacity,
-                display: styles.dspl.to((displ) =>
-                  displ === 0 ? 'none' : 'initial'
-                ),
-              }}
-              onClick={() => setIsSidebarOpen(false)}
-            />
-          ) : null}
-          <animated.div
-            className="fixed bottom-0 left-0 top-0 z-20 w-64 shadow-popover md:static md:z-0 md:shadow-none"
-            style={{
-              transform: styles.transform,
-              display: styles.dspl.to((displ) =>
-                displ === 0 ? 'none' : 'initial'
-              ),
+  return (
+    <Transition show={isSidebarOpen}>
+      {isMobile() ? (
+        <TransitionChild
+          as="div"
+          className="data-closed:opacity-0 fixed inset-0 z-10 bg-black opacity-30 transition-opacity duration-150"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      ) : null}
+      <TransitionChild
+        as="div"
+        className="data-closed:-translate-x-full fixed bottom-0 left-0 top-0 z-20 w-64 shadow-popover transition-transform duration-150 md:static md:z-0 md:shadow-none"
+      >
+        <div
+          className={`flex h-full flex-none flex-col border-r bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 ${className}`}
+        >
+          <SidebarHeader setIsSettingsOpen={setIsSettingsOpen} />
+          <FindOrCreateModalButton
+            onClick={() => {
+              hideSidebarOnMobile();
+              setIsFindOrCreateModalOpen((isOpen) => !isOpen);
             }}
-          >
-            <div
-              className={`flex h-full flex-none flex-col border-r bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 ${className}`}
-            >
-              <SidebarHeader setIsSettingsOpen={setIsSettingsOpen} />
-              <FindOrCreateModalButton
-                onClick={() => {
-                  hideSidebarOnMobile();
-                  setIsFindOrCreateModalOpen((isOpen) => !isOpen);
-                }}
-              />
-              <GraphButton onClick={hideSidebarOnMobile} />
-              <SidebarContent
-                className="mt-3 flex-1 overflow-y-auto overflow-x-hidden"
-                setIsFindOrCreateModalOpen={setIsFindOrCreateModalOpen}
-              />
-            </div>
-          </animated.div>
-        </>
-      )
+          />
+          <GraphButton onClick={hideSidebarOnMobile} />
+          <SidebarContent
+            className="mt-3 flex-1 overflow-y-auto overflow-x-hidden"
+            setIsFindOrCreateModalOpen={setIsFindOrCreateModalOpen}
+          />
+        </div>
+      </TransitionChild>
+    </Transition>
   );
 }
 
