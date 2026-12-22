@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   IconBrightnessHalf,
   IconCreditCard,
   IconPencil,
   IconUser,
 } from '@tabler/icons-react';
-import useHotkeys from 'utils/useHotkeys';
+import Modal from '../Modal';
 import SidebarItem from '../sidebar/SidebarItem';
 import Billing from './Billing';
 import Appearance from './Appearance';
@@ -29,36 +29,22 @@ export default function SettingsModal(props: Props) {
     SettingsTab.Appearance
   );
 
-  const hotkeys = useMemo(
-    () => [
-      {
-        hotkey: 'esc',
-        callback: () => setIsOpen(false),
-      },
-    ],
-    [setIsOpen]
-  );
-  useHotkeys(hotkeys);
-
   return (
-    <div className="fixed inset-0 z-20 overflow-y-auto">
-      <div
-        className="fixed inset-0 bg-black opacity-30"
-        onClick={() => setIsOpen(false)}
+    <Modal
+      label="Settings"
+      onClose={() => setIsOpen(false)}
+      layoutClassName="flex h-screen items-center justify-center p-6"
+      className="flex h-full w-full max-w-full flex-col overflow-hidden rounded-sm sm:max-h-176 sm:w-240 sm:flex-row"
+    >
+      <SettingsModalSidebar
+        currentTab={currentTab}
+        setCurrentTab={setCurrentTab}
       />
-      <div className="flex h-screen items-center justify-center p-6">
-        <div className="z-30 flex h-full w-full max-w-full flex-col overflow-hidden rounded-sm bg-white shadow-popover sm:max-h-176 sm:w-240 sm:flex-row">
-          <SettingsModalSidebar
-            currentTab={currentTab}
-            setCurrentTab={setCurrentTab}
-          />
-          {currentTab === SettingsTab.Appearance ? <Appearance /> : null}
-          {currentTab === SettingsTab.Editor ? <EditorSettings /> : null}
-          {currentTab === SettingsTab.Billing ? <Billing /> : null}
-          {currentTab === SettingsTab.Account ? <Account /> : null}
-        </div>
-      </div>
-    </div>
+      {currentTab === SettingsTab.Appearance ? <Appearance /> : null}
+      {currentTab === SettingsTab.Editor ? <EditorSettings /> : null}
+      {currentTab === SettingsTab.Billing ? <Billing /> : null}
+      {currentTab === SettingsTab.Account ? <Account /> : null}
+    </Modal>
   );
 }
 
