@@ -1,6 +1,9 @@
-import { useState, useMemo, useCallback, memo, CSSProperties } from 'react';
-import { List } from 'react-virtualized';
-import { AutoSizer } from 'react-virtualized-auto-sizer';
+import { useState, useMemo, useCallback, useRef, memo } from 'react';
+import {
+  defaultRangeExtractor,
+  Range,
+  useVirtualizer,
+} from '@tanstack/react-virtual';
 import { useRouter } from 'next/router';
 import {
   DndContext,
@@ -24,6 +27,8 @@ import supabase from 'lib/supabase';
 import { useAuth } from 'utils/useAuth';
 import SidebarNoteLink from './SidebarNoteLink';
 import DraggableSidebarNoteLink from './DraggableSidebarNoteLink';
+
+const ROW_HEIGHT = 32;
 
 export type FlattenedNoteTreeItem = {
   id: string;
@@ -123,23 +128,37 @@ function SidebarNotesTree(props: Props) {
     [resetState, moveNoteTreeItem, user]
   );
 
-  const Row = useCallback(
-    ({ index, style }: { index: number; style: CSSProperties }) => {
-      const node = flattenedData[index];
-      return (
-        <DraggableSidebarNoteLink
-          key={node.id}
-          node={node}
-          isHighlighted={node.id === currentNoteId}
-          style={style}
-        />
-      );
-    },
-    [currentNoteId, flattenedData]
+  const getItemKey = useCallback(
+    (index: number) => flattenedData[index].id,
+    [flattenedData]
   );
 
+  // Keep the dragged row mounted when it scrolls out of view
+  const rangeExtractor = useCallback(
+    (range: Range) => {
+      const indexes = defaultRangeExtractor(range);
+      const activeIndex = flattenedData.findIndex(
+        (node) => node.id === activeId
+      );
+      return activeIndex === -1 || indexes.includes(activeIndex)
+        ? indexes
+        : [...indexes, activeIndex].sort((a, b) => a - b);
+    },
+    [activeId, flattenedData]
+  );
+
+  const parentRef = useRef<HTMLDivElement | null>(null);
+  const rowVirtualizer = useVirtualizer({
+    count: flattenedData.length,
+    getScrollElement: () => parentRef.current,
+    getItemKey,
+    estimateSize: () => ROW_HEIGHT,
+    overscan: 10,
+    rangeExtractor,
+  });
+
   return (
-    <div className={className}>
+    <div ref={parentRef} className={className}>
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
@@ -150,20 +169,27 @@ function SidebarNotesTree(props: Props) {
           items={flattenedData}
           strategy={verticalListSortingStrategy}
         >
-          <AutoSizer
-            renderProp={({ width, height }) =>
-              // The size is unknown until the parent has been measured
-              width !== undefined && height !== undefined ? (
-                <List
-                  width={width}
-                  height={height}
-                  rowCount={flattenedData.length}
-                  rowHeight={32}
-                  rowRenderer={Row}
+          <div
+            className="relative w-full"
+            style={{ height: rowVirtualizer.getTotalSize() }}
+          >
+            {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+              const node = flattenedData[virtualRow.index];
+              return (
+                <DraggableSidebarNoteLink
+                  key={node.id}
+                  node={node}
+                  isHighlighted={node.id === currentNoteId}
+                  style={{
+                    position: 'absolute',
+                    top: virtualRow.start,
+                    left: 0,
+                    height: ROW_HEIGHT,
+                  }}
                 />
-              ) : null
-            }
-          />
+              );
+            })}
+          </div>
         </SortableContext>
         <Portal>
           <DragOverlay>
