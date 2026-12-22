@@ -11,15 +11,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24.x
           cache: 'npm'
 
-      - uses: supabase/setup-cli@v1.1.4
-        with:
-          version: latest
+      # Installs the version of supabase in package-lock.json
+      - uses: supabase/setup-cli@v3
       - run: supabase start
       - run: supabase status --env --output-format text --override-name API_URL=NEXT_PUBLIC_SUPABASE_URL,ANON_KEY=NEXT_PUBLIC_SUPABASE_KEY,SERVICE_ROLE_KEY=SUPABASE_SERVICE_KEY,DB_URL=SEED_DB_URL | tee .env.local .env.test
 
@@ -37,7 +36,7 @@ jobs:
       - name: Playwright run
         run: npx playwright test
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-results
