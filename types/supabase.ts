@@ -1,6 +1,7 @@
-import { Descendant } from 'slate';
-import { NoteTreeItem } from 'lib/store';
-import { PlanId, BillingFrequency } from 'constants/pricing';
+import type { Descendant } from 'slate';
+import type { NoteTreeItem } from 'lib/store';
+import type { PlanId, BillingFrequency } from 'constants/pricing';
+import type { Database as GeneratedDatabase } from 'types/database';
 
 type Tables = Database['public']['Tables'];
 
@@ -20,207 +21,61 @@ export enum Visibility {
   Public = 'public',
 }
 
-export interface Database {
-  public: {
-    Tables: {
-      notes: {
-        Row: {
-          content: Descendant[];
-          created_at: string;
-          id: string;
-          title: string;
-          updated_at: string;
-          user_id: string;
-          visibility: Visibility;
-        };
-        Insert: {
-          content?: Descendant[];
-          created_at?: string;
-          id?: string;
-          title: string;
-          updated_at?: string;
-          user_id: string;
-          visibility?: Visibility;
-        };
-        Update: {
-          content?: Descendant[];
-          created_at?: string;
-          id?: string;
-          title?: string;
-          updated_at?: string;
-          user_id?: string;
-          visibility?: Visibility;
-        };
-        Relationships: [];
-      };
-      subscriptions: {
-        Row: {
-          cancel_at_period_end: boolean;
-          current_period_end: string;
-          frequency: Database['public']['Enums']['billing_frequency'];
-          id: string;
-          plan_id: Database['public']['Enums']['plan_id'];
-          stripe_customer_id: string;
-          stripe_subscription_id: string | null;
-          subscription_status: Database['public']['Enums']['subscription_status'];
-          user_id: string;
-        };
-        Insert: {
-          cancel_at_period_end?: boolean;
-          current_period_end: string;
-          frequency?: Database['public']['Enums']['billing_frequency'];
-          id?: string;
-          plan_id: Database['public']['Enums']['plan_id'];
-          stripe_customer_id: string;
-          stripe_subscription_id?: string | null;
-          subscription_status: Database['public']['Enums']['subscription_status'];
-          user_id: string;
-        };
-        Update: {
-          cancel_at_period_end?: boolean;
-          current_period_end?: string;
-          frequency?: Database['public']['Enums']['billing_frequency'];
-          id?: string;
-          plan_id?: Database['public']['Enums']['plan_id'];
-          stripe_customer_id?: string;
-          stripe_subscription_id?: string | null;
-          subscription_status?: Database['public']['Enums']['subscription_status'];
-          user_id?: string;
-        };
-        Relationships: [];
-      };
-      sites: {
-        Row: {
-          id: string;
-          user_id: string;
-          is_active: boolean;
-        };
-        Insert: {
-          id: string;
-          user_id: string;
-          is_active?: boolean;
-        };
-        Update: {
-          id?: string;
-          user_id?: string;
-          is_active?: boolean;
-        };
-        Relationships: [];
-      };
-      users: {
-        Row: {
-          id: string;
-          note_tree: NoteTreeItem[] | null;
-          subscription_id: string | null;
-        };
-        Insert: {
-          id: string;
-          note_tree?: NoteTreeItem[] | null;
-          subscription_id?: string | null;
-        };
-        Update: {
-          id?: string;
-          note_tree?: NoteTreeItem[] | null;
-          subscription_id?: string | null;
-        };
-        Relationships: [];
-      };
-    };
-    Views: {
-      note_backlink_index: {
-        Row: {
-          content: Descendant[];
-          note_id: string;
-          title: string;
-          updated_at: string;
-          user_id: string;
-        };
-        Relationships: [];
-      };
-    };
-    Functions: {
-      notes_with_inline_images: {
-        Args: Record<PropertyKey, never>;
-        Returns: { note_id: string }[];
-      };
-      citext:
-        | {
-            Args: { '': string };
-            Returns: unknown;
-          }
-        | {
-            Args: { '': boolean };
-            Returns: unknown;
-          }
-        | {
-            Args: { '': unknown };
-            Returns: unknown;
-          };
-      citext_hash: {
-        Args: { '': unknown };
-        Returns: number;
-      };
-      citextin: {
-        Args: { '': unknown };
-        Returns: unknown;
-      };
-      citextout: {
-        Args: { '': unknown };
-        Returns: unknown;
-      };
-      citextrecv: {
-        Args: { '': unknown };
-        Returns: unknown;
-      };
-      citextsend: {
-        Args: { '': unknown };
-        Returns: string;
-      };
-      uuid_generate_v1: {
-        Args: Record<PropertyKey, never>;
-        Returns: string;
-      };
-      uuid_generate_v1mc: {
-        Args: Record<PropertyKey, never>;
-        Returns: string;
-      };
-      uuid_generate_v3: {
-        Args: { namespace: string; name: string };
-        Returns: string;
-      };
-      uuid_generate_v4: {
-        Args: Record<PropertyKey, never>;
-        Returns: string;
-      };
-      uuid_generate_v5: {
-        Args: { name: string; namespace: string };
-        Returns: string;
-      };
-      uuid_nil: {
-        Args: Record<PropertyKey, never>;
-        Returns: string;
-      };
-      uuid_ns_dns: {
-        Args: Record<PropertyKey, never>;
-        Returns: string;
-      };
-      uuid_ns_oid: {
-        Args: Record<PropertyKey, never>;
-        Returns: string;
-      };
-      uuid_ns_url: {
-        Args: Record<PropertyKey, never>;
-        Returns: string;
-      };
-      uuid_ns_x500: {
-        Args: Record<PropertyKey, never>;
-        Returns: string;
-      };
-    };
-    Enums: {
-      billing_frequency: BillingFrequency;
-      plan_id: PlanId;
-      subscription_status: SubscriptionStatus;
-    };
+type GeneratedSchema = GeneratedDatabase['public'];
+type GeneratedEnums = GeneratedSchema['Enums'];
+
+// Fails to compile if the database enum has a value the TypeScript enum lacks,
+// and resolves to never if the TypeScript enum has one the database lacks.
+type MatchingEnum<
+  Enum extends string,
+  Values extends `${Enum}`,
+> = `${Enum}` extends Values ? Enum : never;
+
+// Columns that need a more specific type than the generated one. Nullability
+// and optionality still come from the generated types.
+type ColumnTypes = {
+  notes: {
+    content: Descendant[];
+    visibility: MatchingEnum<Visibility, GeneratedEnums['visibility']>;
   };
-}
+  note_backlink_index: {
+    content: Descendant[];
+  };
+  subscriptions: {
+    frequency: MatchingEnum<
+      BillingFrequency,
+      GeneratedEnums['billing_frequency']
+    >;
+    plan_id: MatchingEnum<PlanId, GeneratedEnums['plan_id']>;
+    subscription_status: MatchingEnum<
+      SubscriptionStatus,
+      GeneratedEnums['subscription_status']
+    >;
+  };
+  users: {
+    note_tree: NoteTreeItem[];
+  };
+};
+
+type OverrideColumns<Columns, Types> = {
+  [Name in keyof Columns]: Name extends keyof Types
+    ? Types[Name] | Extract<Columns[Name], null | undefined>
+    : Columns[Name];
+};
+
+type OverrideRelations<Relations> = {
+  [Name in keyof Relations]: Name extends keyof ColumnTypes
+    ? {
+        [Key in keyof Relations[Name]]: Key extends 'Row' | 'Insert' | 'Update'
+          ? OverrideColumns<Relations[Name][Key], ColumnTypes[Name]>
+          : Relations[Name][Key];
+      }
+    : Relations[Name];
+};
+
+export type Database = {
+  public: Omit<GeneratedSchema, 'Tables' | 'Views'> & {
+    Tables: OverrideRelations<GeneratedSchema['Tables']>;
+    Views: OverrideRelations<GeneratedSchema['Views']>;
+  };
+};
