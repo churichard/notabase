@@ -1,15 +1,10 @@
 import { useCallback } from 'react';
 import { Descendant, Element } from 'slate';
 import { toast } from 'react-toastify';
-import { unified } from 'unified';
-import remarkParse from 'remark-parse';
-import remarkGfm from 'remark-gfm';
-import wikiLinkPlugin from 'remark-wiki-link';
 import { v4 as uuidv4 } from 'uuid';
 import { store, useStore } from 'lib/store';
 import supabase from 'lib/supabase';
 import { getDefaultEditorValue } from 'editor/constants';
-import remarkToSlate from 'editor/serialization/remarkToSlate';
 import { caseInsensitiveStringEqual } from 'utils/string';
 import { ElementType, NoteLink } from 'types/slate';
 import { Note, NoteInsert } from 'types/supabase';
@@ -143,6 +138,15 @@ export default function useImport() {
         draggable: false,
       });
 
+      let parseMarkdown;
+      try {
+        ({ default: parseMarkdown } = await import('utils/parseMarkdown'));
+      } catch {
+        toast.dismiss(importingToast);
+        toast.error('The importer could not be loaded. Please try again.');
+        return;
+      }
+
       // Add a new note for each imported note
       const upsertData: NoteInsert[] = [];
       const noteLinkUpsertData: NoteInsert[] = [];
@@ -155,15 +159,8 @@ export default function useImport() {
         }
         const fileContent = await file.text();
 
-        const { result } = unified()
-          .use(remarkParse)
-          .use(remarkGfm)
-          .use(wikiLinkPlugin, { aliasDivider: '|' })
-          .use(remarkToSlate)
-          .processSync(fileContent);
-
         const { content: parsedContent, upsertData: newUpsertData } =
-          fixNoteLinks(result as Descendant[], noteTitleToIdCache);
+          fixNoteLinks(parseMarkdown(fileContent), noteTitleToIdCache);
         let slateContent;
         try {
           const normalized = await normalizeInlineImages(parsedContent);

@@ -9,7 +9,7 @@ import {
   IconCornerDownRight,
 } from '@tabler/icons-react';
 import { saveAs } from 'file-saver';
-import JSZip from 'jszip';
+import { toast } from 'react-toastify';
 import Portal from 'components/Portal';
 import { store, useStore } from 'lib/store';
 import serialize from 'editor/serialization/serialize';
@@ -41,6 +41,13 @@ export default function NoteHeaderOptionsMenu(props: Props) {
   }, [note]);
 
   const onExportAllClick = useCallback(async () => {
+    let JSZip;
+    try {
+      ({ default: JSZip } = await import('jszip'));
+    } catch {
+      toast.error('Your notes could not be exported. Please try again.');
+      return;
+    }
     const zip = new JSZip();
 
     const notes = Object.values(store.getState().notes);
