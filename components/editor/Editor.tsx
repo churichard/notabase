@@ -21,6 +21,7 @@ import {
 } from 'editor/formatting';
 import insertPlainText from 'editor/insertPlainText';
 import { getDefaultEditorValue } from 'editor/constants';
+import wrapLooseText from 'editor/wrapLooseText';
 import { store, useStore } from 'lib/store';
 import { ElementType, Mark } from 'types/slate';
 import useIsMounted from 'utils/useIsMounted';
@@ -64,8 +65,9 @@ function Editor(props: Props) {
   const initialValueRef = useRef<Descendant[]>(undefined);
   if (!initialValueRef.current) {
     activeEditorsStore.addActiveEditor(noteId);
-    const value =
-      store.getState().notes[noteId]?.content ?? getDefaultEditorValue();
+    const value = wrapLooseText(
+      store.getState().notes[noteId]?.content ?? getDefaultEditorValue()
+    );
     // Editors outlive this component. If the note's content was replaced while
     // it was closed (e.g. refetched after an edit on another device), the old
     // selection and undo history point at nodes that may no longer exist.
