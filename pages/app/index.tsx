@@ -1,3 +1,4 @@
+import { getAppLayout } from 'components/AppLayout';
 import OpenSidebarButton from 'components/sidebar/OpenSidebarButton';
 import { useStore } from 'lib/store';
 
@@ -15,3 +16,5 @@ export default function AppHome() {
     </div>
   );
 }
+
+AppHome.getLayout = getAppLayout;

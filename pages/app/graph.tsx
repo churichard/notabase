@@ -6,6 +6,7 @@ import { ElementType } from 'types/slate';
 import type { GraphData } from 'components/ForceGraph';
 import ForceGraph from 'components/ForceGraph';
 import { useStore } from 'lib/store';
+import { getAppLayout } from 'components/AppLayout';
 import ErrorBoundary from 'components/ErrorBoundary';
 import OpenSidebarButton from 'components/sidebar/OpenSidebarButton';
 import loadBacklinkIndex from 'lib/api/loadBacklinkIndex';
@@ -90,6 +91,8 @@ export default function Graph() {
     </>
   );
 }
+
+Graph.getLayout = getAppLayout;
 
 const getRadius = (numOfLinks: number) => {
   const MAX_RADIUS = 10;

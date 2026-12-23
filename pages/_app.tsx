@@ -1,13 +1,12 @@
 import Head from 'next/head';
 import Router from 'next/router';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { ToastContainer } from 'react-toastify';
 import NProgress from 'nprogress';
 import type { AppProps } from 'next/app';
 import { Inter } from 'next/font/google';
 import { ProvideAuth } from 'utils/useAuth';
 import { initializePostHog } from 'utils/posthog';
-import AppLayout from 'components/AppLayout';
 import ServiceWorker from 'components/ServiceWorker';
 import PublishLayout from 'components/PublishLayout';
 import 'styles/styles.css';
@@ -23,18 +22,18 @@ Router.events.on('routeChangeStart', () => NProgress.start());
 Router.events.on('routeChangeComplete', () => NProgress.done());
 Router.events.on('routeChangeError', () => NProgress.done());
 
-export default function MyApp({ Component, pageProps, router }: AppProps) {
+type Props = AppProps & {
+  Component: { getLayout?: (page: ReactNode) => ReactNode };
+};
+
+export default function MyApp({ Component, pageProps, router }: Props) {
   useEffect(() => {
     initializePostHog();
   }, []);
 
   let children;
-  if (router.pathname.startsWith('/app')) {
-    children = (
-      <AppLayout>
-        <Component {...pageProps} />
-      </AppLayout>
-    );
+  if (Component.getLayout) {
+    children = Component.getLayout(<Component {...pageProps} />);
   } else if (router.pathname.startsWith('/publish')) {
     children = (
       <PublishLayout>
