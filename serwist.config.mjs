@@ -1,6 +1,6 @@
 // @ts-check
 import fs from 'node:fs';
-import { generateGlobPatterns, serwist } from '@serwist/next/config';
+import { serwist } from '@serwist/next/config';
 
 // `serwist build` runs after `next build` and writes public/sw.js. It doesn't
 // depend on the bundler, so it works with both webpack and Turbopack.
@@ -12,10 +12,12 @@ export default serwist(
     // Serwist derives from them have no trailing slash, so they would never match
     // a request. Precache only the offline page.
     precachePrerendered: false,
-    // The default patterns leave out fonts
+    // The default patterns include everything in public/, most of which is
+    // images and videos for the homepage. List only what the app uses.
     globPatterns: [
-      ...generateGlobPatterns('.next/'),
-      '.next/static/**/*.woff2',
+      '.next/static/**/*.{js,css,svg,woff2}',
+      'public/favicon*',
+      'public/manifest.json',
     ],
     // Next requests dynamic route chunks with encoded brackets, e.g.
     // /app/note/%5BnoteId%5D-<hash>.js, so precache them under that URL
