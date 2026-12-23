@@ -1,5 +1,5 @@
 import { Editor, Element, Transforms } from 'slate';
-import { isListType } from 'editor/formatting';
+import { isListType } from 'editor/nodes';
 import { ElementType } from 'types/slate';
 
 const withCustomDeleteBackward = (editor: Editor) => {

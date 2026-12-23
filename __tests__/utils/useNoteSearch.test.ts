@@ -1,6 +1,13 @@
 import { renderHook } from '@testing-library/react';
 import { store } from 'lib/store';
 import useNoteSearch from 'utils/useNoteSearch';
+import {
+  block,
+  externalLink,
+  noteLink,
+  paragraph,
+  tag,
+} from '__fixtures__/content';
 import { ElementType } from 'types/slate';
 import { type Note, Visibility } from 'types/supabase';
 
@@ -44,5 +51,37 @@ describe('useNoteSearch', () => {
       const { result } = renderHook(() => useNoteSearch(options));
       expect(result.current(query).map(({ item }) => item.id)).toEqual(['1']);
     });
+  });
+
+  it('splits the content into lines with their paths', () => {
+    const { BulletedList, ListItem, ThematicBreak } = ElementType;
+    const content = [
+      paragraph([
+        { text: 'red ' },
+        externalLink('https://example.com', 'link'),
+        { text: ' and ' },
+        noteLink('2', 'Carrots'),
+        tag('tag'),
+      ]),
+      block(ThematicBreak),
+      block(BulletedList, [
+        block(ListItem, 'one'),
+        block(BulletedList, [block(ListItem, 'red nested')]),
+        // Only the innermost blocks are lines
+        block(ListItem, [{ text: 'two' }, paragraph('three')]),
+      ]),
+    ];
+    store.getState().setBacklinkNotes({ '1': { ...notes['1'], content } });
+
+    const { result } = renderHook(() => useNoteSearch({ searchContent: true }));
+    const [{ item, matches }] = result.current('red');
+    expect(item.blocks).toEqual([
+      { text: 'red link and Carrots#tag', path: [0] },
+      { text: '', path: [1] },
+      { text: 'one', path: [2, 0] },
+      { text: 'red nested', path: [2, 1, 0] },
+      { text: 'three', path: [2, 2, 1] },
+    ]);
+    expect(matches?.map(({ refIndex }) => refIndex)).toEqual([0, 3]);
   });
 });

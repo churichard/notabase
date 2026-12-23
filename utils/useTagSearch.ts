@@ -1,11 +1,8 @@
 import { useCallback, useEffect } from 'react';
 import Fuse from 'fuse.js';
-import { createEditor, Descendant, Editor, Element } from 'slate';
 import { Notes, store } from 'lib/store';
-import withLinks from 'editor/plugins/withLinks';
-import withVoidElements from 'editor/plugins/withVoidElements';
-import withTags from 'editor/plugins/withTags';
-import { ElementType, Tag } from 'types/slate';
+import { isTextNode, walkNodes, type NoteNode } from 'editor/nodes';
+import { ElementType } from 'types/slate';
 import loadBacklinkIndex from 'lib/api/loadBacklinkIndex';
 
 type FuseDatum = string;
@@ -42,7 +39,7 @@ const initFuse = (notes: Notes) => {
 // Returns the data that should be passed in when instantiating the Fuse client.
 const getFuseData = (notes: Notes): FuseDatum[] => {
   const set = Object.values(notes).reduce<Set<FuseDatum>>((acc, currNote) => {
-    for (const tag of flattenContent(currNote.content)) {
+    for (const tag of getTags(currNote.content)) {
       acc.add(tag);
     }
     return acc;
@@ -50,21 +47,12 @@ const getFuseData = (notes: Notes): FuseDatum[] => {
   return Array.from(set);
 };
 
-// Flatten the content into individual lines
-const flattenContent = (content: Descendant[]): string[] => {
-  const editor = withVoidElements(withTags(withLinks(createEditor())));
-  editor.children = content;
-
-  const tags = Editor.nodes<Tag>(editor, {
-    at: [],
-    match: (n) =>
-      !Editor.isEditor(n) && Element.isElement(n) && n.type === ElementType.Tag,
-    mode: 'lowest',
-  });
-
-  const result = [];
-  for (const [node] of tags) {
-    result.push(node.name);
+const getTags = (content: NoteNode[]): string[] => {
+  const result: string[] = [];
+  for (const { node } of walkNodes(content)) {
+    if (!isTextNode(node) && node.type === ElementType.Tag) {
+      result.push(node.name);
+    }
   }
   return result;
 };

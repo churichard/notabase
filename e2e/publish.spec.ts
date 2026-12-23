@@ -5,7 +5,9 @@ import { ElementType } from 'types/slate';
 import user from './fixtures/user.json';
 import {
   createSupabaseClient,
+  getEditor,
   loadSession,
+  moveCursorToEnd,
   seedDatabase,
   signIn,
   visitNote,
@@ -141,6 +143,64 @@ test.describe('published pages', () => {
     await expect(
       page.locator('a').filter({ hasText: 'Unsafe link' })
     ).not.toHaveAttribute('href');
+  });
+
+  test('keeps the text and formatting of copied notes', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const element = (
+      type: ElementType,
+      children: unknown[],
+      props: Record<string, unknown> = {}
+    ) => ({ id: PUBLIC_NOTE_ID, type, children, ...props });
+    const { error } = await owner
+      .from('notes')
+      .update({
+        content: [
+          element(ElementType.Paragraph, [
+            { text: 'See ' },
+            element(ElementType.NoteLink, [{ text: 'Garden' }], {
+              noteId: PRIVATE_NOTE_ID,
+              noteTitle: 'Garden',
+            }),
+            { text: ' and ' },
+            element(ElementType.Tag, [{ text: '#seeds' }], { name: 'seeds' }),
+            { text: ' ' },
+            { text: 'today', bold: true },
+          ]),
+          element(ElementType.CodeBlock, [{ text: 'a\n  b' }]),
+          element(ElementType.Paragraph, [{ text: 'Last' }]),
+        ],
+      })
+      .eq('id', PUBLIC_NOTE_ID);
+    expect(error).toBeNull();
+
+    await page.goto(pagePath);
+    await page
+      .locator('[contenteditable="false"]', {
+        has: page.getByTestId('paragraph'),
+      })
+      .selectText();
+    await page.keyboard.press('ControlOrMeta+c');
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied.split(/\n+/).filter(Boolean)).toEqual([
+      'See Garden and #seeds today',
+      'a',
+      '  b',
+      'Last',
+    ]);
+
+    await loadSession(page, session);
+    await visitNote(page, PRIVATE_NOTE_ID);
+    const editor = getEditor(page);
+    await moveCursorToEnd(editor);
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ControlOrMeta+v');
+    await expect(editor.locator('strong')).toHaveText('today');
+    await expect(editor.locator('pre')).toHaveText('a\n  b');
+    await expect(editor.getByTestId('paragraph').last()).toHaveText('Last');
   });
 
   test('does not show a private note', async ({ page }) => {

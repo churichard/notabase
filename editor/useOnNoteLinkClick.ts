@@ -1,6 +1,6 @@
 import { MouseEvent, useCallback } from 'react';
 import { useRouter } from 'next/router';
-import { Path } from 'slate';
+import type { NotePath } from 'editor/nodes';
 import { useStore } from 'lib/store';
 import { queryParamToArray } from 'utils/url';
 
@@ -13,7 +13,7 @@ export default function useOnNoteLinkClick(currentNoteId: string) {
   const isPageStackingOn = useStore((state) => state.isPageStackingOn);
 
   const onClick = useCallback(
-    (noteId: string, stackNote: boolean, highlightedPath?: Path) => {
+    (noteId: string, stackNote: boolean, highlightedPath?: NotePath) => {
       // If stackNote is false, open the note in its own page
       if (!stackNote) {
         const hash = highlightedPath ? `0-${highlightedPath}` : undefined;

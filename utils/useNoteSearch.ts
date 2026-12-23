@@ -1,13 +1,18 @@
 import { useCallback, useEffect } from 'react';
 import Fuse from 'fuse.js';
-import { createEditor, Descendant, Editor, Node, Path, Element } from 'slate';
 import { Notes, store } from 'lib/store';
-import withLinks from 'editor/plugins/withLinks';
-import withTags from 'editor/plugins/withTags';
-import withVoidElements from 'editor/plugins/withVoidElements';
+import {
+  getNodeText,
+  isInlineElement,
+  isTextNode,
+  isVoidElement,
+  walkNodes,
+  type NoteNode,
+  type NotePath,
+} from 'editor/nodes';
 import loadBacklinkIndex from 'lib/api/loadBacklinkIndex';
 
-export type NoteBlock = { text: string; path: Path };
+export type NoteBlock = { text: string; path: NotePath };
 
 type FuseDatum = {
   id: string;
@@ -77,21 +82,20 @@ const getFuseData = (notes: Notes, searchContent: boolean): FuseDatum[] => {
   }));
 };
 
-// Flatten the content into individual lines
-const flattenContent = (content: Descendant[]): NoteBlock[] => {
-  const editor = withVoidElements(withTags(withLinks(createEditor())));
-  editor.children = content;
+const isBlock = (node: NoteNode) => !isTextNode(node) && !isInlineElement(node);
 
-  const blocks = Editor.nodes(editor, {
-    at: [],
-    match: (n) => Element.isElement(n) && Editor.isBlock(editor, n),
-    mode: 'lowest',
-  });
+const hasBlockInside = (node: NoteNode): boolean =>
+  !isTextNode(node) &&
+  !isVoidElement(node) &&
+  node.children.some((child) => isBlock(child) || hasBlockInside(child));
 
-  const result = [];
-  for (const [node, path] of blocks) {
-    const blockText = Node.string(node);
-    result.push({ text: blockText, path });
+// Flatten the content into individual lines, which are the innermost blocks
+const flattenContent = (content: NoteNode[]): NoteBlock[] => {
+  const result: NoteBlock[] = [];
+  for (const { node, path } of walkNodes(content)) {
+    if (isBlock(node) && !hasBlockInside(node)) {
+      result.push({ text: getNodeText(node), path });
+    }
   }
   return result;
 };

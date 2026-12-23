@@ -1,19 +1,18 @@
 import { ComponentType } from 'react';
-import { useSlateStatic } from 'slate-react';
+import { isInlineElement } from 'editor/nodes';
 import { ElementType } from 'types/slate';
-import { EditorElementProps } from './EditorElement';
+import type { NoteElementProps } from './NoteElement';
 
-export default function withVerticalSpacing(
-  EditorElement: ComponentType<EditorElementProps>
-) {
-  function WithVerticalSpacingComponent(props: EditorElementProps) {
-    const { children, className = '', ...otherProps } = props;
-    const editor = useSlateStatic();
+export default function withVerticalSpacing<
+  Props extends Pick<NoteElementProps, 'element' | 'className'>,
+>(Element: ComponentType<Props>) {
+  function WithVerticalSpacingComponent(props: Props) {
+    const { className = '' } = props;
     const elementType = props.element.type;
 
     // No vertical spacing for inline elements
-    if (editor.isInline(props.element)) {
-      return <EditorElement {...props} />;
+    if (isInlineElement(props.element)) {
+      return <Element {...props} />;
     }
 
     const getVerticalSpacing = () => {
@@ -35,12 +34,7 @@ export default function withVerticalSpacing(
     };
 
     return (
-      <EditorElement
-        className={`${getVerticalSpacing()} ${className}`}
-        {...otherProps}
-      >
-        {children}
-      </EditorElement>
+      <Element {...props} className={`${getVerticalSpacing()} ${className}`} />
     );
   }
 

@@ -1,14 +1,12 @@
 import { useEffect, useMemo } from 'react';
 import {
-  createEditor,
-  Editor,
-  Element,
-  Node,
-  Descendant,
-  Path,
-  Text,
-} from 'slate';
-import { ElementType, FormattedText } from 'types/slate';
+  getNodeText,
+  isTextNode,
+  walkNodes,
+  type NoteNode,
+  type NotePath,
+} from 'editor/nodes';
+import { ElementType, type NotabaseElement } from 'types/slate';
 import type { Notes } from 'lib/store';
 import { useStore } from 'lib/store';
 import useDebounce from 'utils/useDebounce';
@@ -18,9 +16,10 @@ import loadBacklinkIndex from 'lib/api/loadBacklinkIndex';
 const DEBOUNCE_MS = 1000;
 
 export type BacklinkMatch = {
-  lineElement: Element;
-  linePath: Path;
-  path: Path;
+  /** The element that the match is directly inside of */
+  lineElement: NotabaseElement;
+  linePath: NotePath;
+  path: NotePath;
 };
 
 export enum BacklinkType {
@@ -111,70 +110,40 @@ export const computeUnlinkedBacklinks = (
   return result;
 };
 
-const computeLinkedMatches = (nodes: Descendant[], noteId: string) => {
-  const editor = createEditor();
-  editor.children = nodes;
-
-  // Find note link elements that match noteId
-  const matchingElements = Editor.nodes(editor, {
-    at: [],
-    match: (n) =>
-      Element.isElement(n) &&
-      n.type === ElementType.NoteLink &&
-      n.noteId === noteId &&
-      !!Node.string(n), // We ignore note links with empty link text
-  });
-
+const computeLinkedMatches = (nodes: NoteNode[], noteId: string) => {
   const result: BacklinkMatch[] = [];
-  for (const [, path] of matchingElements) {
-    // Get the line element
-    const block = Editor.above<Element>(editor, {
-      at: path,
-      match: (n) => Element.isElement(n) && Editor.isBlock(editor, n),
-    });
-
-    if (block) {
-      const [lineElement, linePath] = block;
-      result.push({ lineElement, linePath, path });
+  for (const { node, path, parent } of walkNodes(nodes)) {
+    if (
+      parent &&
+      !isTextNode(node) &&
+      node.type === ElementType.NoteLink &&
+      node.noteId === noteId &&
+      getNodeText(node) // We ignore note links with empty link text
+    ) {
+      result.push({ lineElement: parent.node, linePath: parent.path, path });
     }
   }
   return result;
 };
 
-const computeUnlinkedMatches = (nodes: Descendant[], noteTitle: string) => {
-  const editor = createEditor();
-  editor.children = nodes;
-
-  // Find leaves that have noteTitle in them
-  const matchingLeaves = Editor.nodes<FormattedText>(editor, {
-    at: [],
-    match: (n) =>
-      Text.isText(n) && n.text.toLowerCase().includes(noteTitle.toLowerCase()),
-  });
-
+const computeUnlinkedMatches = (nodes: NoteNode[], noteTitle: string) => {
+  const title = noteTitle.toLowerCase();
   const result: BacklinkMatch[] = [];
-  for (const [node, path] of matchingLeaves) {
+  for (const { node, path, parent } of walkNodes(nodes)) {
     // Skip matches that are part of a note link (those are linked matches)
-    const [parent] = Editor.parent(editor, path);
-    if (Element.isElement(parent) && parent.type === ElementType.NoteLink) {
+    if (
+      !parent ||
+      !isTextNode(node) ||
+      parent.node.type === ElementType.NoteLink
+    ) {
       continue;
     }
 
-    // Get the line element
-    const block = Editor.above<Element>(editor, {
-      at: path,
-      match: (n) => Element.isElement(n) && Editor.isBlock(editor, n),
-    });
-
-    if (block) {
-      const [lineElement, linePath] = block;
-      // We calculate the number of matches in the string and push for each one
-      // This ensures that the calculated number of unlinked matches is accurate
-      const numOfMatches =
-        node.text.toLowerCase().split(noteTitle.toLowerCase()).length - 1;
-      for (let i = 0; i < numOfMatches; i++) {
-        result.push({ lineElement, linePath, path });
-      }
+    // We push once for each match in the string
+    // This ensures that the calculated number of unlinked matches is accurate
+    const numOfMatches = node.text.toLowerCase().split(title).length - 1;
+    for (let i = 0; i < numOfMatches; i++) {
+      result.push({ lineElement: parent.node, linePath: parent.path, path });
     }
   }
   return result;

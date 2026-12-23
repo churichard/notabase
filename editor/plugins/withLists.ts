@@ -1,5 +1,5 @@
 import { Descendant, Editor, Element, Node, Range } from 'slate';
-import { isListType } from 'editor/formatting';
+import { isListType } from 'editor/nodes';
 import { ListElement } from 'types/slate';
 
 const isList = (node: Node): node is ListElement =>

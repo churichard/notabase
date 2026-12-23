@@ -1,15 +1,15 @@
 import { ReactNode } from 'react';
-import { RenderElementProps } from 'slate-react';
 import classNames from 'classnames';
 import { ExternalLink } from 'types/slate';
 import Tooltip from 'components/Tooltip';
 import useIsPublish from 'utils/useIsPublish';
 import { isSafeLinkUrl } from 'utils/url';
+import type { ElementAttributes } from './NoteElement';
 
 type ExternalLinkElementProps = {
   element: ExternalLink;
   children: ReactNode;
-  attributes: RenderElementProps['attributes'];
+  attributes: ElementAttributes;
   className?: string;
 };
 

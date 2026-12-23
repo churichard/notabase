@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { Path } from 'slate';
+import type { NotePath } from 'editor/nodes';
 import Note from 'components/Note';
 import { useStore } from 'lib/store';
 import usePrevious from 'utils/usePrevious';
@@ -28,7 +28,7 @@ export default function NotePage() {
 
   const [highlightedPath, setHighlightedPath] = useState<{
     index: number;
-    path: Path;
+    path: NotePath;
   } | null>(null);
 
   // Initialize open notes and highlighted path
