@@ -26,7 +26,7 @@ export default function CheckListItemElement(props: Props) {
           type="checkbox"
           checked={checked}
           onChange={(event) => onCheckedChange?.(event.target.checked)}
-          className={`border-2 bg-transparent text-primary-500 hover:bg-gray-100 hover:text-primary-600 focus:ring-0 active:bg-gray-200 active:text-primary-700 dark:hover:bg-gray-800 dark:active:bg-gray-700 ${
+          className={`not-checked:bg-transparent not-checked:hover:bg-gray-100 not-checked:active:bg-gray-200 dark:not-checked:hover:bg-gray-800 dark:not-checked:active:bg-gray-700 border-2 text-primary-500 hover:text-primary-600 focus:ring-0 active:text-primary-700 ${
             readOnly ? 'cursor-[inherit]' : ''
           }`}
         />
