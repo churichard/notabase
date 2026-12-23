@@ -113,6 +113,13 @@ export const useIsNoteSaved = (noteId: string) =>
     () => true
   );
 
+export const useAreAllNotesSaved = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => unsavedNotes.size === 0,
+    () => true
+  );
+
 /** Saves all changes now. Resolves to whether everything has been saved. */
 export const saveAllNotes = async () => {
   await Promise.all(
