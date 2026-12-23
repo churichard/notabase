@@ -1,4 +1,5 @@
 import supabase from 'lib/supabase';
+import { getUnsavedChanges } from 'lib/noteSaver';
 import { store } from 'lib/store';
 
 const pendingLoads = new Map<string, Promise<boolean>>();
@@ -12,7 +13,9 @@ export default function loadNoteContent(noteId: string) {
   )
     .then(({ data, error }) => {
       if (!error && data) {
-        store.getState().updateNote({ id: noteId, content: data.content });
+        // The database doesn't have changes that are still being saved
+        const content = getUnsavedChanges(noteId)?.content ?? data.content;
+        store.getState().updateNote({ id: noteId, content });
         store.getState().setNoteContentLoaded(noteId, true);
         return true;
       }

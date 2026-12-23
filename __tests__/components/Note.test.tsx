@@ -3,6 +3,7 @@ import { Editor, Transforms } from 'slate';
 import Note from 'components/Note';
 import activeEditorsStore from 'lib/activeEditorsStore';
 import updateNote, { NoteUpdate } from 'lib/api/updateNote';
+import { saveAllNotes } from 'lib/noteSaver';
 import { store } from 'lib/store';
 import { AuthContext } from 'utils/useAuth';
 import nextRouterMock from '__mocks__/next-router';
@@ -94,7 +95,11 @@ describe('Note', () => {
     });
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    // Changes are still saved after a note is closed, so finish saving them
+    updateNoteMock.mockResolvedValue({ error: null });
+    pendingSaves.forEach((resolve) => resolve({ error: null }));
+    await act(async () => void (await saveAllNotes()));
     jest.runOnlyPendingTimers();
     jest.useRealTimers();
   });

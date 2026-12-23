@@ -1,34 +1,19 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import type { Path } from 'slate';
+import type { Descendant, Path } from 'slate';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import Editor from 'components/editor/Editor';
 import Title from 'components/editor/Title';
 import { store, useStore } from 'lib/store';
-import type { NoteUpdate } from 'lib/api/updateNote';
-import updateDbNote from 'lib/api/updateNote';
 import { ProvideCurrentNote } from 'utils/useCurrentNote';
 import { caseInsensitiveStringEqual } from 'utils/string';
-import updateBacklinks from 'editor/backlinks/updateBacklinks';
 import STRINGS from 'constants/strings';
 import loadNoteContent from 'lib/api/loadNoteContent';
-import {
-  INLINE_IMAGE_DB_ERROR,
-  INLINE_IMAGE_ERROR_MESSAGE,
-  NOTE_SIZE_ERROR_CODE,
-  NOTE_SIZE_ERROR_MESSAGE,
-  NOTE_WARNING_BYTES,
-  getNoteContentBytes,
-} from 'lib/noteContent';
+import { changeNote, useIsNoteSaved } from 'lib/noteSaver';
 import PageLoading from './PageLoading';
 import Backlinks from './editor/backlinks/Backlinks';
 import NoteHeader from './editor/NoteHeader';
 import ErrorBoundary from './ErrorBoundary';
-
-const SYNC_DEBOUNCE_MS = 1000;
-
-const CHECK_VIOLATION_ERROR_CODE = '23514';
-const UNIQUE_VIOLATION_ERROR_CODE = '23505';
 
 type Props = {
   noteId: string;
@@ -60,14 +45,7 @@ function Note(props: Props) {
     };
   }, [isContentLoaded, noteId]);
 
-  const [syncState, setSyncState] = useState({
-    isTitleSynced: true,
-    isContentSynced: true,
-  });
-  const isSynced = useMemo(
-    () => syncState.isTitleSynced && syncState.isContentSynced,
-    [syncState]
-  );
+  const isSaved = useIsNoteSaved(noteId);
 
   const onTitleChange = useCallback(
     (title: string) => {
@@ -81,7 +59,7 @@ function Note(props: Props) {
         ) === -1;
       if (isTitleUnique) {
         updateNote({ id: noteId, title: newTitle });
-        setSyncState((syncState) => ({ ...syncState, isTitleSynced: false }));
+        changeNote(noteId, { title: newTitle });
       } else {
         toast.error(
           `There's already a note called ${newTitle}. Please use a different title.`
@@ -91,112 +69,29 @@ function Note(props: Props) {
     [noteId, updateNote]
   );
 
-  const onEditorValueChange = useCallback(() => {
-    setSyncState((syncState) => ({ ...syncState, isContentSynced: false }));
-  }, []);
-
-  const handleNoteUpdate = useCallback(async (note: NoteUpdate) => {
-    // This runs on the debounced sync rather than on every keystroke since
-    // measuring the content serializes the entire note
-    if (
-      note.content &&
-      getNoteContentBytes(note.content) >= NOTE_WARNING_BYTES
-    ) {
-      toast.warn('This note is close to the 5 MB limit.', {
-        toastId: `note-size-warning-${note.id}`,
-      });
-    }
-    const { error } = await updateDbNote(note);
-
-    if (error) {
-      switch (error.code) {
-        case NOTE_SIZE_ERROR_CODE:
-          toast.error(
-            error.message === INLINE_IMAGE_DB_ERROR
-              ? INLINE_IMAGE_ERROR_MESSAGE
-              : NOTE_SIZE_ERROR_MESSAGE
-          );
-          return;
-        case CHECK_VIOLATION_ERROR_CODE:
-          toast.error(
-            `This note cannot have an empty title. Please use a different title.`
-          );
-          return;
-        case UNIQUE_VIOLATION_ERROR_CODE:
-          toast.error(
-            `There's already a note called ${note.title}. Please use a different title.`
-          );
-          return;
-        default:
-          toast.error(
-            'Something went wrong saving your note. Please try again later.'
-          );
-          return;
-      }
-    }
-    if (note.title) {
-      await updateBacklinks(note.title, note.id);
-    }
-    // The note can be edited while it's being saved, so only mark what was saved
-    // as synced. Returning a new object schedules another save for the rest.
-    const currentNote = store.getState().notes[note.id];
-    setSyncState((syncState) => ({
-      isTitleSynced:
-        syncState.isTitleSynced || currentNote?.title === note.title,
-      isContentSynced:
-        syncState.isContentSynced || currentNote?.content === note.content,
-    }));
-  }, []);
-
-  // Save the note in the database if it changes and it hasn't been saved yet
-  useEffect(() => {
-    const note = store.getState().notes[noteId];
-    if (!note) {
-      return;
-    }
-
-    const noteUpdate: NoteUpdate = { id: noteId };
-    if (!syncState.isContentSynced) {
-      noteUpdate.content = note.content;
-    }
-    if (!syncState.isTitleSynced) {
-      noteUpdate.title = note.title;
-    }
-
-    if (noteUpdate.title || noteUpdate.content) {
-      const handler = setTimeout(
-        () => handleNoteUpdate(noteUpdate),
-        SYNC_DEBOUNCE_MS
-      );
-      return () => clearTimeout(handler);
-    }
-  }, [noteId, syncState, handleNoteUpdate]);
+  const onEditorValueChange = useCallback(
+    (content: Descendant[]) => changeNote(noteId, { content }),
+    [noteId]
+  );
 
   // Prompt the user with a dialog box about unsaved changes if they navigate away
   useEffect(() => {
     const warningText =
       'You have unsaved changes — are you sure you wish to leave this page?';
 
-    const handleWindowClose = (e: BeforeUnloadEvent) => {
-      if (isSynced) return;
-      e.preventDefault();
-      return (e.returnValue = warningText);
-    };
     const handleBrowseAway = () => {
-      if (isSynced) return;
+      if (isSaved) return;
       if (window.confirm(warningText)) return;
       router.events.emit('routeChangeError');
       throw 'routeChange aborted';
     };
 
-    window.addEventListener('beforeunload', handleWindowClose);
     router.events.on('routeChangeStart', handleBrowseAway);
 
     return () => {
-      window.removeEventListener('beforeunload', handleWindowClose);
       router.events.off('routeChangeStart', handleBrowseAway);
     };
-  }, [router, isSynced]);
+  }, [router, isSaved]);
 
   const noteContainerClassName =
     'flex flex-col shrink-0 md:shrink w-full bg-white dark:bg-gray-900 dark:text-gray-100';

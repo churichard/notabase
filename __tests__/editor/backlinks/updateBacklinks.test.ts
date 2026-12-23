@@ -36,6 +36,11 @@ describe('updateBacklinks', () => {
       .mocked(loadNotesContent)
       .mockResolvedValue(new Map([[note.id, content]]));
 
+    jest.mocked(updateNote).mockResolvedValue({
+      data: null,
+      error: { code: '', message: '' },
+    });
+
     await updateBacklinks('New title', 'renamed');
 
     expect(updateNote).toHaveBeenCalledTimes(1);
