@@ -7,7 +7,6 @@ import type { AppProps } from 'next/app';
 import { Inter } from 'next/font/google';
 import { ProvideAuth } from 'utils/useAuth';
 import { initializePostHog } from 'utils/posthog';
-import ServiceWorker from 'components/ServiceWorker';
 import PublishLayout from 'components/PublishLayout';
 import 'styles/styles.css';
 import 'styles/nprogress.css';
@@ -56,9 +55,7 @@ export default function MyApp({ Component, pageProps, router }: Props) {
           thinking
         </title>
       </Head>
-      <ServiceWorker>
-        <ProvideAuth>{children}</ProvideAuth>
-      </ServiceWorker>
+      <ProvideAuth>{children}</ProvideAuth>
       <ToastContainer
         position="top-center"
         hideProgressBar
