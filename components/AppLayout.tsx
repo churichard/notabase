@@ -22,6 +22,7 @@ import PageLoading from './PageLoading';
 import SettingsModal from './settings/SettingsModal';
 import UpgradeModal from './UpgradeModal';
 import OfflineBanner from './OfflineBanner';
+import OutdatedAppModal from './OutdatedAppModal';
 import UpdateBanner from './UpdateBanner';
 import UpgradeBanner from './UpgradeBanner';
 
@@ -419,6 +420,7 @@ export default function AppLayout(props: Props) {
             <FindOrCreateModal setIsOpen={setIsFindOrCreateModalOpen} />
           ) : null}
           {isUpgradeModalOpen ? <UpgradeModal /> : null}
+          <OutdatedAppModal />
         </div>
       </div>
     </>
