@@ -4,6 +4,8 @@ jest.mock('slate', () => {
 jest.mock('slate-react', () => {
   throw new Error('slate-react was loaded');
 });
+// The app's layout keeps track of the open editors, so it needs Slate
+jest.mock('components/AppLayout', () => ({ getAppLayout: jest.fn() }));
 
 describe('code that only reads notes', () => {
   it.each([

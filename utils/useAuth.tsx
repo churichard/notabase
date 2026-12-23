@@ -110,10 +110,8 @@ function useProvideAuth(): AuthContextType {
       setUser(session?.user ?? null);
       setIsLoaded(true);
 
-      // Redirect to /app if the user has signed in
-      if (event === 'SIGNED_IN' && router.pathname === '/login') {
-        router.push('/app');
-      } else if (event === 'SIGNED_OUT') {
+      // The login page opens the app once there is a user
+      if (event === 'SIGNED_OUT') {
         resetPostHogUser();
         router.push('/login');
       }

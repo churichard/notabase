@@ -7,6 +7,7 @@ import { useStore } from 'lib/store';
 import usePrevious from 'utils/usePrevious';
 import { queryParamToArray } from 'utils/url';
 import getHighlightedPath from 'utils/getHighlightedPath';
+import { getAppLayout } from 'components/AppLayout';
 import NotePermissionError from 'components/NotePermissionError';
 
 export default function NotePage() {
@@ -103,3 +104,5 @@ export default function NotePage() {
     </>
   );
 }
+
+NotePage.getLayout = getAppLayout;

@@ -15,7 +15,8 @@ export default function NotePermissionError(props: Props) {
       <p className="mt-6 text-center text-2xl">
         {STRINGS.error.notePermissionError}
       </p>
-      <Link href="/app" className="btn mt-6">
+      {/* Published pages show this too, and they shouldn't download the app */}
+      <Link href="/app" prefetch={false} className="btn mt-6">
         Go back to my notes
       </Link>
     </div>

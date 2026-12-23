@@ -427,6 +427,12 @@ export default function AppLayout(props: Props) {
   );
 }
 
+/**
+ * Each app page sets this as its `getLayout`. Importing the layout from `_app`
+ * would make every page of the site download the editor.
+ */
+export const getAppLayout = (page: ReactNode) => <AppLayout>{page}</AppLayout>;
+
 const removeNonexistentNotes = (tree: NoteTreeItem[], notes: Notes) => {
   for (let i = 0; i < tree.length; i++) {
     const item = tree[i];
