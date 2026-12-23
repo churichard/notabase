@@ -1,5 +1,6 @@
 import { Descendant, Editor } from 'slate';
 import createNotabaseEditor from 'editor/createEditor';
+import wrapLooseText from 'editor/wrapLooseText';
 
 // Map from note id to slate editor
 let activeEditors: Record<string, Editor> = {};
@@ -39,7 +40,7 @@ export function getActiveOrTempEditor(noteId: string, content: Descendant[]) {
   let editor = activeEditorsStore.getActiveEditor(noteId);
   if (!editor) {
     editor = createNotabaseEditor();
-    editor.children = content;
+    editor.children = wrapLooseText(content);
   }
   return editor;
 }
