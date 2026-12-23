@@ -1,6 +1,7 @@
 import {
   useRef,
   useCallback,
+  useLayoutEffect,
   useMemo,
   useState,
   ClipboardEvent,
@@ -83,6 +84,8 @@ function Editor(props: Props) {
   const editor = useSyncExternalStore(activeEditorsStore.subscribe, () =>
     activeEditorsStore.getActiveEditor(noteId)
   );
+
+  useLayoutEffect(() => activeEditorsStore.markAsOpen(noteId), [noteId]);
 
   const renderElement = useMemo(() => {
     const ElementWithSideMenu = withBlockSideMenu(
