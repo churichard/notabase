@@ -2,7 +2,7 @@ import { Element, type Descendant } from 'slate';
 import { ElementType, type Image } from 'types/slate';
 import { store } from 'lib/store';
 import { PlanId } from 'constants/pricing';
-import { isListType } from './formatting';
+import { isListType } from 'editor/nodes';
 import { uploadImage } from './plugins/withImages';
 
 const DATA_IMAGE_PATTERN = /^data:(image\/[a-z0-9.+-]+);base64,/i;

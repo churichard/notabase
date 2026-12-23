@@ -9,16 +9,11 @@ import type {
 import { ElementType, Mark } from 'types/slate';
 import { createNodeId } from './plugins/withNodeId';
 import { isTextType } from './checks';
+import { isListType } from './nodes';
 
 // oxlint-disable-next-line typescript/no-explicit-any
 export const isMark = (type: any): type is Mark => {
   return Object.values(Mark).includes(type as Mark);
-};
-
-export const isListType = (
-  type: ElementType
-): type is ElementType.BulletedList | ElementType.NumberedList => {
-  return type === ElementType.BulletedList || type === ElementType.NumberedList;
 };
 
 export const isMarkActive = (editor: Editor, format: Mark) => {

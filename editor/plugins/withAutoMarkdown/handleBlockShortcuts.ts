@@ -1,7 +1,7 @@
 import { Editor, Element, Transforms, Range } from 'slate';
 import type { ListElement } from 'types/slate';
 import { ElementType } from 'types/slate';
-import { isListType } from 'editor/formatting';
+import { isListType } from 'editor/nodes';
 import { createNodeId } from '../withNodeId';
 
 const BLOCK_SHORTCUTS: Array<

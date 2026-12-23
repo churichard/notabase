@@ -72,11 +72,11 @@ test.describe('hovering toolbar', () => {
     await bold.dispatchEvent('mouseup');
     await bold.dispatchEvent('click');
 
-    await expect(editor.locator('b')).toHaveText('This is');
+    await expect(editor.locator('strong')).toHaveText('This is');
   });
 
   const formats = [
-    { name: 'bold', label: 'Bold', tag: 'b' },
+    { name: 'bold', label: 'Bold', tag: 'strong' },
     { name: 'italics', label: 'Italic', tag: 'em' },
     { name: 'underlined', label: 'Underline', tag: 'u' },
     { name: 'strikethrough', label: 'Strikethrough', tag: 's' },

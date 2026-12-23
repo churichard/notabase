@@ -1,4 +1,4 @@
-import { Path } from 'slate';
+import type { NotePath } from 'editor/nodes';
 
 /**
  * Takes in a url with a hash parameter formatted like #1-2,3 (where 1 signifies the open note index,
@@ -7,7 +7,7 @@ import { Path } from 'slate';
  */
 const getHighlightedPath = (
   url: string
-): { index: number; path: Path } | null => {
+): { index: number; path: NotePath } | null => {
   const urlArr = url.split('#');
   if (urlArr.length <= 1) {
     return null;

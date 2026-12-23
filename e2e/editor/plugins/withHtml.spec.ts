@@ -99,7 +99,7 @@ test.describe('with html', () => {
 
     // Code block
     await expectExactText(
-      editor.locator('code').nth(1),
+      editor.locator('pre'),
       `Scripsit enim et multis saepe verbis et breviter arteque in\neo libro, quem modo nominavi, mortem nihil ad nos pertinere.\n\nNunc reliqua videamus, nisi aut ad haec, Cato, dicere\naliquid vis aut nos iam longiores sumus.`
     );
 
@@ -147,7 +147,10 @@ test.describe('with html', () => {
     await expect(image).toHaveAttribute('alt', 'test');
 
     // Bold
-    await expectExactText(editor.locator('b').nth(0), 'tuetur illam quidem');
+    await expectExactText(
+      editor.locator('strong').nth(0),
+      'tuetur illam quidem'
+    );
 
     // Italics
     await expectExactText(
@@ -221,8 +224,8 @@ test.describe('with html', () => {
     await page.keyboard.press('ControlOrMeta+Shift+8');
     await paste(editor, 'if (a) {\n  b();\n}');
 
-    await expect(editor.locator('code')).toHaveCount(1);
-    await expectExactText(editor.locator('code'), 'if (a) {\n  b();\n}');
+    await expect(editor.locator('pre')).toHaveCount(1);
+    await expectExactText(editor.locator('pre'), 'if (a) {\n  b();\n}');
   });
 
   test('formats pasted Markdown', async ({ page }) => {
@@ -234,7 +237,7 @@ test.describe('with html', () => {
 
     await expect(editor.locator('ol')).toHaveCount(1);
     await expect(editor.locator('ol ul li')).toHaveCount(2);
-    await expectExactText(editor.locator('b').nth(1), 'Four');
+    await expectExactText(editor.locator('strong').nth(1), 'Four');
   });
 
   test('pastes Markdown as it is with the plain text shortcut', async ({

@@ -1,7 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import Head from 'next/head';
-import { createEditor, Editor, Element, Node } from 'slate';
-import type { NoteLink } from 'types/slate';
+import { getNodeText, isTextNode, walkNodes } from 'editor/nodes';
 import { ElementType } from 'types/slate';
 import type { GraphData } from 'components/ForceGraph';
 import ForceGraph from 'components/ForceGraph';
@@ -30,30 +29,19 @@ export default function Graph() {
 
     // Search for links in each note
     for (const note of notesArr) {
-      const editor = createEditor();
-      editor.children = note.content;
-
-      // Find note link elements that match noteId
-      const matchingElements = Editor.nodes(editor, {
-        at: [],
-        match: (n) =>
-          Element.isElement(n) &&
-          n.type === ElementType.NoteLink &&
-          !!Node.string(n), // We ignore note links with empty link text
-      });
-
-      // Update linksByNoteId
-      for (const [node] of matchingElements) {
-        const noteLinkElement = node as NoteLink;
-
-        // Skip the node if it doesn't link to an existing note
-        if (!linksByNoteId[noteLinkElement.noteId]) {
+      for (const { node } of walkNodes(note.content)) {
+        if (
+          isTextNode(node) ||
+          node.type !== ElementType.NoteLink ||
+          !getNodeText(node) || // We ignore note links with empty link text
+          !linksByNoteId[node.noteId] // The linked note doesn't exist
+        ) {
           continue;
         }
 
         // Add the link to each note set
-        linksByNoteId[note.id].add(noteLinkElement.noteId);
-        linksByNoteId[noteLinkElement.noteId].add(note.id);
+        linksByNoteId[note.id].add(node.noteId);
+        linksByNoteId[node.noteId].add(note.id);
       }
     }
 
