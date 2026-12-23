@@ -12,6 +12,7 @@ import { useAuth } from 'utils/useAuth';
 import useHotkeys from 'utils/useHotkeys';
 import { PlanId, PRICING_PLANS } from 'constants/pricing';
 import { isMobile } from 'utils/device';
+import { getUnsavedChanges } from 'lib/noteSaver';
 import { getNoteTreeItem } from 'lib/storeUtils';
 import { refreshBacklinkNote } from 'lib/api/loadBacklinkIndex';
 import onboardUser from 'lib/api/onboardUser';
@@ -122,7 +123,8 @@ export default function AppLayout(props: Props) {
 
     // Set notes
     const notesAsObj = notes.reduce<Record<Note['id'], Note>>((acc, note) => {
-      acc[note.id] = { ...note, content: [] };
+      const title = getUnsavedChanges(note.id)?.title ?? note.title;
+      acc[note.id] = { ...note, title, content: [] };
       return acc;
     }, {});
     setLoadedNoteContent({});
@@ -273,9 +275,12 @@ export default function AppLayout(props: Props) {
           filter: `user_id=eq.${user.id}`,
         },
         (payload: { new: Note }) => {
-          // Don't update the note if it is currently open
+          // Don't update the note if it is currently open or being saved
           const openNoteIds = store.getState().openNoteIds;
-          if (!openNoteIds.includes(payload.new.id)) {
+          if (
+            !openNoteIds.includes(payload.new.id) &&
+            !getUnsavedChanges(payload.new.id)
+          ) {
             updateNote({
               id: payload.new.id,
               title: payload.new.title,

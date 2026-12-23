@@ -1,7 +1,9 @@
 import { Element, Editor, Transforms } from 'slate';
 import { ElementType } from 'types/slate';
 import { Note } from 'types/supabase';
+import { updateUnsavedContent } from 'lib/noteSaver';
 import { store } from 'lib/store';
+import isTemporaryError from 'lib/api/isTemporaryError';
 import updateNote from 'lib/api/updateNote';
 import loadNotesContent from 'lib/api/loadNotesContent';
 import loadBacklinkIndex from 'lib/api/loadBacklinkIndex';
@@ -54,15 +56,15 @@ const updateBacklinks = async (newTitle: string, noteId: string) => {
   // Make sure backlinks are updated locally
   for (const newNote of updateData) {
     store.getState().updateNote(newNote);
+    updateUnsavedContent(newNote.id, newNote.content);
   }
 
   // It would be better if we could consolidate the update requests into one request
   // See https://github.com/supabase/supabase-js/issues/156
-  const promises = [];
-  for (const data of updateData) {
-    promises.push(updateNote(data));
+  const responses = await Promise.all(updateData.map(updateNote));
+  if (responses.some(isTemporaryError)) {
+    throw new Error("Some links to the note couldn't be updated");
   }
-  await Promise.all(promises);
 };
 
 export default updateBacklinks;

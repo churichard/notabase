@@ -1,9 +1,10 @@
 import { Editor, Element, Transforms } from 'slate';
 import { ElementType } from 'types/slate';
 import { Note } from 'types/supabase';
-import supabase from 'lib/supabase';
+import { updateUnsavedContent } from 'lib/noteSaver';
 import { store } from 'lib/store';
 import { getActiveOrTempEditor } from 'lib/activeEditorsStore';
+import updateNote from 'lib/api/updateNote';
 import loadNotesContent from 'lib/api/loadNotesContent';
 import loadBacklinkIndex from 'lib/api/loadBacklinkIndex';
 import { computeLinkedBacklinks } from './useBacklinks';
@@ -49,20 +50,12 @@ const deleteBacklinks = async (noteId: string) => {
   // Make sure backlinks are updated locally
   for (const newNote of updateData) {
     store.getState().updateNote(newNote);
+    updateUnsavedContent(newNote.id, newNote.content);
   }
 
   // It would be better if we could consolidate the update requests into one request
   // See https://github.com/supabase/supabase-js/issues/156
-  const promises = [];
-  for (const data of updateData) {
-    promises.push(
-      supabase
-        .from('notes')
-        .update({ content: data.content, updated_at: new Date().toISOString() })
-        .eq('id', data.id)
-    );
-  }
-  await Promise.all(promises);
+  await Promise.all(updateData.map(updateNote));
 };
 
 export default deleteBacklinks;
