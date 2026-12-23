@@ -22,7 +22,11 @@ async function downloadsEditor(page: Page, load: () => Promise<unknown>) {
   );
 }
 
-for (const path of ['/', '/pricing', '/login']) {
+// This site doesn't exist, but its page has the same code as one that does
+const PUBLISHED_PAGE =
+  '/publish/5a3c1a0e-7f0b-4c55-9f0c-0d6f3d1f0b01/note/5a3c1a0e-7f0b-4c55-9f0c-0d6f3d1f0b02';
+
+for (const path of ['/', '/pricing', '/login', PUBLISHED_PAGE]) {
   test(`${path} doesn't download the editor`, async ({ page }) => {
     expect(await downloadsEditor(page, () => page.goto(path))).toBe(false);
   });
