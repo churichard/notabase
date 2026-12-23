@@ -12,6 +12,7 @@ import { useAuth } from 'utils/useAuth';
 import useHotkeys from 'utils/useHotkeys';
 import { PlanId, PRICING_PLANS } from 'constants/pricing';
 import { isMobile } from 'utils/device';
+import activeEditorsStore from 'lib/activeEditorsStore';
 import { getUnsavedChanges } from 'lib/noteSaver';
 import { getNoteTreeItem } from 'lib/storeUtils';
 import { refreshBacklinkNote } from 'lib/api/loadBacklinkIndex';
@@ -277,9 +278,8 @@ export default function AppLayout(props: Props) {
         },
         (payload: { new: Note }) => {
           // Don't update the note if it is currently open or being saved
-          const openNoteIds = store.getState().openNoteIds;
           if (
-            !openNoteIds.includes(payload.new.id) &&
+            !activeEditorsStore.isOpen(payload.new.id) &&
             !getUnsavedChanges(payload.new.id)
           ) {
             updateNote({

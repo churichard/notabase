@@ -1,6 +1,7 @@
 import { render, screen, act, waitFor } from '@testing-library/react';
 import AppLayout from 'components/AppLayout';
 import { PlanId } from 'constants/pricing';
+import activeEditorsStore from 'lib/activeEditorsStore';
 import { store } from 'lib/store';
 import supabase from 'lib/supabase';
 import supabaseMock from '__mocks__/supabase';
@@ -49,6 +50,44 @@ describe('AppLayout', () => {
     expect(supabaseMock.select).not.toHaveBeenCalledWith('*');
 
     expect(await screen.findByText('Test')).toBeInTheDocument();
+  });
+
+  describe('when a note is updated on another device', () => {
+    const [note] = Object.values(notes);
+
+    const receiveUpdate = async () => {
+      renderAppLayout();
+      await screen.findByText('Test');
+      act(() => {
+        store.getState().setNotes(notes);
+        store.getState().setLoadedNoteContent({ [note.id]: true });
+        // This keeps the last open notes when the user goes to the graph page
+        store.getState().setOpenNoteIds([note.id]);
+      });
+
+      const [, , onUpdate] = supabaseMock.on.mock.calls.findLast(
+        ([, { event }]) => event === 'UPDATE'
+      );
+      act(() => onUpdate({ new: { ...note, title: 'Edited elsewhere' } }));
+      return store.getState();
+    };
+
+    it('reloads the note the next time it is opened', async () => {
+      const { notes, loadedNoteContent } = await receiveUpdate();
+
+      expect(notes[note.id].title).toBe('Edited elsewhere');
+      expect(loadedNoteContent[note.id]).toBe(false);
+    });
+
+    it('leaves the note alone if it is open', async () => {
+      const closeNote = activeEditorsStore.markAsOpen(note.id);
+
+      const { notes, loadedNoteContent } = await receiveUpdate();
+      closeNote();
+
+      expect(notes[note.id].title).toBe(note.title);
+      expect(loadedNoteContent[note.id]).toBe(true);
+    });
   });
 
   describe('subscription', () => {
