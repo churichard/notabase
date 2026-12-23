@@ -1,4 +1,7 @@
+import type { ContextType } from 'react';
 import { render, screen, act, waitFor } from '@testing-library/react';
+import { useRouter, type NextRouter } from 'next/router';
+import { toast } from 'react-toastify';
 import AppLayout from 'components/AppLayout';
 import { PlanId } from 'constants/pricing';
 import activeEditorsStore from 'lib/activeEditorsStore';
@@ -10,10 +13,10 @@ import notes from '__fixtures__/notes';
 import { Subscription, SubscriptionStatus } from 'types/supabase';
 
 describe('AppLayout', () => {
-  const createAuth = () => ({
+  const createAuth = (userId = '1') => ({
     isLoaded: true,
     user: {
-      id: '1',
+      id: userId,
       app_metadata: {},
       user_metadata: {},
       aud: '',
@@ -23,6 +26,17 @@ describe('AppLayout', () => {
     signUp: jest.fn(),
     signOut: jest.fn(),
   });
+
+  const mockRouter = (getRouter: () => Partial<NextRouter>) =>
+    jest.mocked(useRouter).mockImplementation(
+      () =>
+        ({
+          query: {},
+          asPath: '',
+          push: jest.fn(),
+          ...getRouter(),
+        }) as unknown as NextRouter
+    );
 
   const renderAppLayout = () =>
     render(
@@ -50,6 +64,119 @@ describe('AppLayout', () => {
     expect(supabaseMock.select).not.toHaveBeenCalledWith('*');
 
     expect(await screen.findByText('Test')).toBeInTheDocument();
+  });
+
+  it('shows one toast after a checkout while the user is loading', async () => {
+    const toastSuccess = jest.spyOn(toast, 'success');
+    const query = { checkout_session_id: '1', planId: PlanId.Pro };
+    const router = { pathname: '/app', query, push: jest.fn() };
+    jest
+      .mocked(useRouter)
+      .mockImplementation(() => router as unknown as NextRouter);
+    const getLayout = (auth: ContextType<typeof AuthContext>) => (
+      <AuthContext.Provider value={auth}>
+        <AppLayout>
+          <div>Test</div>
+        </AppLayout>
+      </AuthContext.Provider>
+    );
+
+    const { rerender } = render(
+      getLayout({ ...createAuth(), isLoaded: false, user: null })
+    );
+    rerender(getLayout(createAuth()));
+
+    expect(await screen.findByText('Test')).toBeInTheDocument();
+    expect(toastSuccess).toHaveBeenCalledTimes(1);
+    toastSuccess.mockRestore();
+    mockRouter(() => ({ pathname: '/app' }));
+  });
+
+  describe('while the notes are loading', () => {
+    const [note, otherNote] = Object.values(notes);
+    const replace = jest.fn();
+    let pathname: string;
+    // Resolves each request for the notes, in the order they were made
+    let resolveNotes: ((data: unknown[]) => Promise<void>)[];
+
+    const getLayout = (userId?: string) => (
+      <AuthContext.Provider value={createAuth(userId)}>
+        <AppLayout>
+          <div>Test</div>
+        </AppLayout>
+      </AuthContext.Provider>
+    );
+
+    beforeEach(() => {
+      pathname = '/app/note/[noteId]';
+      resolveNotes = [];
+      replace.mockClear();
+      mockRouter(() => ({ pathname, replace }));
+      supabaseMock.order.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            resolveNotes.push((data) => act(async () => resolve({ data })));
+          })
+      );
+    });
+
+    afterEach(() => {
+      mockRouter(() => ({ pathname: '/app' }));
+      supabaseMock.order.mockReset().mockReturnThis();
+    });
+
+    it('loads them once if the user object or the page changes', async () => {
+      const { rerender } = render(getLayout());
+      rerender(getLayout());
+      pathname = '/app/graph';
+      rerender(getLayout());
+
+      expect(resolveNotes).toHaveLength(1);
+      await resolveNotes[0]([note]);
+
+      expect(await screen.findByText('Test')).toBeInTheDocument();
+      expect(Object.keys(store.getState().notes)).toEqual([note.id]);
+    });
+
+    it("ignores the previous user's notes", async () => {
+      const { rerender } = render(getLayout('1'));
+      rerender(getLayout('2'));
+      await resolveNotes[1]([note]);
+      await resolveNotes[0]([otherNote]);
+
+      expect(await screen.findByText('Test')).toBeInTheDocument();
+      expect(Object.keys(store.getState().notes)).toEqual([note.id]);
+    });
+
+    it('loads the notes of the next user after the page has loaded', async () => {
+      const { rerender } = render(getLayout('1'));
+      await resolveNotes[0]([note]);
+      expect(await screen.findByText('Test')).toBeInTheDocument();
+
+      rerender(getLayout('2'));
+      expect(screen.queryByText('Test')).not.toBeInTheDocument();
+      await resolveNotes[1]([otherNote]);
+
+      expect(await screen.findByText('Test')).toBeInTheDocument();
+      expect(Object.keys(store.getState().notes)).toEqual([otherNote.id]);
+    });
+
+    it('keeps loading until /app has redirected to a note', async () => {
+      pathname = '/app';
+      const { rerender } = render(getLayout());
+      await resolveNotes[0]([note, otherNote]);
+
+      await waitFor(() =>
+        expect(replace).toHaveBeenCalledWith(`/app/note/${note.id}`)
+      );
+      expect(screen.queryByText('Test')).not.toBeInTheDocument();
+
+      pathname = '/app/note/[noteId]';
+      rerender(getLayout());
+
+      expect(await screen.findByText('Test')).toBeInTheDocument();
+      expect(resolveNotes).toHaveLength(1);
+    });
   });
 
   describe('when a note is updated on another device', () => {

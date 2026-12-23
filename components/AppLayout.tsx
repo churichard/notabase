@@ -33,9 +33,46 @@ type Props = {
 };
 
 export default function AppLayout(props: Props) {
+  const { user } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    const {
+      query: {
+        checkout_session_id: checkoutSessionId,
+        planId,
+        ...otherQueryParams
+      },
+    } = router;
+
+    if (checkoutSessionId) {
+      // Show toast if the user successfully subscribed to Notabase
+      const plan = PRICING_PLANS[planId as PlanId];
+      if (plan) {
+        toast.success(`Congrats! You now have Notabase ${plan.name} 🎉`);
+      } else {
+        toast.success('Congrats! Your payment was processed successfully 🎉');
+      }
+      router.push(
+        { pathname: router.pathname, query: otherQueryParams },
+        undefined,
+        { shallow: true }
+      );
+    }
+  }, [router]);
+
+  // Start over when the user changes, so nobody sees another user's notes
+  return <UserAppLayout key={user?.id} {...props} />;
+}
+
+function UserAppLayout(props: Props) {
   const { children, className = '' } = props;
   const { user, isLoaded } = useAuth();
   const router = useRouter();
+  // Auth events like token refreshes create a new user object for the same user,
+  // so effects that should run once per user depend on the id instead
+  const userId = user?.id;
+  const [areNotesLoaded, setAreNotesLoaded] = useState(false);
   const [isPageLoaded, setIsPageLoaded] = useState(false);
   const [isStoreLoaded, setIsStoreLoaded] = useState(false);
   const [areBillingDetailsLoaded, setAreBillingDetailsLoaded] = useState(false);
@@ -81,89 +118,89 @@ export default function AppLayout(props: Props) {
     (state) => state.setIsBacklinkIndexLoaded
   );
   const setNoteTree = useStore((state) => state.setNoteTree);
-  const initData = useCallback(async () => {
-    if (!user) {
+  useEffect(() => {
+    if (!userId) {
       return;
     }
+
+    let isOutdated = false;
 
     const loadNotes = async () => {
       const { data } = await supabase
         .from('notes')
         .select('id, user_id, title, created_at, updated_at, visibility')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .order('title');
       return data;
     };
-    // Few users need onboarding, so load the notes alongside the check and only
-    // load them again if starter notes were created
-    const [loadedNotes, wasOnboarded] = await Promise.all([
-      loadNotes(),
-      onboardUser(user.id),
-    ]);
-    const notes = wasOnboarded ? await loadNotes() : loadedNotes;
 
-    // Redirect to most recent note or first note in database
-    if (router.pathname === '/app') {
-      const openNoteIds = store.getState().openNoteIds;
-      if (
-        openNoteIds.length > 0 &&
-        notes &&
-        notes.findIndex((note) => note.id === openNoteIds[0]) > -1
-      ) {
-        router.replace(`/app/note/${openNoteIds[0]}`);
-        return;
-      } else if (notes && notes.length > 0) {
-        router.replace(`/app/note/${notes[0].id}`);
+    const initData = async () => {
+      // Few users need onboarding, so load the notes alongside the check and only
+      // load them again if starter notes were created
+      const [loadedNotes, wasOnboarded] = await Promise.all([
+        loadNotes(),
+        onboardUser(userId),
+      ]);
+      const notes = wasOnboarded ? await loadNotes() : loadedNotes;
+      if (isOutdated) {
         return;
       }
-    }
 
-    if (!notes) {
-      setIsPageLoaded(true);
-      return;
-    }
+      if (!notes) {
+        setIsPageLoaded(true);
+        return;
+      }
 
-    // Set notes
-    const notesAsObj = notes.reduce<Record<Note['id'], Note>>((acc, note) => {
-      const title = getUnsavedChanges(note.id)?.title ?? note.title;
-      acc[note.id] = { ...note, title, content: [] };
-      return acc;
-    }, {});
-    setLoadedNoteContent({});
-    setBacklinkNotes({});
-    setIsBacklinkIndexLoaded(false);
-    setNotes(notesAsObj);
+      // Set notes
+      const notesAsObj = notes.reduce<Record<Note['id'], Note>>((acc, note) => {
+        const title = getUnsavedChanges(note.id)?.title ?? note.title;
+        acc[note.id] = { ...note, title, content: [] };
+        return acc;
+      }, {});
+      setLoadedNoteContent({});
+      setBacklinkNotes({});
+      setIsBacklinkIndexLoaded(false);
+      setNotes(notesAsObj);
 
-    // Set note tree
-    const { data: userData } = await supabase
-      .from('users')
-      .select('note_tree')
-      .eq('id', user.id)
-      .single();
-    if (userData?.note_tree) {
-      const noteTree: NoteTreeItem[] = [...userData.note_tree];
-      // This is a sanity check for removing notes in the noteTree that do not exist
-      removeNonexistentNotes(noteTree, notesAsObj);
-      // If there are notes that are not in the note tree, add them
-      // This is a sanity check to make sure there are no orphaned notes
-      for (const note of notes) {
-        if (getNoteTreeItem(noteTree, note.id) === null) {
-          noteTree.push({ id: note.id, children: [], collapsed: true });
+      // Set note tree
+      const { data: userData } = await supabase
+        .from('users')
+        .select('note_tree')
+        .eq('id', userId)
+        .single();
+      if (isOutdated) {
+        return;
+      }
+
+      if (userData?.note_tree) {
+        const noteTree: NoteTreeItem[] = [...userData.note_tree];
+        // This is a sanity check for removing notes in the noteTree that do not exist
+        removeNonexistentNotes(noteTree, notesAsObj);
+        // If there are notes that are not in the note tree, add them
+        // This is a sanity check to make sure there are no orphaned notes
+        for (const note of notes) {
+          if (getNoteTreeItem(noteTree, note.id) === null) {
+            noteTree.push({ id: note.id, children: [], collapsed: true });
+          }
         }
+        // Use the note tree saved in the database
+        setNoteTree(noteTree);
+      } else {
+        // No note tree in database, just use notes
+        setNoteTree(
+          notes.map((note) => ({ id: note.id, children: [], collapsed: true }))
+        );
       }
-      // Use the note tree saved in the database
-      setNoteTree(noteTree);
-    } else {
-      // No note tree in database, just use notes
-      setNoteTree(
-        notes.map((note) => ({ id: note.id, children: [], collapsed: true }))
-      );
-    }
 
-    setIsPageLoaded(true);
+      setAreNotesLoaded(true);
+    };
+
+    initData();
+    return () => {
+      isOutdated = true;
+    };
   }, [
-    user,
-    router,
+    userId,
     setNotes,
     setNoteTree,
     setLoadedNoteContent,
@@ -171,15 +208,33 @@ export default function AppLayout(props: Props) {
     setIsBacklinkIndexLoaded,
   ]);
 
+  // Once the notes are loaded, show the page. If the app was opened at /app,
+  // redirect to a note first. This runs again after each navigation, so the
+  // redirect still happens if another navigation to /app interrupted it.
+  useEffect(() => {
+    if (!areNotesLoaded || !isStoreLoaded || isPageLoaded) {
+      return;
+    }
+    if (router.pathname === '/app') {
+      // Use the most recent note or the first note in the database
+      const { notes, openNoteIds } = store.getState();
+      const noteId = notes[openNoteIds[0]]
+        ? openNoteIds[0]
+        : Object.keys(notes)[0];
+      if (noteId) {
+        router.replace(`/app/note/${noteId}`);
+        return;
+      }
+    }
+    setIsPageLoaded(true);
+  }, [router, areNotesLoaded, isStoreLoaded, isPageLoaded]);
+
   useEffect(() => {
     if (isLoaded && !user) {
       // Redirect to login page if there is no user logged in
       router.replace('/login');
-    } else if (!isPageLoaded && isLoaded && user) {
-      // Initialize data if there is a user and the data has not been initialized yet
-      initData();
     }
-  }, [router, user, isLoaded, isPageLoaded, initData]);
+  }, [router, user, isLoaded]);
 
   const setBillingDetails = useStore((state) => state.setBillingDetails);
   const initBillingDetails = useCallback(
@@ -219,10 +274,6 @@ export default function AppLayout(props: Props) {
     [setBillingDetails]
   );
 
-  // Key this effect on the user id rather than the user object: auth events
-  // like token refreshes produce a new user object for the same user, and
-  // resetting the loading state for those would unmount the app to a spinner
-  const userId = user?.id;
   useEffect(() => {
     if (!userId || !isStoreLoaded) {
       setAreBillingDetailsLoaded(false);
@@ -348,31 +399,6 @@ export default function AppLayout(props: Props) {
     [setIsFindOrCreateModalOpen, setSidebarTab, setIsSidebarOpen, router]
   );
   useHotkeys(hotkeys);
-
-  useEffect(() => {
-    const {
-      query: {
-        checkout_session_id: checkoutSessionId,
-        planId,
-        ...otherQueryParams
-      },
-    } = router;
-
-    if (checkoutSessionId) {
-      // Show toast if the user successfully subscribed to Notabase
-      const plan = PRICING_PLANS[planId as PlanId];
-      if (plan) {
-        toast.success(`Congrats! You now have Notabase ${plan.name} 🎉`);
-      } else {
-        toast.success('Congrats! Your payment was processed successfully 🎉');
-      }
-      router.push(
-        { pathname: router.pathname, query: otherQueryParams },
-        undefined,
-        { shallow: true }
-      );
-    }
-  }, [router]);
 
   const appContainerClassName = classNames(
     'h-screen',
