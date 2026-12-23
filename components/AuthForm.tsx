@@ -29,6 +29,8 @@ export default function AuthForm(props: Props) {
         const result = await signUp(email, password);
         error = result.error;
       } else {
+        // Load the app's code during the request, so it opens sooner
+        router.prefetch('/app').catch(() => {});
         const result = await signIn(email, password);
         error = result.error;
       }
