@@ -4,6 +4,7 @@ import user from './fixtures/user.json';
 import user_new from './fixtures/user_new.json';
 import {
   createSupabaseClient,
+  getEditor,
   getToastByContent,
   seedDatabase,
   signIn,
@@ -22,6 +23,46 @@ test.describe('User sign up, login, and logout', () => {
     await page.locator('button[type="submit"]').click();
 
     await expect(page).toHaveURL(/\/app/);
+  });
+
+  test('loads the notes once after login', async ({ page }) => {
+    const { user: authUser } = await signIn(user.email, user.password);
+    const admin = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
+      process.env.SUPABASE_SERVICE_KEY ?? '',
+      { auth: { autoRefreshToken: false, persistSession: false } }
+    );
+    const { error: noteError } = await admin
+      .from('notes')
+      .insert({ user_id: authUser.id, title: 'My note' });
+    expect(noteError).toBeNull();
+    // Onboarding loads the notes a second time
+    const { error: userError } = await admin
+      .from('users')
+      .update({ onboarded_at: new Date().toISOString() })
+      .eq('id', authUser.id);
+    expect(userError).toBeNull();
+
+    const noteListRequests: string[] = [];
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (
+        url.pathname === '/rest/v1/notes' &&
+        url.searchParams.get('select')?.startsWith('id,')
+      ) {
+        noteListRequests.push(request.url());
+      }
+    });
+
+    await page.goto('/login');
+    await page.locator('input[type="email"]').fill(user.email);
+    await page.locator('input[type="password"]').fill(user.password);
+    await page.locator('button[type="submit"]').click();
+
+    await expect(page).toHaveURL(/\/app\/note\//);
+    await expect(getEditor(page)).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    expect(noteListRequests).toHaveLength(1);
   });
 
   test('displays built-in browser login validation errors', async ({
