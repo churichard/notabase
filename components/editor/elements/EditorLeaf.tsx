@@ -1,12 +1,15 @@
-import { RenderLeafProps } from 'slate-react';
+import type { ReactNode, Ref } from 'react';
+import type { FormattedText } from 'types/slate';
 
-export type EditorLeafProps = {
-  attributes: { contentEditable?: boolean };
-} & RenderLeafProps;
+type EditorLeafProps = {
+  attributes: { ref?: Ref<HTMLSpanElement>; 'data-slate-leaf'?: true };
+  children: ReactNode;
+  leaf: FormattedText;
+};
 
 const EditorLeaf = ({ attributes, children, leaf }: EditorLeafProps) => {
   if (leaf.bold) {
-    children = <b className="font-semibold">{children}</b>;
+    children = <strong className="font-semibold">{children}</strong>;
   }
 
   if (leaf.code) {

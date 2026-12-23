@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { Path } from 'slate';
+import type { NotePath } from 'editor/nodes';
 import { useStore } from 'lib/store';
 import { queryParamToArray } from 'utils/url';
 import usePrevious from 'utils/usePrevious';
@@ -46,7 +46,7 @@ export default function NotePage(props: Props) {
 
   const [highlightedPath, setHighlightedPath] = useState<{
     index: number;
-    path: Path;
+    path: NotePath;
   } | null>(null);
 
   const initData = useCallback(async () => {

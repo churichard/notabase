@@ -1,17 +1,17 @@
 import { memo, useMemo } from 'react';
-import type { Path } from 'slate';
+import type { NotePath } from 'editor/nodes';
 import ErrorBoundary from 'components/ErrorBoundary';
 import { ProvideCurrentNote } from 'utils/useCurrentNote';
 import { store } from 'lib/store';
 import STRINGS from 'constants/strings';
 import Backlinks from 'components/editor/backlinks/Backlinks';
-import PublishEditor from './PublishEditor';
+import PublishNoteContent from './PublishNoteContent';
 import PublishTitle from './PublishTitle';
 import PublishNoteHeader from './PublishNoteHeader';
 
 type Props = {
   noteId: string;
-  highlightedPath?: Path;
+  highlightedPath?: NotePath;
   className?: string;
 };
 
@@ -45,7 +45,7 @@ function PublishNote(props: Props) {
                     className="px-8 pb-1 pt-8 md:px-12 md:pt-12"
                     noteId={noteId}
                   />
-                  <PublishEditor
+                  <PublishNoteContent
                     className="flex-1 px-8 pb-8 pt-2 md:px-12 md:pb-12"
                     noteId={noteId}
                     highlightedPath={highlightedPath}

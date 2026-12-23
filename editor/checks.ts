@@ -1,8 +1,9 @@
-import { Element } from 'slate';
-import { ContentBlock, ElementType } from 'types/slate';
+import { ContentBlock, ElementType, type NotabaseElement } from 'types/slate';
 
 // Returns true if the element is of type ContentBlock, false otherwise
-export const isContentBlock = (element: Element): element is ContentBlock => {
+export const isContentBlock = (
+  element: NotabaseElement
+): element is ContentBlock => {
   return (
     element.type === ElementType.Paragraph ||
     element.type === ElementType.HeadingOne ||

@@ -1,6 +1,6 @@
 import type { Point } from 'slate';
 import { Editor, Element, Transforms, Range, Text, Path } from 'slate';
-import { isListType } from 'editor/formatting';
+import { isListType } from 'editor/nodes';
 import { ElementType } from 'types/slate';
 import { createNodeId } from './withNodeId';
 

@@ -21,29 +21,24 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
-import { Element, Text } from 'slate';
+import { isListType, isTextNode, isVoidElement } from 'editor/nodes';
 import {
   CheckListItem,
   ElementType,
   ExternalLink,
   FormattedText,
   Image,
+  NotabaseElement,
   NoteLink,
   Tag,
 } from 'types/slate';
-import { isVoid } from 'editor/plugins/withVoidElements';
-import { isListType } from 'editor/formatting';
 
 type LeafType = FormattedText & { parentType?: ElementType };
 
-type BlockType = Element & { parentType?: ElementType };
+type BlockType = NotabaseElement & { parentType?: ElementType };
 
 type Options = {
   listDepth?: number;
-};
-
-const isLeafNode = (node: BlockType | LeafType): node is LeafType => {
-  return Text.isText(node);
 };
 
 const BREAK_TAG = '';
@@ -58,7 +53,7 @@ export default function serialize(
 
   let children = text;
 
-  if (!isLeafNode(chunk)) {
+  if (!isTextNode(chunk)) {
     children = chunk.children
       .map((c: BlockType | LeafType) => {
         return serialize(
@@ -78,8 +73,8 @@ export default function serialize(
   if (
     children === '' &&
     type !== ElementType.Paragraph &&
-    !isLeafNode(chunk) &&
-    !isVoid(chunk)
+    !isTextNode(chunk) &&
+    !isVoidElement(chunk)
   ) {
     return;
   }
@@ -91,7 +86,7 @@ export default function serialize(
   // we try applying formatting like to a node like this:
   // "Text foo bar **baz**" resulting in "**Text foo bar **baz****"
   // which is invalid markup and can mess everything up
-  if (children !== BREAK_TAG && isLeafNode(chunk)) {
+  if (children !== BREAK_TAG && isTextNode(chunk)) {
     if (chunk.strikethrough && chunk.bold && chunk.italic) {
       children = retainWhitespaceAndFormat(children, '~~***');
     } else if (chunk.bold && chunk.italic) {

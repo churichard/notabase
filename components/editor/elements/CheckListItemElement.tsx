@@ -1,46 +1,20 @@
-import { ChangeEvent, ReactNode, useCallback } from 'react';
-import { Transforms } from 'slate';
-import {
-  ReactEditor,
-  RenderElementProps,
-  useReadOnly,
-  useSlateStatic,
-} from 'slate-react';
+import { ReactNode } from 'react';
 import { CheckListItem } from 'types/slate';
+import type { ElementAttributes } from './NoteElement';
 
 type Props = {
   element: CheckListItem;
   children: ReactNode;
-  attributes: RenderElementProps['attributes'];
+  attributes: ElementAttributes;
   className?: string;
+  /** The item is read-only if this is missing */
+  onCheckedChange?: (checked: boolean) => void;
 };
 
 export default function CheckListItemElement(props: Props) {
-  const { attributes, children, element, className } = props;
-  const editor = useSlateStatic();
-  const readOnly = useReadOnly();
+  const { attributes, children, element, className, onCheckedChange } = props;
   const { checked } = element;
-
-  const onInputChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      if (readOnly) {
-        return;
-      }
-      try {
-        const path = ReactEditor.findPath(editor, element);
-        const newProperties: Partial<CheckListItem> = {
-          checked: event.target.checked,
-        };
-        Transforms.setNodes(editor, newProperties, { at: path });
-      } catch (e) {
-        const message = e instanceof Error ? e.message : e;
-        console.error(
-          `There was an error updating the checklist item: ${message}`
-        );
-      }
-    },
-    [editor, element, readOnly]
-  );
+  const readOnly = !onCheckedChange;
 
   return (
     <div className={`flex items-center ${className}`} {...attributes}>
@@ -51,8 +25,8 @@ export default function CheckListItemElement(props: Props) {
         <input
           type="checkbox"
           checked={checked}
-          onChange={onInputChange}
-          className={`border-2 bg-transparent text-primary-500 hover:bg-gray-100 hover:text-primary-600 focus:ring-0 active:bg-gray-200 active:text-primary-700 dark:hover:bg-gray-800 dark:active:bg-gray-700 ${
+          onChange={(event) => onCheckedChange?.(event.target.checked)}
+          className={`not-checked:bg-transparent not-checked:hover:bg-gray-100 not-checked:active:bg-gray-200 dark:not-checked:hover:bg-gray-800 dark:not-checked:active:bg-gray-700 border-2 text-primary-500 hover:text-primary-600 focus:ring-0 active:text-primary-700 ${
             readOnly ? 'cursor-[inherit]' : ''
           }`}
         />

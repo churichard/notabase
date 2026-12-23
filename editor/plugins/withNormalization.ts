@@ -1,6 +1,6 @@
 import { Editor, Element, Node, Selection, Text, Transforms } from 'slate';
 import { ElementType, Mark, ParagraphElement } from 'types/slate';
-import { isListType } from 'editor/formatting';
+import { isListType } from 'editor/nodes';
 import { isTextType } from 'editor/checks';
 import { createNodeId } from './withNodeId';
 

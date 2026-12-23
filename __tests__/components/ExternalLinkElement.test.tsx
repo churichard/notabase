@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { RenderElementProps } from 'slate-react';
 import ExternalLinkElement from 'components/editor/elements/ExternalLinkElement';
 import nextRouterMock from '__mocks__/next-router';
 import { ElementType, ExternalLink } from 'types/slate';
@@ -19,10 +18,7 @@ const renderLinkAt = (pathname: string, url = element.url) => {
     push: jest.fn(),
   }));
   render(
-    <ExternalLinkElement
-      element={{ ...element, url }}
-      attributes={{} as RenderElementProps['attributes']}
-    >
+    <ExternalLinkElement element={{ ...element, url }} attributes={{}}>
       Example
     </ExternalLinkElement>
   );
